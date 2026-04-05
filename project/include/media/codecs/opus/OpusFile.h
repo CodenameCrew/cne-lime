@@ -1,5 +1,4 @@
-#ifndef LIME_MEDIA_CODECS_OPUS_OPUS_FILE_H
-#define LIME_MEDIA_CODECS_OPUS_OPUS_FILE_H
+#pragma once
 
 
 #include <utils/Bytes.h>
@@ -23,6 +22,3 @@ namespace lime {
 
 
 }
-
-
-#endif

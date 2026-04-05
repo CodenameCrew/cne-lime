@@ -1,5 +1,4 @@
-#ifndef LIME_MEDIA_CODECS_WAV_DR_WAV_H
-#define LIME_MEDIA_CODECS_WAV_DR_WAV_H
+#pragma once
 
 
 #include <utils/Bytes.h>
@@ -23,7 +22,3 @@ namespace lime {
 
 
 }
-
-
-
-#endif
