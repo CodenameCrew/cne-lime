@@ -62,7 +62,7 @@
 			<compilerflag value="-DCAIRO_WIN32_STATIC_BUILD" if="windows" />
 			<compilerflag value="-DCAIRO_HAS_FT_FONT" />
 
-			<file name="src/graphics/cairo/CairoBindings.cpp" />
+			<file name="src/bindings/cairo/CairoBindings.cpp" />
 
 		</section>
 
@@ -72,7 +72,7 @@
 			<compilerflag value="-DLIME_CURL" />
 			<compilerflag value="-DCURL_STATICLIB" />
 
-			<file name="src/net/curl/CURLBindings.cpp" />
+			<file name="src/bindings/curl/CURLBindings.cpp" />
 
 		</section>
 
@@ -81,10 +81,10 @@
 			<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/dr_libs/" />
 			<compilerflag value="-DLIME_DRLIBS" />
 
+			<file name="src/bindings/drlibs/DrLibsBindings.cpp" />
 			<file name="src/media/codecs/flac/DrFlac.cpp" />
 			<file name="src/media/codecs/mp3/DrMp3.cpp" />
 			<file name="src/media/codecs/wav/DrWav.cpp" />
-			<file name="src/media/codecs/DrLibsBindings.cpp" />
 
 		</section>
 
@@ -115,7 +115,7 @@
 				<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/harfbuzz/src" />
 				<compilerflag value="-DLIME_HARFBUZZ" />
 
-				<file name="src/text/harfbuzz/HarfbuzzBindings.cpp" />
+				<file name="src/bindings/harfbuzz/HarfbuzzBindings.cpp" />
 
 			</section>
 
@@ -165,8 +165,8 @@
 				<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/vorbis/include/" />
 				<compilerflag value="-DLIME_VORBIS" />
 
+				<file name="src/bindings/vorbis/VorbisBindings.cpp" />
 				<file name="src/media/codecs/vorbis/VorbisFile.cpp" />
-				<file name="src/media/codecs/VorbisBindings.cpp" />
 
 			</section>
 
@@ -176,8 +176,8 @@
 				<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/opusfile/include" />
 				<compilerflag value="-DLIME_OPUS" />
 
+				<file name="src/bindings/opus/OpusBindings.cpp" />
 				<file name="src/media/codecs/opus/OpusFile.cpp" />
-				<file name="src/media/codecs/OpusBindings.cpp" />
 
 			</section>
 
@@ -196,7 +196,7 @@
 
 			<compilerflag value="-DLIME_OPENAL" />
 
-			<file name="src/media/openal/OpenALBindings.cpp" />
+			<file name="src/bindings/openal/OpenALBindings.cpp" />
 
 		</section>
 
@@ -213,7 +213,7 @@
 			<compilerflag value="-DLIME_OPENGL_GLES2" if="android || rpi || emscripten || tizen || ios || tvos" />
 			<compilerflag value="-DLIME_OPENGL" />
 
-			<file name="src/graphics/opengl/OpenGLBindings.cpp" />
+			<file name="src/bindings/opengl/OpenGLBindings.cpp" />
 
 		</section>
 
@@ -272,7 +272,7 @@
 			<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/imgui/backends/" />
 			<compilerflag value="-DLIME_IMGUI" />
 
-			<file name="src/tools/imgui/ImGuiBindings.cpp" />
+			<file name="src/bindings/imgui/ImGuiBindings.cpp" />
 
 		</section>
 
