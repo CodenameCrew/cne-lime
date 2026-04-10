@@ -30,8 +30,6 @@
 	<set name="LIME_PNG" value="1" />
 	<set name="LIME_SDL" value="1" />
 	<set name="LIME_VORBIS" value="1" />
-	<!-- <set name="LIME_VPX" value="1" />
-	<set name="LIME_WEBM" value="1" /> -->
 	<set name="LIME_ZLIB" value="1" />
 	<set name="LIME_IMGUI" value="1" if="LIME_SDL" />
 
@@ -346,8 +344,6 @@
 	<include name="lib/wayland-protocols-files.xml" if="linux" />
 	<include name="lib/sdl-files.xml" />
 	<include name="lib/vorbis-files.xml" />
-	<include name="lib/vpx-files.xml" />
-	<include name="lib/webm-files.xml" />
 	<include name="lib/zlib-files.xml" />
 	<include name="lib/imgui-files.xml" />
 
@@ -381,7 +377,6 @@
 		<files id="native-toolkit-sdl" if="LIME_SDL" unless="emscripten" />
 		<files id="native-toolkit-glad" if="LIME_GLAD" />
 		<files id="native-toolkit-vorbis" if="LIME_VORBIS" />
-		<files id="native-toolkit-vpx" if="LIME_VPX" />
 		<files id="native-toolkit-webm" if="LIME_WEBM" />
 		<files id="native-toolkit-zlib" if="LIME_ZLIB" />
 		<files id="native-toolkit-imgui" if="LIME_IMGUI" />
