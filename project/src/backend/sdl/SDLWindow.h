@@ -45,7 +45,7 @@ namespace lime {
 			virtual void SetMinimumSize (int width, int height);
 			virtual void SetMaximumSize (int width, int height);
 			virtual bool SetBorderless (bool borderless);
-			virtual void SetCursor (Cursor cursor);
+			virtual void SetCursor (SystemCursor cursor);
 			virtual void SetDisplayMode (DisplayMode* displayMode);
 			virtual bool SetFullscreen (bool fullscreen);
 			virtual void SetIcon (ImageBuffer *imageBuffer);
@@ -61,7 +61,7 @@ namespace lime {
 			virtual bool SetAlwaysOnTop (bool alwaysOnTop);
 			virtual void WarpMouse (int x, int y);
 			SDL_Window* sdlWindow;
-			static Cursor currentCursor;
+			static SystemCursor currentCursor;
 		private:
 
 			SDL_GLContext context;
