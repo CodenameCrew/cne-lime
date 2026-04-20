@@ -2911,7 +2911,7 @@ namespace lime {
 		ALCdevice* alcDevice = (ALCdevice*)(uintptr_t)device->ptr;
 		ALCcontext* alcContext = alcCreateContext (alcDevice, attrlist ? hl_aptr (attrlist, int) : NULL);
 
-		HL_CFFIPointer* ptr = HLCFFIPointer ((void*)(uintptr_t)alcContext, (hl_finalizer)gc_alc_object);
+		HL_CFFIPointer* ptr = HLCFFIPointer ((void*)(uintptr_t)alcContext, (hl_finalizer)hl_gc_alc_object);
 		al_gc_mutex.Lock ();
 		alcObjects[alcDevice] = ptr;
 		al_gc_mutex.Unlock ();
@@ -3012,7 +3012,7 @@ namespace lime {
 		}
 		else {
 
-			ptr = HLCFFIPointer ((void*)(uintptr_t)alcDevice, (hl_finalizer)gc_alc_object);
+			ptr = HLCFFIPointer ((void*)(uintptr_t)alcDevice, (hl_finalizer)hl_gc_alc_object);
 			alcObjects[alcDevice] = ptr;
 
 		}
@@ -3066,7 +3066,7 @@ namespace lime {
 		}
 		else {
 
-			ptr = HLCFFIPointer ((void*)(uintptr_t)alcContext, (hl_finalizer)gc_alc_object);
+			ptr = HLCFFIPointer ((void*)(uintptr_t)alcContext, (hl_finalizer)hl_gc_alc_object);
 			alcObjects[alcContext] = ptr;
 
 		}
@@ -3247,7 +3247,7 @@ namespace lime {
 	HL_PRIM HL_CFFIPointer* HL_NAME(hl_alc_open_device) (hl_vstring* devicename) {
 
 		ALCdevice* alcDevice = alcOpenDevice (devicename ? (char*)hl_to_utf8 ((const uchar*)devicename->bytes) : 0);
-		HL_CFFIPointer* ptr = HLCFFIPointer ((void*)(uintptr_t)alcDevice, (hl_finalizer)gc_alc_object);
+		HL_CFFIPointer* ptr = HLCFFIPointer ((void*)(uintptr_t)alcDevice, (hl_finalizer)hl_gc_alc_object);
 		al_gc_mutex.Lock ();
 		alcObjects[alcDevice] = ptr;
 		al_gc_mutex.Unlock ();
@@ -3409,7 +3409,7 @@ namespace lime {
 			}
 			else {
 
-				ptrDevice = HLCFFIPointer ((void*)(uintptr_t)device, (hl_finalizer)gc_alc_object);
+				ptrDevice = HLCFFIPointer ((void*)(uintptr_t)device, (hl_finalizer)hl_gc_alc_object);
 				alcObjects[device] = ptrDevice;
 
 			}
