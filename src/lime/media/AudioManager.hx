@@ -123,7 +123,7 @@ class AudioManager
 		{
 			refresh();
 
-			#if (lime_openalsoft && !mobile)
+			#if !mobile
 			if (__reopenDeviceSupported) AL.disable(AL.STOP_SOURCES_ON_DISCONNECT_SOFT);
 			if (__systemEventsSupported) {
 				ALC.eventControlSOFT([
@@ -153,7 +153,7 @@ class AudioManager
 		var currentContext = ALC.getCurrentContext();
 		var device = currentContext != null ? ALC.getContextsDevice(currentContext) : null;
 
-		#if (lime_openalsoft && !mobile)
+		#if !mobile
 		if (device != null && __reopenDeviceSupported && ALC.reopenDeviceSOFT(device, deviceName, null))
 		{
 			__refresh();
@@ -507,7 +507,7 @@ class AudioManager
 	// device is null... and its actually intended cuz its tied to the device its being used rn.
 	// why
 	// and in ALC.EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT, deviceName is the device GUID
-	#if (lime_openalsoft && !mobile)
+	#if !mobile
 	@:noCompletion private static function __deviceEventCallback(eventType:Int, deviceType:Int, handle:CFFIPointer,
 		#if hl _message:hl.Bytes #else message:String #end)
 	{
