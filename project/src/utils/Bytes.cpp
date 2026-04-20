@@ -18,6 +18,7 @@ namespace lime {
 
 	inline void _initializeBytes () {
 
+		#ifndef LIME_HASHLINK
 		if (!init) {
 
 			id_b = val_id ("b");
@@ -34,6 +35,7 @@ namespace lime {
 			init = true;
 
 		}
+		#endif
 
 	}
 
