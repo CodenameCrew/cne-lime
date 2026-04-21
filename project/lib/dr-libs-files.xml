@@ -2,8 +2,12 @@
 
 	<files id="native-toolkit-dr-libs" tags="" >
 
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/dr_libs" />
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/dr_libs" />
+		<section>
+
+			<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/dr_libs" />
+			<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/dr_libs" />
+
+		</section>
 
 		<file name="${NATIVE_TOOLKIT_PATH}/custom/dr_libs/dr_libs.c" />
 
