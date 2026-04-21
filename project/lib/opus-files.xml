@@ -1,22 +1,6 @@
 <xml>
 
-	<files id="native-toolkit-opus-depends">
-		<depend name="${NATIVE_TOOLKIT_PATH}/opus/include/opus.h" />
-		<depend name="${NATIVE_TOOLKIT_PATH}/opus/include/opus_custom.h" />
-		<depend name="${NATIVE_TOOLKIT_PATH}/opus/include/opus_defines.h" />
-		<depend name="${NATIVE_TOOLKIT_PATH}/opus/include/opus_multistream.h" />
-		<depend name="${NATIVE_TOOLKIT_PATH}/opus/include/opus_projection.h" />
-		<depend name="${NATIVE_TOOLKIT_PATH}/opus/include/opus_types.h" />
-		<depend name="${NATIVE_TOOLKIT_PATH}/opusfile/include/opusfile.h" />
-	</files>
-
 	<files id="native-toolkit-opus" tags="" >
-
-		<cache value="1" />
-		<tag value="${NATIVE_TOOLKIT_OPTIM_TAG}" if="NATIVE_TOOLKIT_OPTIM_TAG" />
-
-		<depend files="native-toolkit-ogg-depends" />
-		<depend files="native-toolkit-opus-depends" />
 
 		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/ogg/include" />
 		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/ogg/include" />
