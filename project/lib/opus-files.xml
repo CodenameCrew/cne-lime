@@ -18,8 +18,8 @@
 		<depend files="native-toolkit-ogg-depends" />
 		<depend files="native-toolkit-opus-depends" />
 
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/ogg/include/" />
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/ogg/include/" />
+		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/ogg/include" />
+		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/ogg/include" />
 		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/opus/celt" />
 		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/opus/silk/float" />
 		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/opus/silk" />

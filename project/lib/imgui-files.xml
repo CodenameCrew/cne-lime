@@ -1,9 +1,9 @@
 <xml>
 	<files id="native-toolkit-imgui" tags="">
 
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/sdl/include/" />
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/imgui/" />
-		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/imgui/backends/" />
+		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/sdl/include" />
+		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/imgui" />
+		<compilerflag value="-I${NATIVE_TOOLKIT_PATH}/imgui/backends" />
 
 		<depend name="${NATIVE_TOOLKIT_PATH}/imgui/imgui.h" />
 		<depend name="${NATIVE_TOOLKIT_PATH}/imgui/imgui_internal.h" />
