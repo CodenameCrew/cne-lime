@@ -12,7 +12,8 @@ namespace lime {
 
 		UPDATE,
 		EXIT,
-		FRAME_END
+		FRAME_END,
+		THEME_CHANGE
 
 	};
 
