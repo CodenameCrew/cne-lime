@@ -75,6 +75,13 @@
 
 			<file name="src/bindings/curl/CURLBindings.cpp" />
 
+			<section unless="isMsvc">
+
+				<compilerflag value="-Wno-switch" />
+				<compilerflag value="-Wno-deprecated-declarations" />
+
+			</section>
+
 		</section>
 
 		<section if="LIME_DRLIBS">
@@ -255,6 +262,8 @@
 			<file name="src/bindings/imgui/ImGuiBindings.cpp" />
 
 		</section>
+
+		<compilerflag value="-Wno-conversion-null" if="mingw" />
 
 		<section>
 
