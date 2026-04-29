@@ -1,5 +1,5 @@
 #include <media/codecs/wav/DrWav.h>
-#include <system/System.h>
+#include <utils/File.h>
 
 
 namespace lime {
@@ -7,29 +7,35 @@ namespace lime {
 
 	static size_t DrWav_FileRead (void* pUserData, void* pBufferOut, size_t bytesToRead) {
 
-		return lime::fread (pBufferOut, 1, bytesToRead, (FILE_HANDLE*)pUserData);
+		return ((File*) pUserData)->Read (pBufferOut, bytesToRead);
 
 	}
 
 
 	static drwav_bool32 DrWav_FileSeek (void* pUserData, int offset, drwav_seek_origin origin) {
 
-		int whence = 0;
-		if (origin == DRWAV_SEEK_CUR) {
-			whence = 1;
-		}
-		else if (origin == DRWAV_SEEK_END) {
-			whence = 2;
+		switch (origin) {
+
+			case DRWAV_SEEK_SET:
+				return ((File*) pUserData)->Seek (offset, SEEK_SET) < 0 ? DRWAV_FALSE : DRWAV_TRUE;
+
+			case DRWAV_SEEK_CUR:
+				return ((File*) pUserData)->Seek (offset, SEEK_CUR) < 0 ? DRWAV_FALSE : DRWAV_TRUE;
+
+			case DRWAV_SEEK_END:
+				return ((File*) pUserData)->Seek (offset, SEEK_END) < 0 ? DRWAV_FALSE : DRWAV_TRUE;
+
 		}
 
-		return lime::fseek ((FILE_HANDLE*)pUserData, offset, whence) == 0;
+		return DRWAV_FALSE;
 
 	}
 
 
 	static drwav_bool32 DrWav_FileTell (void* pUserData, drwav_int64* pCursor) {
 
-		*pCursor = lime::ftell ((FILE_HANDLE*)pUserData);
+		(*pCursor) = ((File*) pUserData)->Tell ();
+
 		return DRWAV_TRUE;
 
 	}
@@ -37,14 +43,24 @@ namespace lime {
 
 	drwav* DrWav::FromBytes (Bytes* bytes) {
 
-		if (!bytes) return 0;
+		File* file = new File (bytes);
+
+		if (!file->handle) {
+
+			delete file;
+			return 0;
+
+		}
 
 		drwav* pWav = new drwav;
-		memset (pWav, 0, sizeof (DrWav));
+		memset (pWav, 0, sizeof (drwav));
 
-		if (drwav_init_memory (pWav, bytes->b, bytes->length, NULL) == DRWAV_FALSE) {
+		if (drwav_init (pWav, DrWav_FileRead, DrWav_FileSeek, DrWav_FileTell, file, NULL) == DRWAV_FALSE) {
 
+			file->Close ();
+			delete file;
 			delete pWav;
+
 			return 0;
 
 		}
@@ -56,18 +72,24 @@ namespace lime {
 
 	drwav* DrWav::FromFile (const char* path) {
 
-		if (!path) return 0;
+		File* file = new File (path, "rb");
 
-		FILE_HANDLE *file = lime::fopen (path, "rb");
-		if (!file) return 0;
+		if (!file->handle) {
+
+			delete file;
+			return 0;
+
+		}
 
 		drwav* pWav = new drwav;
 		memset (pWav, 0, sizeof (drwav));
 
 		if (drwav_init (pWav, DrWav_FileRead, DrWav_FileSeek, DrWav_FileTell, file, NULL) == DRWAV_FALSE) {
 
+			file->Close ();
+			delete file;
 			delete pWav;
-			lime::fclose (file);
+
 			return 0;
 
 		}
@@ -83,12 +105,16 @@ namespace lime {
 
 		if (pWav->onRead == DrWav_FileRead) {
 
-			FILE_HANDLE *file = (FILE_HANDLE*)pWav->pUserData;
-			if (file) lime::fclose (file);
+			File* file = (File*) pWav->pUserData;
+			if (file) {
+
+				file->Close ();
+				delete file;
+
+			}
 
 		}
 
-		//delete pWav->pUserData;
 		drwav_uninit (pWav);
 
 	}

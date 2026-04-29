@@ -1,132 +1,38 @@
 #include <media/codecs/opus/OpusFile.h>
-#include <system/System.h>
+#include <utils/File.h>
 
 
 namespace lime {
 
 
-	typedef struct {
+	static int OpusFile_FileRead (File* file, void* dest, int bytesToRead) {
 
-		unsigned char* data;
-		opus_int64 size;
-		opus_int64 pos;
-
-	} OpusFile_Buffer;
-
-
-	static int OpusFile_BufferRead (OpusFile_Buffer* src, void* dest, int bytesToRead) {
-
-		if ((src->pos + bytesToRead) > src->size) {
-
-			bytesToRead = src->size - src->pos;
-
-		}
-
-		if (bytesToRead > 0) {
-
-			memcpy (dest, (src->data + src->pos), bytesToRead);
-			src->pos += bytesToRead;
-			return bytesToRead;
-
-		}
-
-		return 0;
+		return (int)file->Read (dest, bytesToRead);
 
 	}
 
 
-	static int OpusFile_BufferSeek (OpusFile_Buffer* src, opus_int64 offset, int whence) {
+	static int OpusFile_FileSeek (File* file, opus_int64 offset, int whence) {
 
-		switch (whence) {
-
-			case SEEK_CUR:
-
-				src->pos += offset;
-				break;
-
-			case SEEK_END:
-
-				src->pos = src->size - offset;
-				break;
-
-			case SEEK_SET:
-
-				src->pos = offset;
-				break;
-
-			default:
-
-				return -1;
-
-		}
-
-		if (src->pos < 0) {
-
-			src->pos = 0;
-			return -1;
-
-		}
-
-		if (src->pos > src->size) {
-
-			return -1;
-
-		}
-
-		return 0;
+		return file->Seek (offset, whence) < 0 ? -1 : 0;
 
 	}
 
 
-	static opus_int64 OpusFile_BufferTell (OpusFile_Buffer* src) {
+	static opus_int64 OpusFile_FileTell (File* file) {
 
-		return src->pos;
-
-	}
-
-
-	static int OpusFile_BufferClose (OpusFile_Buffer* src) {
-
-		delete src;
-		return 0;
+		return (opus_int64)file->Tell ();
 
 	}
 
 
-	static OpusFileCallbacks OPUS_FILE_BUFFER_CALLBACKS = {
+	static int OpusFile_FileClose (File* file) {
 
-		(int (*)(void *, unsigned char *, int)) OpusFile_BufferRead,
-		(int (*)(void *, opus_int64, int)) OpusFile_BufferSeek,
-		(opus_int64 (*)(void *)) OpusFile_BufferTell,
-		(int (*)(void *)) OpusFile_BufferClose
+		int result = (int)file->Close ();
 
-	};
+		delete file;
 
-
-	static int OpusFile_FileRead (FILE_HANDLE* file, void* dest, int bytesToRead) {
-
-		return lime::fread (dest, 1, bytesToRead, file);
-
-	}
-
-
-	static int OpusFile_FileSeek (FILE_HANDLE* file, opus_int64 offset, int whence) {
-
-		return lime::fseek (file, offset, whence);
-
-	}
-
-
-	static opus_int64 OpusFile_FileTell (FILE_HANDLE* file) {
-
-		return (opus_int64)lime::ftell (file);
-
-	}
-
-
-	static int OpusFile_FileClose (FILE_HANDLE* file) {
-
-		return lime::fclose (file);
+		return result;
 
 	}
 
@@ -143,17 +49,23 @@ namespace lime {
 
 	OggOpusFile* OpusFile::FromBytes (Bytes* bytes) {
 
-		if (!bytes) return 0;
+		File* file = new File (bytes);
 
-		OpusFile_Buffer* buffer = new OpusFile_Buffer ();
-		buffer->data = bytes->b;
-		buffer->size = bytes->length;
-		buffer->pos = 0;
+		if (!file->handle) {
 
-		OggOpusFile* opusFile = op_open_callbacks (buffer, &OPUS_FILE_BUFFER_CALLBACKS, NULL, 0, NULL);
+			delete file;
+
+			return 0;
+
+		}
+
+		OggOpusFile* opusFile = op_open_callbacks (file, &OPUS_FILE_FILE_CALLBACKS, NULL, 0, NULL);
+
 		if (!opusFile) {
 
-			delete buffer;
+			file->Close();
+			delete file;
+
 			return 0;
 
 		}
@@ -165,15 +77,23 @@ namespace lime {
 
 	OggOpusFile* OpusFile::FromFile (const char* path) {
 
-		if (!path) return 0;
+		File* file = new File (path, "rb");
 
-		FILE_HANDLE *file = lime::fopen (path, "rb");
-		if (!file) return 0;
+		if (!file->handle) {
+
+			delete file;
+
+			return 0;
+
+		}
 
 		OggOpusFile* opusFile = op_open_callbacks (file, &OPUS_FILE_FILE_CALLBACKS, NULL, 0, NULL);
+
 		if (!opusFile) {
 
-			lime::fclose (file);
+			file->Close();
+			delete file;
+
 			return 0;
 
 		}

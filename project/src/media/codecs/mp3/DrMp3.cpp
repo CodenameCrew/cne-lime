@@ -1,5 +1,5 @@
 #include <media/codecs/mp3/DrMp3.h>
-#include <system/System.h>
+#include <utils/File.h>
 
 
 namespace lime {
@@ -7,29 +7,35 @@ namespace lime {
 
 	static size_t DrMp3_FileRead (void* pUserData, void* pBufferOut, size_t bytesToRead) {
 
-		return lime::fread (pBufferOut, 1, bytesToRead, (FILE_HANDLE*)pUserData);
+		return ((File*) pUserData)->Read (pBufferOut, bytesToRead);
 
 	}
 
 
 	static drmp3_bool32 DrMp3_FileSeek (void* pUserData, int offset, drmp3_seek_origin origin) {
 
-		int whence = 0;
-		if (origin == DRMP3_SEEK_CUR) {
-			whence = 1;
-		}
-		else if (origin == DRMP3_SEEK_END) {
-			whence = 2;
+		switch (origin) {
+
+			case DRMP3_SEEK_SET:
+				return ((File*) pUserData)->Seek (offset, SEEK_SET) < 0 ? DRMP3_FALSE : DRMP3_TRUE;
+
+			case DRMP3_SEEK_CUR:
+				return ((File*) pUserData)->Seek (offset, SEEK_CUR) < 0 ? DRMP3_FALSE : DRMP3_TRUE;
+
+			case DRMP3_SEEK_END:
+				return ((File*) pUserData)->Seek (offset, SEEK_END) < 0 ? DRMP3_FALSE : DRMP3_TRUE;
+
 		}
 
-		return lime::fseek ((FILE_HANDLE*)pUserData, offset, whence) == 0;
+		return DRMP3_FALSE;
 
 	}
 
 
 	static drmp3_bool32 DrMp3_FileTell (void* pUserData, drmp3_int64* pCursor) {
 
-		*pCursor = lime::ftell ((FILE_HANDLE*)pUserData);
+		(*pCursor) = ((File*) pUserData)->Tell ();
+
 		return DRMP3_TRUE;
 
 	}
@@ -37,14 +43,24 @@ namespace lime {
 
 	drmp3* DrMp3::FromBytes (Bytes* bytes) {
 
-		if (!bytes) return 0;
+		File* file = new File (bytes);
+
+		if (!file->handle) {
+
+			delete file;
+			return 0;
+
+		}
 
 		drmp3* pMp3 = new drmp3;
-		memset (pMp3, 0, sizeof (DrMp3));
+		memset (pMp3, 0, sizeof (drmp3));
 
-		if (drmp3_init_memory (pMp3, bytes->b, bytes->length, NULL) == DRMP3_FALSE) {
+		if (drmp3_init (pMp3, DrMp3_FileRead, DrMp3_FileSeek, DrMp3_FileTell, NULL, file, NULL) == DRMP3_FALSE) {
 
+			file->Close ();
+			delete file;
 			delete pMp3;
+
 			return 0;
 
 		}
@@ -56,18 +72,24 @@ namespace lime {
 
 	drmp3* DrMp3::FromFile (const char* path) {
 
-		if (!path) return 0;
+		File* file = new File (path, "rb");
 
-		FILE_HANDLE *file = lime::fopen (path, "rb");
-		if (!file) return 0;
+		if (!file->handle) {
+
+			delete file;
+			return 0;
+
+		}
 
 		drmp3* pMp3 = new drmp3;
 		memset (pMp3, 0, sizeof (drmp3));
 
 		if (drmp3_init (pMp3, DrMp3_FileRead, DrMp3_FileSeek, DrMp3_FileTell, NULL, file, NULL) == DRMP3_FALSE) {
 
+			file->Close ();
+			delete file;
 			delete pMp3;
-			lime::fclose (file);
+
 			return 0;
 
 		}
@@ -83,12 +105,16 @@ namespace lime {
 
 		if (pMp3->onRead == DrMp3_FileRead) {
 
-			FILE_HANDLE *file = (FILE_HANDLE*)pMp3->pUserData;
-			if (file) lime::fclose (file);
+			File* file = (File*) pMp3->pUserData;
+			if (file) {
+
+				file->Close ();
+				delete file;
+
+			}
 
 		}
 
-		//delete pMp3->pUserData;
 		drmp3_uninit (pMp3);
 
 	}
