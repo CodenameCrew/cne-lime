@@ -21,7 +21,11 @@ namespace lime {
 
 	static int VorbisFile_Close (File* file) {
 
-		return (int)file->Close ();
+		int result = (int)file->Close ();
+
+		delete file;
+
+		return result;
 
 	}
 
@@ -60,7 +64,6 @@ namespace lime {
 
 		if (ov_open_callbacks (file, vorbisFile, NULL, 0, VORBIS_FILE_CALLBACKS) != 0) {
 
-			file->Close();
 			delete file;
 			delete vorbisFile;
 
@@ -90,7 +93,6 @@ namespace lime {
 
 		if (ov_open_callbacks (file, vorbisFile, NULL, 0, VORBIS_FILE_CALLBACKS) != 0) {
 
-			file->Close();
 			delete file;
 			delete vorbisFile;
 

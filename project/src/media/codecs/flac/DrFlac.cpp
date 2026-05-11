@@ -55,7 +55,6 @@ namespace lime {
 
 		if (!pFlac) {
 
-			file->Close ();
 			delete file;
 			delete pFlac;
 
@@ -83,7 +82,6 @@ namespace lime {
 
 		if (!pFlac) {
 
-			file->Close ();
 			delete file;
 			delete pFlac;
 
@@ -105,7 +103,6 @@ namespace lime {
 			File* file = (File*) pFlac->bs.pUserData;
 			if (file) {
 
-				file->Close ();
 				delete file;
 
 			}

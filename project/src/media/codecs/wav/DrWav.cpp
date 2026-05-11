@@ -57,7 +57,6 @@ namespace lime {
 
 		if (drwav_init (pWav, DrWav_FileRead, DrWav_FileSeek, DrWav_FileTell, file, NULL) == DRWAV_FALSE) {
 
-			file->Close ();
 			delete file;
 			delete pWav;
 
@@ -86,7 +85,6 @@ namespace lime {
 
 		if (drwav_init (pWav, DrWav_FileRead, DrWav_FileSeek, DrWav_FileTell, file, NULL) == DRWAV_FALSE) {
 
-			file->Close ();
 			delete file;
 			delete pWav;
 
@@ -108,7 +106,6 @@ namespace lime {
 			File* file = (File*) pWav->pUserData;
 			if (file) {
 
-				file->Close ();
 				delete file;
 
 			}

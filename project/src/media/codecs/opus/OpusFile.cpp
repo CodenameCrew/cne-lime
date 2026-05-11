@@ -63,7 +63,6 @@ namespace lime {
 
 		if (!opusFile) {
 
-			file->Close();
 			delete file;
 
 			return 0;
@@ -91,7 +90,6 @@ namespace lime {
 
 		if (!opusFile) {
 
-			file->Close();
 			delete file;
 
 			return 0;

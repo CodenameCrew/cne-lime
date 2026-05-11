@@ -57,7 +57,6 @@ namespace lime {
 
 		if (drmp3_init (pMp3, DrMp3_FileRead, DrMp3_FileSeek, DrMp3_FileTell, NULL, file, NULL) == DRMP3_FALSE) {
 
-			file->Close ();
 			delete file;
 			delete pMp3;
 
@@ -86,7 +85,6 @@ namespace lime {
 
 		if (drmp3_init (pMp3, DrMp3_FileRead, DrMp3_FileSeek, DrMp3_FileTell, NULL, file, NULL) == DRMP3_FALSE) {
 
-			file->Close ();
 			delete file;
 			delete pMp3;
 
@@ -108,7 +106,6 @@ namespace lime {
 			File* file = (File*) pMp3->pUserData;
 			if (file) {
 
-				file->Close ();
 				delete file;
 
 			}
