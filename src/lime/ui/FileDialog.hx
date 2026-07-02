@@ -27,10 +27,6 @@ import lime.utils.Resource;
 		], Sys.getCwd());
 	```
 **/
-#if !lime_debug
-@:fileXml('tags="haxe,release"')
-@:noDebug
-#end
 @:access(lime._internal.backend.native.NativeCFFI)
 @:access(lime.graphics.Image)
 @:access(lime.ui.Window)

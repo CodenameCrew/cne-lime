@@ -31,10 +31,6 @@ import lime.utils.UInt8Array;
 @:access(lime.media.AudioManager)
 @:access(lime.media.AudioSource)
 @:access(lime.utils.ArrayBufferView)
-#if !lime_debug
-@:fileXml('tags="haxe,release"')
-@:noDebug
-#end
 class NativeAudioSource
 {
 	/**

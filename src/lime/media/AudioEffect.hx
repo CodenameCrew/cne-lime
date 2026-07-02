@@ -10,10 +10,6 @@ import lime.media.openal.ALSource;
 import js.html.audio.AudioNode;
 #end
 
-#if !lime_debug
-@:fileXml('tags="haxe,release"')
-@:noDebug
-#end
 /**
 	Audio effects that can be used to apply to an audio source.
 

@@ -16,10 +16,6 @@ import flash.media.SoundMixer;
 import flash.media.SoundTransform;
 #end
 
-#if !lime_debug
-@:fileXml('tags="haxe,release"')
-@:noDebug
-#end
 @:access(lime.media.openal.ALDevice)
 class AudioManager
 {

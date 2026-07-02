@@ -11,10 +11,6 @@ import js.html.audio.BiquadFilterType;
 import lime.media.howlerjs.Howler;
 #end
 
-#if !lime_debug
-@:fileXml('tags="haxe,release"')
-@:noDebug
-#end
 /**
 	An audio playback effect that can represent different kinds of filters, tone control devices,
 	and graphic equalizers, mainly LOWPASS, HIGHPASS, BANDPASS.

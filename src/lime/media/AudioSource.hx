@@ -8,10 +8,6 @@ import lime.utils.ArrayBufferView;
 import lime.utils.Float32Array;
 import lime.utils.UInt8Array;
 
-#if !lime_debug
-@:fileXml('tags="haxe,release"')
-@:noDebug
-#end
 /**
 	The `AudioSource` class provides a way to control audio playback in a Lime application.
 	It allows for playing, pausing, and stopping audio, as well as controlling various
