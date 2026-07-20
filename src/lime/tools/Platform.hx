@@ -14,7 +14,6 @@ enum abstract Platform(String) from hxp.HostPlatform
 	var WINDOWS = "windows";
 	var WIIU = "wiiu";
 	var XBOX1 = "xbox1";
-	var TVOS = "tvos";
 	var CUSTOM = null;
 
 	@:op(A == B) @:commutative

@@ -95,7 +95,7 @@ namespace lime {
 
 		Uint32 initFlags = SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK | SDL_INIT_SENSOR;
 
-		#if !(defined (HX_MACOS) || defined(IPHONE) || defined(APPLETV))
+		#if !(defined (HX_MACOS) || defined(IPHONE))
 		initFlags |= SDL_INIT_AUDIO;
 		#endif
 
