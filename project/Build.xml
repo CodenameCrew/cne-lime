@@ -540,12 +540,6 @@
 
 	</target>
 
-	<compiler exe="g++" if="apple">
-
-		<cppflag value="-x" />
-		<cppflag value="objective-c++" />
-
-	</compiler>
 
 	<section if="LIME_HASHLINK">
 
