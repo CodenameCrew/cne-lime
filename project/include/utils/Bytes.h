@@ -13,6 +13,7 @@ namespace lime {
 		hl_type* t;
 		int length;
 		unsigned char* b;
+		bool ownsMemory;
 
 		Bytes ();
 		Bytes (value bytes);
