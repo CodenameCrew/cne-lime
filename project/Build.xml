@@ -338,7 +338,6 @@
 	<include name="lib/opus-files.xml" />
 	<include name="lib/openal-files.xml" />
 	<include name="lib/pixman-files.xml" />
-	<include name="lib/wayland-protocols-files.xml" if="linux" />
 	<include name="lib/sdl-files.xml" />
 	<include name="lib/sdl_image-files.xml" />
 	<include name="lib/vorbis-files.xml" />
@@ -369,7 +368,6 @@
 		<files id="native-toolkit-opus" if="LIME_OPUS" />
 		<files id="native-toolkit-openal" if="LIME_OPENAL" />
 		<files id="native-toolkit-pixman" if="LIME_PIXMAN" />
-		<files id="native-toolkit-wayland-protocols" if="linux" />
 		<files id="native-toolkit-sdl" if="LIME_SDL" />
 		<files id="native-toolkit-sdl_image" if="LIME_SDL_IMAGE" />
 		<files id="native-toolkit-glad" if="LIME_GLAD" />
