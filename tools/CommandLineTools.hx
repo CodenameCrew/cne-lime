@@ -251,10 +251,6 @@ class CommandLineTools
 						case "mac", "macos":
 							target = Platform.MAC;
 
-						case "rpi", "raspberrypi":
-							target = Platform.LINUX;
-							targetFlags.set("rpi", "");
-
 						default:
 							target = cast targetName.toLowerCase();
 					}
@@ -948,7 +944,6 @@ class CommandLineTools
 			Log.println(" " + Log.accentColor + "Experimental Options:" + Log.resetColor);
 			Log.println("");
 			Log.println("  \x1b[1m-watch\x1b[0m -- Execute the current command when the source changes");
-			Log.println("  \x1b[3m(linux)\x1b[0m \x1b[1m-rpi\x1b[0m -- Build for Raspberry Pi");
 			Log.println("  \x1b[3m(windows|mac|linux)\x1b[0m \x1b[1m-hl\x1b[0m -- Build for HashLink/JIT instead of C++");
 			Log.println("  \x1b[3m(windows|mac|linux)\x1b[0m \x1b[1m-hlc\x1b[0m -- Build for HashLink/C instead of C++");
 			Log.println("  \x1b[3m(html5)\x1b[0m \x1b[1m-electron\x1b[0m -- Target Electron instead of the browser");
@@ -1408,10 +1403,6 @@ class CommandLineTools
 			case "mac", "macos":
 				target = Platform.MAC;
 				overrides.haxedefs.set("macos", "");
-
-			case "rpi", "raspberrypi":
-				target = Platform.LINUX;
-				targetFlags.set("rpi", "");
 
 			default:
 				target = cast targetName.toLowerCase();
