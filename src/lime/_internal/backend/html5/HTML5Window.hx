@@ -5,7 +5,6 @@ import haxe.Timer;
 
 import js.html.webgl.RenderingContext;
 import js.html.CanvasElement;
-import js.html.DivElement;
 import js.html.DragEvent;
 import js.html.Element;
 import js.html.FocusEvent;
@@ -56,7 +55,7 @@ class HTML5Window
 	private static var windowID:Int = 0;
 
 	public var canvas:CanvasElement;
-	public var div:DivElement;
+
 	#if stats
 	public var stats:Dynamic;
 	#end
@@ -96,11 +95,6 @@ class HTML5Window
 		if (!Reflect.hasField(attributes, "context"))
 			attributes.context = {};
 
-		#if dom
-		attributes.context.type = DOM;
-		attributes.context.version = "";
-		#end
-
 		renderType = attributes.context.type;
 
 		if (Reflect.hasField(attributes, "element"))
@@ -110,7 +104,7 @@ class HTML5Window
 
 		var element = parent.element;
 
-		if (Reflect.hasField(attributes, "allowHighDPI") && attributes.allowHighDPI && renderType != DOM)
+		if (Reflect.hasField(attributes, "allowHighDPI") && attributes.allowHighDPI)
 		{
 			scale = Browser.window.devicePixelRatio;
 		}
@@ -130,14 +124,7 @@ class HTML5Window
 		}
 		else
 		{
-			if (renderType == DOM)
-			{
-				div = cast Browser.document.createElement("div");
-			}
-			else
-			{
-				canvas = cast Browser.document.createElement("canvas");
-			}
+			canvas = cast Browser.document.createElement("canvas");
 		}
 
 		if (canvas != null)
@@ -145,20 +132,6 @@ class HTML5Window
 			var style = canvas.style;
 			style.setProperty("-webkit-transform", "translateZ(0)", null);
 			style.setProperty("transform", "translateZ(0)", null);
-		}
-		else if (div != null)
-		{
-			var style = div.style;
-			style.setProperty("-webkit-transform", "translate3D(0,0,0)", null);
-			style.setProperty("transform", "translate3D(0,0,0)", null);
-			// style.setProperty ("-webkit-transform-style", "preserve-3d", null);
-			// style.setProperty ("transform-style", "preserve-3d", null);
-			style.position = "relative";
-			style.overflow = "hidden";
-			style.setProperty("-webkit-user-select", "none", null);
-			style.setProperty("-moz-user-select", "none", null);
-			style.setProperty("-ms-user-select", "none", null);
-			style.setProperty("-o-user-select", "none", null);
 		}
 
 		if (parent.__width == 0 && parent.__height == 0)
@@ -188,11 +161,6 @@ class HTML5Window
 			canvas.style.width = parent.__width + "px";
 			canvas.style.height = parent.__height + "px";
 		}
-		else
-		{
-			div.style.width = parent.__width + "px";
-			div.style.height = parent.__height + "px";
-		}
 
 		if ((Reflect.hasField(attributes, "resizable") && attributes.resizable)
 			|| (!Reflect.hasField(attributes, "width") && setWidth == 0 && setHeight == 0))
@@ -210,10 +178,6 @@ class HTML5Window
 				{
 					element.appendChild(canvas);
 				}
-			}
-			else
-			{
-				element.appendChild(div);
 			}
 
 			var events = ["mousedown", "mouseenter", "mouseleave", "mousemove", "mouseup", "wheel"];
@@ -273,11 +237,6 @@ class HTML5Window
 				}
 				canvas = null;
 			}
-			else if (div != null)
-			{
-				element.removeChild(div);
-				div = null;
-			}
 
 			var events = ["mousedown", "mouseenter", "mouseleave", "mousemove", "mouseup", "wheel"];
 
@@ -312,13 +271,7 @@ class HTML5Window
 		context.window = parent;
 		context.attributes = contextAttributes;
 
-		if (div != null)
-		{
-			context.dom = cast div;
-			context.type = DOM;
-			context.version = "";
-		}
-		else if (canvas != null)
+		if (canvas != null)
 		{
 			var webgl:#if !doc_gen HTML5WebGL2RenderContext #else Dynamic #end = null;
 
@@ -684,14 +637,6 @@ class HTML5Window
 					x = (event.clientX - rect.left) * (parent.__width / rect.width);
 					y = (event.clientY - rect.top) * (parent.__height / rect.height);
 				}
-				else if (div != null)
-				{
-					var rect = div.getBoundingClientRect();
-					// x = (event.clientX - rect.left) * (window.__backend.div.style.width / rect.width);
-					x = (event.clientX - rect.left);
-					// y = (event.clientY - rect.top) * (window.__backend.div.style.height / rect.height);
-					y = (event.clientY - rect.top);
-				}
 				else
 				{
 					var rect = parent.element.getBoundingClientRect();
@@ -891,10 +836,6 @@ class HTML5Window
 			{
 				rect = canvas.getBoundingClientRect();
 			}
-			else if (div != null)
-			{
-				rect = div.getBoundingClientRect();
-			}
 			else
 			{
 				rect = parent.element.getBoundingClientRect();
@@ -1054,8 +995,6 @@ class HTML5Window
 
 	public function readPixels(rect:Rectangle):Image
 	{
-		// TODO: Handle DIV, improve 3D canvas support
-
 		if (canvas != null)
 		{
 			var stageRect = new Rectangle(0, 0, canvas.width, canvas.height);
@@ -1076,6 +1015,7 @@ class HTML5Window
 				canvas2.height = Std.int(rect.height);
 
 				var context = canvas2.getContext("2d");
+
 				context.drawImage(canvas, -rect.x, -rect.y);
 
 				return Image.fromCanvas(canvas2);
@@ -1437,7 +1377,7 @@ class HTML5Window
 
 			var stretch = resizeElement || (setWidth == 0 && setHeight == 0);
 
-			if (parent.element != null && (div == null || (div != null && stretch)))
+			if (parent.element != null)
 			{
 				if (stretch)
 				{
@@ -1456,11 +1396,6 @@ class HTML5Window
 								canvas.style.width = elementWidth + "px";
 								canvas.style.height = elementHeight + "px";
 							}
-						}
-						else
-						{
-							div.style.width = elementWidth + "px";
-							div.style.height = elementHeight + "px";
 						}
 
 						parent.onResize.dispatch(Std.int(elementWidth), Std.int(elementHeight));
@@ -1496,13 +1431,6 @@ class HTML5Window
 							canvas.style.marginLeft = marginLeft + "px";
 							canvas.style.marginTop = marginTop + "px";
 						}
-					}
-					else
-					{
-						div.style.width = targetWidth + "px";
-						div.style.height = targetHeight + "px";
-						div.style.marginLeft = marginLeft + "px";
-						div.style.marginTop = marginTop + "px";
 					}
 				}
 			}
