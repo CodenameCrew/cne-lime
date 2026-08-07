@@ -1407,8 +1407,7 @@ namespace lime
 
 				if (fontReference)
 				{
-					Font *font = (Font *)val_data((value)fontReference->Get());
-					font->SetSize(size, 72);
+					((Font *)val_data((value)fontReference->Get()))->SetSize(size);
 				}
 			}
 		}
@@ -1430,8 +1429,7 @@ namespace lime
 
 				if (fontReference)
 				{
-					Font *font = (Font *)((HL_CFFIPointer *)fontReference->Get())->ptr;
-					font->SetSize(size, 72);
+					((Font *)((HL_CFFIPointer *)fontReference->Get())->ptr)->SetSize(size);
 				}
 			}
 		}

@@ -853,6 +853,18 @@ namespace lime
 		return (vdynamic *)font->GetGlyphMetrics(false, index);
 	}
 
+	value lime_font_get_glyph_kerning(value fontHandle, int leftIndex, int rightIndex)
+	{
+		Font *font = (Font *)val_data(fontHandle);
+		return (value)font->GetKerning(true, leftIndex, rightIndex);
+	}
+
+	HL_PRIM vdynamic *HL_NAME(hl_font_get_glyph_kerning)(HL_CFFIPointer *fontHandle, int leftIndex, int rightIndex)
+	{
+		Font *font = (Font *)fontHandle->ptr;
+		return (vdynamic *)font->GetKerning(false, leftIndex, rightIndex);
+	}
+
 	int lime_font_get_height(value fontHandle)
 	{
 		Font *font = (Font *)val_data(fontHandle);
@@ -1023,18 +1035,6 @@ namespace lime
 		return 0;
 	}
 
-	value lime_font_outline_decompose(value fontHandle, int size, bool forceAutoHint)
-	{
-		Font *font = (Font *)val_data(fontHandle);
-		return (value)font->Decompose(true, size, forceAutoHint);
-	}
-
-	HL_PRIM vdynamic *HL_NAME(hl_font_outline_decompose)(HL_CFFIPointer *fontHandle, int size, bool forceAutoHint)
-	{
-		Font *font = (Font *)fontHandle->ptr;
-		return (vdynamic *)font->Decompose(false, size, forceAutoHint);
-	}
-
 	value lime_font_render_glyph(value fontHandle, int index, value data, int flags)
 	{
 		Font *font = (Font *)val_data(fontHandle);
@@ -1094,16 +1094,16 @@ namespace lime
 		return NULL;
 	}
 
-	void lime_font_set_size(value fontHandle, int fontSize, int dpi)
+	void lime_font_set_size(value fontHandle, int fontSize)
 	{
 		Font *font = (Font *)val_data(fontHandle);
-		font->SetSize(fontSize, dpi);
+		font->SetSize(fontSize);
 	}
 
-	HL_PRIM void HL_NAME(hl_font_set_size)(HL_CFFIPointer *fontHandle, int fontSize, int dpi)
+	HL_PRIM void HL_NAME(hl_font_set_size)(HL_CFFIPointer *fontHandle, int fontSize)
 	{
 		Font *font = (Font *)fontHandle->ptr;
-		font->SetSize(fontSize, dpi);
+		font->SetSize(fontSize);
 	}
 
 	void lime_font_initialize_library()
@@ -3272,6 +3272,7 @@ namespace lime
 	DEFINE_PRIME2(lime_font_get_glyph_index);
 	DEFINE_PRIME2(lime_font_get_glyph_indices);
 	DEFINE_PRIME2(lime_font_get_glyph_metrics);
+	DEFINE_PRIME3(lime_font_get_glyph_kerning);
 	DEFINE_PRIME1(lime_font_get_height);
 	DEFINE_PRIME1(lime_font_get_num_glyphs);
 	DEFINE_PRIME1(lime_font_get_underline_position);
@@ -3281,10 +3282,9 @@ namespace lime
 	DEFINE_PRIME1(lime_font_get_units_per_em);
 	DEFINE_PRIME1(lime_font_load_bytes);
 	DEFINE_PRIME1(lime_font_load_file);
-	DEFINE_PRIME3(lime_font_outline_decompose);
 	DEFINE_PRIME4(lime_font_render_glyph);
 	DEFINE_PRIME4(lime_font_render_glyphs);
-	DEFINE_PRIME3v(lime_font_set_size);
+	DEFINE_PRIME2v(lime_font_set_size);
 	DEFINE_PRIME0v(lime_font_initialize_library);
 	DEFINE_PRIME0v(lime_font_shutdown_library);
 	DEFINE_PRIME1v(lime_gamepad_add_mappings);
@@ -3478,6 +3478,7 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_font_get_glyph_index, _TCFFIPOINTER _STRING);
 	DEFINE_HL_PRIM(_ARR, hl_font_get_glyph_indices, _TCFFIPOINTER _STRING);
 	DEFINE_HL_PRIM(_DYN, hl_font_get_glyph_metrics, _TCFFIPOINTER _I32);
+	DEFINE_HL_PRIM(_DYN, hl_font_get_glyph_kerning, _TCFFIPOINTER _I32 _I32);
 	DEFINE_HL_PRIM(_I32, hl_font_get_height, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_I32, hl_font_get_num_glyphs, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_I32, hl_font_get_underline_position, _TCFFIPOINTER);
@@ -3487,10 +3488,9 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_font_get_units_per_em, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_font_load_bytes, _TBYTES);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_font_load_file, _STRING);
-	DEFINE_HL_PRIM(_DYN, hl_font_outline_decompose, _TCFFIPOINTER _I32 _BOOL);
 	DEFINE_HL_PRIM(_TBYTES, hl_font_render_glyph, _TCFFIPOINTER _I32 _TBYTES _I32);
 	DEFINE_HL_PRIM(_TBYTES, hl_font_render_glyphs, _TCFFIPOINTER _ARR _TBYTES _I32);
-	DEFINE_HL_PRIM(_VOID, hl_font_set_size, _TCFFIPOINTER _I32 _I32);
+	DEFINE_HL_PRIM(_VOID, hl_font_set_size, _TCFFIPOINTER _I32);
 	DEFINE_HL_PRIM(_VOID, hl_font_initialize_library, _NO_ARG);
 	DEFINE_HL_PRIM(_VOID, hl_font_shutdown_library, _NO_ARG);
 	DEFINE_HL_PRIM(_VOID, hl_gamepad_add_mappings, _ARR);
