@@ -36,7 +36,7 @@ namespace lime
 
 	OggVorbis_File *VorbisFile::FromBytes(Bytes *bytes)
 	{
-		File *file = new File(bytes);
+		File *file = new File(bytes, true);
 
 		if (!file->handle)
 		{

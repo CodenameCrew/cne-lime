@@ -35,7 +35,7 @@ namespace lime
 
 	drmp3 *DrMp3::FromBytes(Bytes *bytes)
 	{
-		File *file = new File(bytes);
+		File *file = new File(bytes, true);
 
 		if (!file->handle)
 		{
