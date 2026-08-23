@@ -22,6 +22,7 @@
 #include <events/TextEvent.h>
 #include <events/TouchEvent.h>
 #include <events/WindowEvent.h>
+#include <graphics/AnimationDecoder.h>
 #include <graphics/format/BMP.h>
 #include <graphics/format/JPEG.h>
 #include <graphics/format/PNG.h>
@@ -71,6 +72,18 @@ namespace lime
 	{
 		Application *application = (Application *)handle->ptr;
 		delete application;
+	}
+
+	void gc_animation_decoder(value handle)
+	{
+		AnimationDecoder *animationDecoder = (AnimationDecoder *)val_data(handle);
+		delete animationDecoder;
+	}
+
+	void hl_gc_animation_decoder(HL_CFFIPointer *handle)
+	{
+		AnimationDecoder *animationDecoder = (AnimationDecoder *)handle->ptr;
+		delete animationDecoder;
 	}
 
 	void gc_file_watcher(value handle)
@@ -3319,6 +3332,134 @@ namespace lime
 		targetWindow->WarpMouse(x, y);
 	}
 
+	value lime_animation_decoder_open_file(value data, value type)
+	{
+		AnimationDecoder *decoder = new AnimationDecoder();
+
+		Resource resource = Resource(val_string(data));
+
+		if (decoder->Open(&resource, val_string(type)))
+		{
+			return CFFIPointer(decoder, gc_animation_decoder);
+		}
+
+		delete decoder;
+
+		return alloc_null();
+	}
+
+	HL_PRIM HL_CFFIPointer *HL_NAME(hl_animation_decoder_open_file)(hl_vstring *data, hl_vstring *type)
+	{
+		AnimationDecoder *decoder = new AnimationDecoder();
+
+		Resource resource = Resource(data);
+
+		if (decoder->Open(&resource, hl_to_utf8(type->bytes)))
+		{
+			return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
+		}
+
+		delete decoder;
+
+		return 0;
+	}
+
+	value lime_animation_decoder_open_bytes(value data, value type)
+	{
+		AnimationDecoder *decoder = new AnimationDecoder();
+
+		Bytes bytes(data);
+
+		Resource resource = Resource(&bytes);
+
+		if (decoder->Open(&resource, val_string(type)))
+		{
+			return CFFIPointer(decoder, gc_animation_decoder);
+		}
+
+		delete decoder;
+
+		return alloc_null();
+	}
+
+	HL_PRIM HL_CFFIPointer *HL_NAME(hl_animation_decoder_open_bytes)(Bytes *data, hl_vstring *type)
+	{
+		AnimationDecoder *decoder = new AnimationDecoder();
+
+		Resource resource = Resource(data);
+
+		if (decoder->Open(&resource, hl_to_utf8(type->bytes)))
+		{
+			return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
+		}
+
+		delete decoder;
+
+		return 0;
+	}
+
+	value lime_animation_decoder_get_frame(value animation_decoder, value buffer)
+	{
+		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)val_data(animation_decoder);
+
+		ImageBuffer imageBuffer(buffer);
+
+		int64_t imageDuration = 0;
+
+		if (targetAnimationDecoder->GetFrame(&imageBuffer, &imageDuration))
+		{
+			value decodedFrame = alloc_empty_object();
+			alloc_field(decodedFrame, val_id("buffer"), imageBuffer.Value(buffer));
+			alloc_field(decodedFrame, val_id("duration"), allocInt64(imageDuration));
+			return decodedFrame;
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM vdynamic *HL_NAME(hl_animation_decoder_get_frame)(HL_CFFIPointer *animation_decoder, ImageBuffer *buffer)
+	{
+		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)animation_decoder->ptr;
+
+		int64_t imageDuration = 0;
+
+		if (targetAnimationDecoder->GetFrame(buffer, &imageDuration))
+		{
+			vdynamic *decodedFrame = (vdynamic *)hl_alloc_dynobj();
+
+			hl_dyn_setp(decodedFrame, hl_hash_utf8("buffer"), &hlt_dyn, (vdynamic *)buffer);
+			hl_dyn_setp(decodedFrame, hl_hash_utf8("duration"), &hlt_dyn, hl_allocInt64(imageDuration));
+
+			return decodedFrame;
+		}
+
+		return 0;
+	}
+
+	int lime_animation_decoder_get_status(value animation_decoder)
+	{
+		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)val_data(animation_decoder);
+		return targetAnimationDecoder->GetStatus();
+	}
+
+	HL_PRIM int HL_NAME(hl_animation_decoder_get_status)(HL_CFFIPointer *animation_decoder)
+	{
+		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)animation_decoder->ptr;
+		return targetAnimationDecoder->GetStatus();
+	}
+
+	bool lime_animation_decoder_reset(value animation_decoder)
+	{
+		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)val_data(animation_decoder);
+		return targetAnimationDecoder->Reset();
+	}
+
+	HL_PRIM bool HL_NAME(hl_animation_decoder_reset)(HL_CFFIPointer *animation_decoder)
+	{
+		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)animation_decoder->ptr;
+		return targetAnimationDecoder->Reset();
+	}
+
 	value lime_zlib_compress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
@@ -3538,6 +3679,11 @@ namespace lime
 	DEFINE_PRIME3v(lime_window_warp_mouse);
 	DEFINE_PRIME1(lime_window_get_opacity);
 	DEFINE_PRIME2v(lime_window_set_opacity);
+	DEFINE_PRIME2(lime_animation_decoder_open_file);
+	DEFINE_PRIME2(lime_animation_decoder_open_bytes);
+	DEFINE_PRIME2(lime_animation_decoder_get_frame);
+	DEFINE_PRIME1(lime_animation_decoder_get_status);
+	DEFINE_PRIME1(lime_animation_decoder_reset);
 	DEFINE_PRIME2(lime_zlib_compress);
 	DEFINE_PRIME2(lime_zlib_decompress);
 	DEFINE_PRIME0(lime_touch_get_devices);
@@ -3746,6 +3892,11 @@ namespace lime
 	DEFINE_HL_PRIM(_VOID, hl_window_warp_mouse, _TCFFIPOINTER _I32 _I32);
 	DEFINE_HL_PRIM(_F64, hl_window_get_opacity, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_VOID, hl_window_set_opacity, _TCFFIPOINTER _F64);
+	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_animation_decoder_open_bytes, _TBYTES _STRING);
+	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_animation_decoder_open_file, _STRING _STRING);
+	DEFINE_HL_PRIM(_DYN, hl_animation_decoder_get_frame, _TCFFIPOINTER _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_I32, hl_animation_decoder_get_status, _TCFFIPOINTER);
+	DEFINE_HL_PRIM(_BOOL, hl_animation_decoder_reset, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_TBYTES, hl_zlib_compress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM(_TBYTES, hl_zlib_decompress, _TBYTES _TBYTES);
 

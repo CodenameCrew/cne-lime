@@ -392,6 +392,16 @@ class NativeCFFI
 
 	@:cffi private static function lime_window_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
+	@:cffi private static function lime_animation_decoder_open_file(path:String, type:String):Dynamic;
+
+	@:cffi private static function lime_animation_decoder_open_bytes(bytes:Dynamic, type:String):Dynamic;
+
+	@:cffi private static function lime_animation_decoder_get_frame(handle:Dynamic, imageBuffer:Dynamic):Dynamic;
+
+	@:cffi private static function lime_animation_decoder_get_status(handle:Dynamic):Int;
+
+	@:cffi private static function lime_animation_decoder_reset(handle:Dynamic):Bool;
+
 	@:cffi private static function lime_zlib_compress(data:Dynamic, bytes:Dynamic):Dynamic;
 
 	@:cffi private static function lime_zlib_decompress(data:Dynamic, bytes:Dynamic):Dynamic;
@@ -686,6 +696,11 @@ class NativeCFFI
 		"oiiv", false));
 	private static var lime_window_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_window_event_manager_register", "oov", false));
+	private static var lime_animation_decoder_open_file = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_open_file", "ooo", false));
+	private static var lime_animation_decoder_open_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_open_bytes", "ooo", false));
+	private static var lime_animation_decoder_get_frame = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_get_frame", "ooo", false));
+	private static var lime_animation_decoder_get_status = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_get_status", "oi", false));
+	private static var lime_animation_decoder_reset = new cpp.Callable<cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_reset", "ob", false));
 	private static var lime_zlib_compress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_zlib_compress", "ooo",
 		false));
 	private static var lime_zlib_decompress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_zlib_decompress", "ooo",
@@ -862,6 +877,11 @@ class NativeCFFI
 	private static var lime_window_set_always_on_top = CFFI.load("lime", "lime_window_set_always_on_top", 2);
 	private static var lime_window_warp_mouse = CFFI.load("lime", "lime_window_warp_mouse", 3);
 	private static var lime_window_event_manager_register = CFFI.load("lime", "lime_window_event_manager_register", 2);
+	private static var lime_animation_decoder_open_file = CFFI.load("lime", "lime_animation_decoder_open_file", 2);
+	private static var lime_animation_decoder_open_bytes = CFFI.load("lime", "lime_animation_decoder_open_bytes", 2);
+	private static var lime_animation_decoder_get_frame = CFFI.load("lime", "lime_animation_decoder_get_frame", 2);
+	private static var lime_animation_decoder_get_status = CFFI.load("lime", "lime_animation_decoder_get_status", 1);
+	private static var lime_animation_decoder_reset = CFFI.load("lime", "lime_animation_decoder_reset", 1);
 	private static var lime_zlib_compress = CFFI.load("lime", "lime_zlib_compress", 2);
 	private static var lime_zlib_decompress = CFFI.load("lime", "lime_zlib_decompress", 2);
 	private static var lime_touch_get_devices = CFFI.load("lime", "lime_touch_get_devices", 0);
@@ -1554,6 +1574,32 @@ class NativeCFFI
 
 	@:hlNative("lime", "hl_window_event_manager_register") private static function lime_window_event_manager_register(callback:Void->Void,
 		eventObject:WindowEventInfo):Void {}
+
+	@:hlNative("lime", "hl_animation_decoder_open_file") private static function lime_animation_decoder_open_file(path:String, type:String):CFFIPointer
+	{
+		return null;
+	}
+
+	@:hlNative("lime", "hl_animation_decoder_open_bytes") private static function lime_animation_decoder_open_bytes(bytes:Bytes, type:String):CFFIPointer
+	{
+		return null;
+	}
+
+	@:hlNative("lime", "hl_animation_decoder_get_frame") private static function lime_animation_decoder_get_frame(handle:CFFIPointer,
+			imageBuffer:ImageBuffer):Dynamic
+	{
+		return null;
+	}
+
+	@:hlNative("lime", "hl_animation_decoder_get_status") private static function lime_animation_decoder_get_status(handle:CFFIPointer):Int
+	{
+		return 0;
+	}
+
+	@:hlNative("lime", "hl_animation_decoder_reset") private static function lime_animation_decoder_reset(handle:CFFIPointer):Bool
+	{
+		return null;
+	}
 
 	@:hlNative("lime", "hl_zlib_compress") private static function lime_zlib_compress(data:Bytes, bytes:Bytes):Bytes
 	{
