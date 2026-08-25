@@ -24,9 +24,11 @@
 #include <events/WindowEvent.h>
 #include <graphics/AnimationDecoder.h>
 #include <graphics/format/BMP.h>
+#include <graphics/format/GIF.h>
 #include <graphics/format/JPEG.h>
 #include <graphics/format/PNG.h>
 #include <graphics/format/SVG.h>
+#include <graphics/format/WEBP.h>
 #include <graphics/Image.h>
 #include <graphics/ImageBuffer.h>
 #include <graphics/utils/ImageDataUtil.h>
@@ -217,7 +219,9 @@ namespace lime
 		return PNG::Decode(resource, buffer)
 			|| JPEG::Decode(resource, buffer)
 			|| BMP::Decode(resource, buffer)
-			|| SVG::Decode(resource, buffer);
+			|| SVG::Decode(resource, buffer)
+			|| GIF::Decode(resource, buffer)
+			|| WEBP::Decode(resource, buffer);
 	}
 
 	static bool upload_texture(Resource *resource, PixelFormat preferedFormat, Bytes *alphaBytes, int internalFormat, int textureFormat,
@@ -1408,6 +1412,22 @@ namespace lime
 				}
 				break;
 
+			case 3:
+
+				if (GIF::Encode(&imageBuffer, &data))
+				{
+					return data.Value(bytes);
+				}
+				break;
+
+			case 4:
+
+				if (WEBP::Encode(&imageBuffer, &data, quality))
+				{
+					return data.Value(bytes);
+				}
+				break;
+
 			default:
 				break;
 		}
@@ -1438,6 +1458,22 @@ namespace lime
 			case 2:
 
 				if (BMP::Encode(buffer, bytes))
+				{
+					return bytes;
+				}
+				break;
+
+			case 3:
+
+				if (GIF::Encode(buffer, bytes))
+				{
+					return bytes;
+				}
+				break;
+
+			case 4:
+
+				if (WEBP::Encode(buffer, bytes, quality))
 				{
 					return bytes;
 				}
@@ -2301,6 +2337,112 @@ namespace lime
 		Resource resource = Resource(path);
 
 		if (SVG::DecodeSized(&resource, width, height, buffer))
+		{
+			return buffer;
+		}
+
+		return 0;
+	}
+
+	value lime_gif_decode_bytes(value data, value buffer)
+	{
+		ImageBuffer imageBuffer(buffer);
+
+		Bytes bytes(data);
+
+		Resource resource = Resource(&bytes);
+
+		if (GIF::Decode(&resource, &imageBuffer))
+		{
+			return imageBuffer.Value(buffer);
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM ImageBuffer *HL_NAME(hl_gif_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	{
+		Resource resource = Resource(data);
+
+		if (GIF::Decode(&resource, buffer))
+		{
+			return buffer;
+		}
+
+		return 0;
+	}
+
+	value lime_gif_decode_file(HxString path, value buffer)
+	{
+		ImageBuffer imageBuffer(buffer);
+		Resource resource = Resource(hxs_utf8(path, nullptr));
+
+		if (GIF::Decode(&resource, &imageBuffer))
+		{
+			return imageBuffer.Value(buffer);
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM ImageBuffer *HL_NAME(hl_gif_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	{
+		Resource resource = Resource(path);
+
+		if (GIF::Decode(&resource, buffer))
+		{
+			return buffer;
+		}
+
+		return 0;
+	}
+
+	value lime_webp_decode_bytes(value data, value buffer)
+	{
+		ImageBuffer imageBuffer(buffer);
+
+		Bytes bytes(data);
+
+		Resource resource = Resource(&bytes);
+
+		if (WEBP::Decode(&resource, &imageBuffer))
+		{
+			return imageBuffer.Value(buffer);
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM ImageBuffer *HL_NAME(hl_webp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	{
+		Resource resource = Resource(data);
+
+		if (WEBP::Decode(&resource, buffer))
+		{
+			return buffer;
+		}
+
+		return 0;
+	}
+
+	value lime_webp_decode_file(HxString path, value buffer)
+	{
+		ImageBuffer imageBuffer(buffer);
+		Resource resource = Resource(hxs_utf8(path, nullptr));
+
+		if (WEBP::Decode(&resource, &imageBuffer))
+		{
+			return imageBuffer.Value(buffer);
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM ImageBuffer *HL_NAME(hl_webp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	{
+		Resource resource = Resource(path);
+
+		if (WEBP::Decode(&resource, buffer))
 		{
 			return buffer;
 		}
@@ -3611,6 +3753,10 @@ namespace lime
 	DEFINE_PRIME2(lime_svg_decode_file);
 	DEFINE_PRIME4(lime_svg_decode_sized_bytes);
 	DEFINE_PRIME4(lime_svg_decode_sized_file);
+	DEFINE_PRIME2(lime_gif_decode_bytes);
+	DEFINE_PRIME2(lime_gif_decode_file);
+	DEFINE_PRIME2(lime_webp_decode_bytes);
+	DEFINE_PRIME2(lime_webp_decode_file);
 	DEFINE_PRIME2v(lime_render_event_manager_register);
 	DEFINE_PRIME2v(lime_sensor_event_manager_register);
 	DEFINE_PRIME0(lime_system_get_allow_screen_timeout);
@@ -3824,6 +3970,10 @@ namespace lime
 	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_file, _STRING _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_sized_bytes, _TBYTES _I32 _I32 _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_sized_file, _STRING _I32 _I32 _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_gif_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_gif_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_webp_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_webp_decode_file, _STRING _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_VOID, hl_render_event_manager_register, _FUN(_VOID, _NO_ARG) _TRENDER_EVENT);
 	DEFINE_HL_PRIM(_VOID, hl_sensor_event_manager_register, _FUN(_VOID, _NO_ARG) _TSENSOR_EVENT);
 	DEFINE_HL_PRIM(_BOOL, hl_system_get_allow_screen_timeout, _NO_ARG);
