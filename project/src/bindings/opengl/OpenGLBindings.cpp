@@ -685,12 +685,20 @@ namespace lime
 
 	void lime_gl_clear_depthf(float depth)
 	{
+#ifdef LIME_OPENGL_GL
+		glClearDepth(depth);
+#else
 		glClearDepthf(depth);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_clear_depthf)(float depth)
 	{
+#ifdef LIME_OPENGL_GL
+		glClearDepth(depth);
+#else
 		glClearDepthf(depth);
+#endif
 	}
 
 	void lime_gl_clear_stencil(int stencil)
