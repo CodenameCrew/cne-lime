@@ -195,8 +195,29 @@ namespace lime
 
 					case TYPE_VERTEX_ARRAY_OBJECT:
 
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+						if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+						{
+							if (GLAD_GL_APPLE_vertex_array_object)
+							{
+								if (glIsVertexArrayAPPLE(id))
+									glDeleteVertexArraysAPPLE(1, &id);
+							}
+							else if (GLAD_GL_ARB_vertex_array_object)
+							{
+								if (glIsVertexArray(id))
+									glDeleteVertexArrays(1, &id);
+							}
+						}
+						else
+						{
+							if (glIsVertexArray(id))
+								glDeleteVertexArrays(1, &id);
+						}
+#else
 						if (glIsVertexArray(id))
 							glDeleteVertexArrays(1, &id);
+#endif
 						break;
 
 					default:
@@ -432,7 +453,25 @@ namespace lime
 
 	void lime_gl_bind_vertex_array(int vertexArray)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+		{
+			if (GLAD_GL_APPLE_vertex_array_object)
+			{
+				glBindVertexArrayAPPLE(vertexArray);
+			}
+			else if (GLAD_GL_ARB_vertex_array_object)
+			{
+				glBindVertexArray(vertexArray);
+			}
+		}
+		else
+		{
+			glBindVertexArray(vertexArray);
+		}
+#else
 		glBindVertexArray(vertexArray);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_bind_vertex_array)(int vertexArray)
@@ -512,7 +551,21 @@ namespace lime
 
 	void lime_gl_blit_framebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+		{
+			if (GLAD_GL_EXT_framebuffer_blit)
+			{
+				glBlitFramebufferEXT(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+			}
+		}
+		else
+		{
+			glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+		}
+#else
 		glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_blit_framebuffer)(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter)
@@ -947,7 +1000,27 @@ namespace lime
 	int lime_gl_create_vertex_array()
 	{
 		GLuint id = 0;
+
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+		{
+			if (GLAD_GL_APPLE_vertex_array_object)
+			{
+				glGenVertexArraysAPPLE(1, &id);
+			}
+			else if (GLAD_GL_ARB_vertex_array_object)
+			{
+				glGenVertexArrays(1, &id);
+			}
+		}
+		else
+		{
+			glGenVertexArrays(1, &id);
+		}
+#else
 		glGenVertexArrays(1, &id);
+#endif
+
 		return id;
 	}
 
@@ -1130,7 +1203,25 @@ namespace lime
 
 	void lime_gl_delete_vertex_array(int vertexArray)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+		{
+			if (GLAD_GL_APPLE_vertex_array_object)
+			{
+				glDeleteVertexArraysAPPLE(1, (GLuint *)&vertexArray);
+			}
+			else if (GLAD_GL_ARB_vertex_array_object)
+			{
+				glDeleteVertexArrays(1, (GLuint *)&vertexArray);
+			}
+		}
+		else
+		{
+			glDeleteVertexArrays(1, (GLuint *)&vertexArray);
+		}
+#else
 		glDeleteVertexArrays(1, (GLuint *)&vertexArray);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_delete_vertex_array)(int vertexArray)
@@ -1210,7 +1301,25 @@ namespace lime
 
 	void lime_gl_draw_arrays_instanced(int mode, int first, int count, int instanceCount)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_1)
+		{
+			if (GLAD_GL_ARB_draw_instanced)
+			{
+				glDrawArraysInstancedARB(mode, first, count, instanceCount);
+			}
+			else if (GLAD_GL_EXT_draw_instanced)
+			{
+				glDrawArraysInstancedEXT(mode, first, count, instanceCount);
+			}
+		}
+		else
+		{
+			glDrawArraysInstanced(mode, first, count, instanceCount);
+		}
+#else
 		glDrawArraysInstanced(mode, first, count, instanceCount);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_draw_arrays_instanced)(int mode, int first, int count, int instanceCount)
@@ -1249,7 +1358,25 @@ namespace lime
 
 	void lime_gl_draw_elements_instanced(int mode, int count, int type, double offset, int instanceCount)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_1)
+		{
+			if (GLAD_GL_ARB_draw_instanced)
+			{
+				glDrawElementsInstancedARB(mode, count, type, (void *)(uintptr_t)offset, instanceCount);
+			}
+			else if (GLAD_GL_EXT_draw_instanced)
+			{
+				glDrawElementsInstancedEXT(mode, count, type, (void *)(uintptr_t)offset, instanceCount);
+			}
+		}
+		else
+		{
+			glDrawElementsInstanced(mode, count, type, (void *)(uintptr_t)offset, instanceCount);
+		}
+#else
 		glDrawElementsInstanced(mode, count, type, (void *)(uintptr_t)offset, instanceCount);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_draw_elements_instanced)(int mode, int count, int type, double offset, int instanceCount)
@@ -2964,7 +3091,18 @@ namespace lime
 
 	bool lime_gl_is_vertex_array(int handle)
 	{
-		return glIsQuery(handle);
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+		{
+			return GLAD_GL_APPLE_vertex_array_object ? glIsVertexArrayAPPLE(handle) : (GLAD_GL_ARB_vertex_array_object ? glIsVertexArray(handle) : false);
+		}
+		else
+		{
+			return glIsVertexArray(handle);
+		}
+#else
+		return glIsVertexArray(handle);
+#endif
 	}
 
 	HL_PRIM bool HL_NAME(hl_gl_is_vertex_array)(int handle)
@@ -3243,7 +3381,21 @@ namespace lime
 
 	void lime_gl_renderbuffer_storage_multisample(int target, int samples, int internalformat, int width, int height)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_0)
+		{
+			if (GLAD_GL_EXT_framebuffer_multisample)
+			{
+				glRenderbufferStorageMultisampleEXT(target, samples, internalformat, width, height);
+			}
+		}
+		else
+		{
+			glRenderbufferStorageMultisample(target, samples, internalformat, width, height);
+		}
+#else
 		glRenderbufferStorageMultisample(target, samples, internalformat, width, height);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_renderbuffer_storage_multisample)(int target, int samples, int internalformat, int width, int height)
@@ -3862,7 +4014,21 @@ namespace lime
 
 	void lime_gl_vertex_attrib_divisor(int index, int divisor)
 	{
+#if defined(LIME_GLAD) && defined(LIME_OPENGL_GL)
+		if (GLAD_GL_VERSION_2_1 && !GLAD_GL_VERSION_3_3)
+		{
+			if (GLAD_GL_ARB_instanced_arrays)
+			{
+				glVertexAttribDivisorARB(index, divisor);
+			}
+		}
+		else
+		{
+			glVertexAttribDivisor(index, divisor);
+		}
+#else
 		glVertexAttribDivisor(index, divisor);
+#endif
 	}
 
 	HL_PRIM void HL_NAME(hl_gl_vertex_attrib_divisor)(int index, int divisor)
