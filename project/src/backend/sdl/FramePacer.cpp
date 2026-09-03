@@ -1,6 +1,5 @@
 #include "FramePacer.h"
-
-#include "../../bindings/opengl/OpenGLBindings.h"
+#include <bindings/opengl/OpenGLBindings.h>
 
 #ifdef HX_WINDOWS
 
