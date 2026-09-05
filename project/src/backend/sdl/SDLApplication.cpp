@@ -794,7 +794,11 @@ namespace lime
 
 					SDL_Window *sdlWindow = SDL_GetWindowFromID(event->window.windowID);
 					if (sdlWindow)
+						#ifndef IPHONE
+						SDL_GetWindowSize(sdlWindow, &width, &height);
+						#else
 						SDL_GetWindowSizeInPixels(sdlWindow, &width, &height);
+						#endif
 
 					if (width == 0 && height == 0)
 					{
