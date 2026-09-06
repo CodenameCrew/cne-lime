@@ -603,8 +603,6 @@ namespace lime
 					break;
 				}
 				case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-					SDL_CaptureMouse(true);
-
 					float density = GetPixelDensity(event->button.windowID);
 					mouseEvent.type = MOUSE_DOWN;
 					mouseEvent.button = event->button.button - 1;
@@ -614,8 +612,6 @@ namespace lime
 					break;
 				}
 				case SDL_EVENT_MOUSE_BUTTON_UP: {
-					SDL_CaptureMouse(false);
-
 					float density = GetPixelDensity(event->button.windowID);
 					mouseEvent.type = MOUSE_UP;
 					mouseEvent.button = event->button.button - 1;
