@@ -51,6 +51,7 @@
 #include <ui/Window.h>
 #include <utils/compress/LZMA.h>
 #include <utils/compress/Zlib.h>
+#include <utils/File.h>
 
 #ifdef HX_WINDOWS
 #include <codecvt>
@@ -410,7 +411,27 @@ namespace lime
 	value lime_bytes_read_file(HxString path, value bytes)
 	{
 		Bytes data(bytes);
-		data.ReadFile(hxs_utf8(path, nullptr));
+
+		File file(hxs_utf8(path, nullptr), "rb");
+
+		if (file.handle)
+		{
+			file.Seek(0, SEEK_END);
+
+			int size = (int)file.Tell();
+
+			file.Seek(0, SEEK_SET);
+
+			if (size > 0)
+			{
+				data.Resize(size);
+
+				file.Read(data.b, size);
+			}
+
+			file.Close();
+		}
+
 		return data.Value(bytes);
 	}
 
@@ -418,21 +439,66 @@ namespace lime
 	{
 		if (!path)
 			return 0;
-		bytes->ReadFile(hl_to_utf8((const uchar *)path->bytes));
+
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle)
+		{
+			file.Seek(0, SEEK_END);
+
+			int size = (int)file.Tell();
+
+			file.Seek(0, SEEK_SET);
+
+			if (size > 0)
+			{
+				bytes->Resize(size);
+
+				file.Read(bytes->b, size);
+			}
+
+			file.Close();
+		}
+
 		return bytes;
 	}
 
 	void lime_bytes_write_file(HxString path, value bytes)
 	{
-		Bytes data(bytes);
-		data.WriteFile(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "wb");
+
+		if (file.handle)
+		{
+			Bytes data(bytes);
+
+			if (data.length > 0)
+			{
+				file.Write(data.b, data.length);
+
+				file.Flush();
+			}
+
+			file.Close();
+		}
 	}
 
 	HL_PRIM void HL_NAME(hl_bytes_write_file)(hl_vstring *path, Bytes *bytes)
 	{
 		if (path)
 		{
-			bytes->WriteFile(hl_to_utf8((const uchar *)path->bytes));
+			File file(hl_to_utf8((const uchar *)path->bytes), "wb");
+
+			if (file.handle)
+			{
+				if (bytes->length > 0)
+				{
+					file.Write(bytes->b, bytes->length);
+
+					file.Flush();
+				}
+
+				file.Close();
+			}
 		}
 	}
 
