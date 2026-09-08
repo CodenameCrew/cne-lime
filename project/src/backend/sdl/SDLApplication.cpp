@@ -431,7 +431,7 @@ namespace lime
 					if (Gamepad::Connect(event->gdevice.which))
 					{
 						gamepadEvent.type = GAMEPAD_CONNECT;
-						gamepadEvent.id = Gamepad::GetInstanceID(event->gdevice.which);
+						gamepadEvent.id = event->gdevice.which;
 						gamepadEvent.timestamp = event->gdevice.timestamp;
 
 						GamepadEvent::Dispatch(&gamepadEvent);
@@ -502,8 +502,7 @@ namespace lime
 					if (Joystick::Connect(event->jdevice.which))
 					{
 						joystickEvent.type = JOYSTICK_CONNECT;
-						joystickEvent.id = Joystick::GetInstanceID(event->jdevice.which);
-
+						joystickEvent.id = event->jdevice.which;
 						JoystickEvent::Dispatch(&joystickEvent);
 					}
 
