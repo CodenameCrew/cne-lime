@@ -428,11 +428,11 @@ namespace lime
 
 				case SDL_EVENT_GAMEPAD_ADDED:
 
-					if (Gamepad::Connect(event->cdevice.which))
+					if (Gamepad::Connect(event->gdevice.which))
 					{
 						gamepadEvent.type = GAMEPAD_CONNECT;
-						gamepadEvent.id = Gamepad::GetInstanceID(event->cdevice.which);
-						gamepadEvent.timestamp = event->cdevice.timestamp;
+						gamepadEvent.id = Gamepad::GetInstanceID(event->gdevice.which);
+						gamepadEvent.timestamp = event->gdevice.timestamp;
 
 						GamepadEvent::Dispatch(&gamepadEvent);
 					}
@@ -442,11 +442,11 @@ namespace lime
 				case SDL_EVENT_GAMEPAD_REMOVED:
 				{
 					gamepadEvent.type = GAMEPAD_DISCONNECT;
-					gamepadEvent.id = event->cdevice.which;
-					gamepadEvent.timestamp = event->cdevice.timestamp;
+					gamepadEvent.id = event->gdevice.which;
+					gamepadEvent.timestamp = event->gdevice.timestamp;
 
 					GamepadEvent::Dispatch(&gamepadEvent);
-					Gamepad::Disconnect(event->cdevice.which);
+					Gamepad::Disconnect(event->gdevice.which);
 					break;
 				}
 			}
