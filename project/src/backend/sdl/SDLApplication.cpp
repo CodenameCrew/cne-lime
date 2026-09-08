@@ -439,7 +439,8 @@ namespace lime
 
 					break;
 
-				case SDL_EVENT_GAMEPAD_REMOVED: {
+				case SDL_EVENT_GAMEPAD_REMOVED:
+				{
 					gamepadEvent.type = GAMEPAD_DISCONNECT;
 					gamepadEvent.id = event->cdevice.which;
 					gamepadEvent.timestamp = event->cdevice.timestamp;
@@ -593,7 +594,8 @@ namespace lime
 		{
 			switch (event->type)
 			{
-				case SDL_EVENT_MOUSE_MOTION: {
+				case SDL_EVENT_MOUSE_MOTION:
+				{
 					float density = GetPixelDensity(event->motion.windowID);
 					mouseEvent.type = MOUSE_MOVE;
 					mouseEvent.x = event->motion.x * density;
@@ -602,7 +604,8 @@ namespace lime
 					mouseEvent.movementY = event->motion.yrel * density;
 					break;
 				}
-				case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+				case SDL_EVENT_MOUSE_BUTTON_DOWN:
+				{
 					float density = GetPixelDensity(event->button.windowID);
 					mouseEvent.type = MOUSE_DOWN;
 					mouseEvent.button = event->button.button - 1;
@@ -611,7 +614,8 @@ namespace lime
 					mouseEvent.clickCount = event->button.clicks;
 					break;
 				}
-				case SDL_EVENT_MOUSE_BUTTON_UP: {
+				case SDL_EVENT_MOUSE_BUTTON_UP:
+				{
 					float density = GetPixelDensity(event->button.windowID);
 					mouseEvent.type = MOUSE_UP;
 					mouseEvent.button = event->button.button - 1;
@@ -784,17 +788,18 @@ namespace lime
 				case SDL_EVENT_WINDOW_METAL_VIEW_RESIZED:
 				case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
 				case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-				case SDL_EVENT_WINDOW_RESIZED: {
+				case SDL_EVENT_WINDOW_RESIZED:
+				{
 					int width = 0; // the event returns logical coordinates, but openfl needs PIXEL coordinates
 					int height = 0;
 
 					SDL_Window *sdlWindow = SDL_GetWindowFromID(event->window.windowID);
 					if (sdlWindow)
-						#ifndef IPHONE
+#ifndef IPHONE
 						SDL_GetWindowSize(sdlWindow, &width, &height);
-						#else
+#else
 						SDL_GetWindowSizeInPixels(sdlWindow, &width, &height);
-						#endif
+#endif
 
 					if (width == 0 && height == 0)
 					{

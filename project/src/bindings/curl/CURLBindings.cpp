@@ -797,7 +797,8 @@ namespace lime
 				return alloc_float(floatValue);
 				break;
 
-			case CURLINFO_COOKIELIST: {
+			case CURLINFO_COOKIELIST:
+			{
 				struct curl_slist *cookies;
 				code = curl_easy_getinfo(handle, CURLINFO_COOKIELIST, &cookies);
 				struct curl_slist *each = cookies;
@@ -852,7 +853,8 @@ namespace lime
 			case CURLINFO_LOCAL_IP:
 			case CURLINFO_FTP_ENTRY_PATH:
 			case CURLINFO_RTSP_SESSION_ID:
-			case CURLINFO_SCHEME: {
+			case CURLINFO_SCHEME:
+			{
 				char stringValue;
 				code = curl_easy_getinfo(handle, type, &stringValue);
 
@@ -892,7 +894,8 @@ namespace lime
 			case CURLINFO_SPEED_DOWNLOAD_T:
 			case CURLINFO_SPEED_UPLOAD_T:
 			case CURLINFO_CONTENT_LENGTH_DOWNLOAD_T:
-			case CURLINFO_CONTENT_LENGTH_UPLOAD_T: {
+			case CURLINFO_CONTENT_LENGTH_UPLOAD_T:
+			{
 				long intValue;
 				code = curl_easy_getinfo(handle, type, &intValue);
 
@@ -914,7 +917,8 @@ namespace lime
 			case CURLINFO_SPEED_DOWNLOAD:
 			case CURLINFO_SPEED_UPLOAD:
 			case CURLINFO_CONTENT_LENGTH_DOWNLOAD:
-			case CURLINFO_CONTENT_LENGTH_UPLOAD: {
+			case CURLINFO_CONTENT_LENGTH_UPLOAD:
+			{
 				double floatValue;
 				code = curl_easy_getinfo(handle, type, &floatValue);
 
@@ -1502,7 +1506,8 @@ namespace lime
 				// case CURLOPT_HEADERDATA:
 				// case CURLOPT_PROGRESSDATA:
 
-			case CURLOPT_READFUNCTION: {
+			case CURLOPT_READFUNCTION:
+			{
 				// curl_gc_mutex.Lock ();
 				// ValuePointer* callback = new ValuePointer (parameter);
 				// readCallbacks[handle] = callback;
@@ -1511,7 +1516,8 @@ namespace lime
 				// curl_gc_mutex.Unlock ();
 				break;
 			}
-			case CURLOPT_READDATA: {
+			case CURLOPT_READDATA:
+			{
 				curl_gc_mutex.Lock();
 
 				if (readBytes.find(handle) == readBytes.end())
@@ -1534,7 +1540,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_WRITEFUNCTION: {
+			case CURLOPT_WRITEFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (writeCallbacks.find(handle) == writeCallbacks.end())
@@ -1556,7 +1563,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_HEADERFUNCTION: {
+			case CURLOPT_HEADERFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (headerCallbacks.find(handle) != headerCallbacks.end())
@@ -1576,7 +1584,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_PROGRESSFUNCTION: {
+			case CURLOPT_PROGRESSFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (progressCallbacks.find(handle) != progressCallbacks.end())
@@ -1595,7 +1604,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_XFERINFOFUNCTION: {
+			case CURLOPT_XFERINFOFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (xferInfoCallbacks.find(handle) != xferInfoCallbacks.end())
@@ -1615,7 +1625,8 @@ namespace lime
 				break;
 			}
 
-			case CURLOPT_HTTPHEADER: {
+			case CURLOPT_HTTPHEADER:
+			{
 				curl_gc_mutex.Lock();
 
 				if (headerSLists.find(handle) != headerSLists.end())
@@ -1860,7 +1871,8 @@ namespace lime
 			case CURLOPT_PRE_PROXY:
 			case CURLOPT_PROXY_PINNEDPUBLICKEY:
 			case CURLOPT_ABSTRACT_UNIX_SOCKET:
-			case CURLOPT_REQUEST_TARGET: {
+			case CURLOPT_REQUEST_TARGET:
+			{
 				hl_vstring *str = (hl_vstring *)parameter;
 				code = curl_easy_setopt(easy_handle, type, str ? hl_to_utf8(str->bytes) : NULL);
 				break;
@@ -1917,7 +1929,8 @@ namespace lime
 				// case CURLOPT_HEADERDATA:
 				// case CURLOPT_PROGRESSDATA:
 
-			case CURLOPT_READFUNCTION: {
+			case CURLOPT_READFUNCTION:
+			{
 				// curl_gc_mutex.Lock ();
 				// ValuePointer* callback = new ValuePointer (parameter);
 				// readCallbacks[handle] = callback;
@@ -1926,7 +1939,8 @@ namespace lime
 				// curl_gc_mutex.Unlock ();
 				break;
 			}
-			case CURLOPT_READDATA: {
+			case CURLOPT_READDATA:
+			{
 				curl_gc_mutex.Lock();
 
 				if (readBytes.find(handle) == readBytes.end())
@@ -1946,7 +1960,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_WRITEFUNCTION: {
+			case CURLOPT_WRITEFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (writeCallbacks.find(handle) == writeCallbacks.end())
@@ -1966,7 +1981,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_HEADERFUNCTION: {
+			case CURLOPT_HEADERFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (headerCallbacks.find(handle) != headerCallbacks.end())
@@ -1986,7 +2002,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_PROGRESSFUNCTION: {
+			case CURLOPT_PROGRESSFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (progressCallbacks.find(handle) != progressCallbacks.end())
@@ -2005,7 +2022,8 @@ namespace lime
 				curl_gc_mutex.Unlock();
 				break;
 			}
-			case CURLOPT_XFERINFOFUNCTION: {
+			case CURLOPT_XFERINFOFUNCTION:
+			{
 				curl_gc_mutex.Lock();
 
 				if (xferInfoCallbacks.find(handle) != xferInfoCallbacks.end())
@@ -2025,7 +2043,8 @@ namespace lime
 				break;
 			}
 
-			case CURLOPT_HTTPHEADER: {
+			case CURLOPT_HTTPHEADER:
+			{
 				curl_gc_mutex.Lock();
 
 				if (headerSLists.find(handle) != headerSLists.end())
