@@ -1,5 +1,4 @@
-#include "bindings/opengl/OpenGLBindings.h"
-
+#include <bindings/opengl/OpenGLBindings.h>
 #include <map>
 #include <SDL3/SDL.h>
 #include <string>
