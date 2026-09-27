@@ -38,7 +38,6 @@
 #include <system/Endian.h>
 #include <system/FileWatcher.h>
 #include <system/JNI.h>
-#include <system/Locale.h>
 #include <system/System.h>
 #include <text/Font.h>
 #include <ui/Cursor.h>
@@ -2050,42 +2049,6 @@ namespace lime
 		KeyEvent::eventObject = new ValuePointer((vobj *)eventObject);
 	}
 
-	value lime_locale_get_system_locale()
-	{
-		std::string *locale = Locale::GetSystemLocale();
-
-		if (!locale)
-		{
-			return alloc_null();
-		}
-		else
-		{
-			value result = alloc_string(locale->c_str());
-			delete locale;
-			return result;
-		}
-	}
-
-	HL_PRIM vbyte *HL_NAME(hl_locale_get_system_locale)()
-	{
-		std::string *locale = Locale::GetSystemLocale();
-
-		if (!locale)
-		{
-			return 0;
-		}
-		else
-		{
-			int size = locale->size();
-			char *_locale = (char *)malloc(size + 1);
-			strncpy(_locale, locale->c_str(), size);
-			_locale[size] = '\0';
-			delete locale;
-
-			return (vbyte *)_locale;
-		}
-	}
-
 	value lime_lzma_compress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
@@ -2959,6 +2922,75 @@ namespace lime
 #else
 		return false;
 #endif
+	}
+
+	value lime_system_get_preferred_locales()
+	{
+		int count = 0;
+
+		SDL_Locale **preferredLocales = SDL_GetPreferredLocales(&count);
+
+		if (preferredLocales)
+		{
+			value values = alloc_array(count);
+
+			for (int i = 0; i < count; i++)
+			{
+				if (!preferredLocales[i])
+					continue;
+
+				value value = alloc_empty_object();
+				alloc_field(value, val_id("language"), alloc_string(preferredLocales[i]->language));
+				alloc_field(value, val_id("country"), preferredLocales[i]->country ? alloc_string(preferredLocales[i]->country) : alloc_null());
+				val_array_set_i(values, i, value);
+			}
+
+			SDL_free(preferredLocales);
+
+			return values;
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM hl_varray *HL_NAME(hl_system_get_preferred_locales)()
+	{
+		int count = 0;
+
+		SDL_Locale **preferredLocales = SDL_GetPreferredLocales(&count);
+
+		if (preferredLocales)
+		{
+			hl_varray *values = hl_alloc_array(&hlt_dynobj, count);
+			vdynamic** data = hl_aptr(values, vdynamic*);
+
+			const int id_language = hl_hash_utf8("language");
+			const int id_country = hl_hash_utf8("country");
+
+			for (int i = 0; i < count; i++)
+			{
+				SDL_Locale* locale = preferredLocales[i];
+
+				if (!locale)
+					continue;
+
+				vdynamic *value = (vdynamic *)hl_alloc_dynobj();
+
+				vbyte* language = hl_copy_bytes((const vbyte*)locale->language, (int)strlen(locale->language) + 1);
+				vbyte* country = locale->country ? hl_copy_bytes((const vbyte*)locale->country, (int)strlen(locale->country) + 1) : NULL;
+
+				hl_dyn_setp(value, id_language, &hlt_bytes, language);
+				hl_dyn_setp(value, id_country, &hlt_bytes, country);
+
+				data[i] = value;
+			}
+
+			SDL_free(preferredLocales);
+
+			return values;
+		}
+
+		return 0;
 	}
 
 	void lime_text_event_manager_register(value callback, value eventObject)
@@ -3903,7 +3935,6 @@ namespace lime
 	DEFINE_PRIME1(lime_key_code_from_scan_code);
 	DEFINE_PRIME1(lime_key_code_to_scan_code);
 	DEFINE_PRIME2v(lime_key_event_manager_register);
-	DEFINE_PRIME0(lime_locale_get_system_locale);
 	DEFINE_PRIME2(lime_lzma_compress);
 	DEFINE_PRIME2(lime_lzma_decompress);
 	DEFINE_PRIME2v(lime_mouse_event_manager_register);
@@ -4120,7 +4151,6 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_key_code_from_scan_code, _I32);
 	DEFINE_HL_PRIM(_I32, hl_key_code_to_scan_code, _I32);
 	DEFINE_HL_PRIM(_VOID, hl_key_event_manager_register, _FUN(_VOID, _NO_ARG) _TKEY_EVENT);
-	DEFINE_HL_PRIM(_BYTES, hl_locale_get_system_locale, _NO_ARG);
 	DEFINE_HL_PRIM(_TBYTES, hl_lzma_compress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM(_TBYTES, hl_lzma_decompress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM(_VOID, hl_mouse_event_manager_register, _FUN(_VOID, _NO_ARG) _TMOUSE_EVENT);
@@ -4161,6 +4191,7 @@ namespace lime
 	DEFINE_HL_PRIM(_BYTES, hl_system_get_hint, _STRING);
 	DEFINE_HL_PRIM(_VOID, hl_system_set_hint, _STRING _STRING);
 	DEFINE_HL_PRIM(_BOOL, hl_system_set_windows_console_mode, _I32 _I32);
+	DEFINE_HL_PRIM(_ARR, hl_system_get_preferred_locales, _NO_ARG);
 	DEFINE_HL_PRIM(_VOID, hl_text_event_manager_register, _FUN(_VOID, _NO_ARG) _TTEXT_EVENT);
 	DEFINE_HL_PRIM(_VOID, hl_touch_event_manager_register, _FUN(_VOID, _NO_ARG) _TTOUCH_EVENT);
 	DEFINE_HL_PRIM(_I32, hl_window_alert, _TCFFIPOINTER _I32 _STRING _STRING _ARR);
