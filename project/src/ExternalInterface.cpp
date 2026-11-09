@@ -215,22 +215,22 @@ namespace lime
 		return bytes;
 	}
 
-	static bool image_decode(Resource *resource, ImageBuffer *buffer)
+	static bool image_decode(File *file, ImageBuffer *buffer)
 	{
-		return PNG::Decode(resource, buffer)
-			|| JPEG::Decode(resource, buffer)
-			|| BMP::Decode(resource, buffer)
-			|| SVG::Decode(resource, buffer)
-			|| GIF::Decode(resource, buffer)
-			|| WEBP::Decode(resource, buffer);
+		return PNG::Decode(file, buffer)
+			|| JPEG::Decode(file, buffer)
+			|| BMP::Decode(file, buffer)
+			|| SVG::Decode(file, buffer)
+			|| GIF::Decode(file, buffer)
+			|| WEBP::Decode(file, buffer);
 	}
 
-	static bool upload_texture(Resource *resource, PixelFormat preferedFormat, Bytes *alphaBytes, int internalFormat,
+	static bool upload_texture(File *file, PixelFormat preferedFormat, Bytes *alphaBytes, int internalFormat,
 			int textureFormat, int &width, int &height)
 	{
 		Image image;
 
-		if (!image_decode(resource, image.buffer))
+		if (!image_decode(file, image.buffer))
 		{
 			return false;
 		}
@@ -1050,84 +1050,86 @@ namespace lime
 	{
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File *file = new File(&bytes, true);
 
-		Font *font = new Font(&resource, 0);
-
-		if (font)
+		if (file->handle)
 		{
-			if (font->face)
+			Font *font = new Font(file, 0);
+
+			if (font && font->face)
 			{
 				return CFFIPointer(font, gc_font);
 			}
-			else
-			{
-				delete font;
-			}
+
+			delete font;
 		}
+
+		delete file;
 
 		return alloc_null();
 	}
 
 	HL_PRIM HL_CFFIPointer *HL_NAME(hl_font_load_bytes)(Bytes *data)
 	{
-		Resource resource = Resource(data);
+		File *file = new File(data, true);
 
-		Font *font = new Font(&resource, 0);
-
-		if (font)
+		if (file->handle)
 		{
-			if (font->face)
+			Font *font = new Font(file, 0);
+
+			if (font && font->face)
 			{
 				return HLCFFIPointer(font, (hl_finalizer)hl_gc_font);
 			}
-			else
-			{
-				delete font;
-			}
+
+			delete font;
 		}
+
+		delete file;
 
 		return 0;
 	}
 
 	value lime_font_load_file(value data)
 	{
-		Resource resource = Resource(val_string(data));
+		File *file = new File(val_string(data), "rb");
 
-		Font *font = new Font(&resource, 0);
-
-		if (font)
+		if (file->handle)
 		{
-			if (font->face)
+			Font *font = new Font(file, 0);
+
+			if (font && font->face)
 			{
 				return CFFIPointer(font, gc_font);
 			}
-			else
-			{
-				delete font;
-			}
+
+			delete font;
 		}
+
+		delete file;
 
 		return alloc_null();
 	}
 
 	HL_PRIM HL_CFFIPointer *HL_NAME(hl_font_load_file)(hl_vstring *data)
 	{
-		Resource resource = Resource(data ? hl_to_utf8((const uchar *)data->bytes) : NULL);
+		if (!data) return 0;
 
-		Font *font = new Font(&resource, 0);
+		File *file = new File(hl_to_utf8((const uchar *)data->bytes), "rb");
 
-		if (font)
+		if (file->handle)
 		{
-			if (font->face)
+			Font *font = new Font(file, 0);
+
+			if (font && font->face)
 			{
 				return HLCFFIPointer(font, (hl_finalizer)hl_gc_font);
 			}
-			else
-			{
-				delete font;
-			}
+
+			delete font;
 		}
+
+		delete file;
 
 		return 0;
 	}
@@ -1470,13 +1472,18 @@ namespace lime
 
 	value lime_image_load_bytes(value data, value buffer)
 	{
-		Bytes bytes = Bytes(data);
-		ImageBuffer imageBuffer = ImageBuffer(buffer);
-		Resource resource = Resource(&bytes);
+		Bytes bytes(data);
 
-		if (image_decode(&resource, &imageBuffer))
+		File file(&bytes, false);
+
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (image_decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -1484,9 +1491,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_image_load_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (image_decode(&resource, buffer))
+		if (file.handle && image_decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -1496,13 +1503,16 @@ namespace lime
 
 	value lime_image_load_file(value data, value buffer)
 	{
-		Resource resource = Resource(val_string(data));
+		File file(val_string(data), "rb");
 
-		ImageBuffer imageBuffer = ImageBuffer(buffer);
-
-		if (image_decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (image_decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -1510,9 +1520,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_image_load_file)(hl_vstring *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		if (!data) return 0;
 
-		if (image_decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+
+		if (file.handle && image_decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -1523,19 +1535,23 @@ namespace lime
 	value lime_texture_load_bytes(value data, int format, value alphaData, int internalFormat, int textureFormat)
 	{
 		Bytes bytes(data);
-		Resource resource(&bytes);
 
-		Bytes alphaBytes(alphaData);
+		File file(&bytes, false);
 
-		int width, height;
-		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat, width, height))
+		if (file.handle)
 		{
-			value o = alloc_empty_object();
+			Bytes alphaBytes(alphaData);
 
-			alloc_field(o, val_id("width"), alloc_int(width));
-			alloc_field(o, val_id("height"), alloc_int(height));
+			int width, height;
+			if (upload_texture(&file, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat, width, height))
+			{
+				value o = alloc_empty_object();
 
-			return o;
+				alloc_field(o, val_id("width"), alloc_int(width));
+				alloc_field(o, val_id("height"), alloc_int(height));
+
+				return o;
+			}
 		}
 
 		return alloc_null();
@@ -1543,17 +1559,21 @@ namespace lime
 
 	HL_PRIM vdynamic *HL_NAME(hl_texture_load_bytes)(Bytes *data, PixelFormat format, Bytes *alphaData, int internalFormat, int textureFormat)
 	{
-		Resource resource(data);
+		File file(data, false);
 
-		int width, height;
-		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, width, height))
+		if (file.handle)
 		{
-			vdynamic *o = (vdynamic *)hl_alloc_dynobj();
+			int width, height;
 
-			hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
-			hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
+			if (upload_texture(&file, (PixelFormat)format, alphaData, internalFormat, textureFormat, width, height))
+			{
+				vdynamic *o = (vdynamic *)hl_alloc_dynobj();
 
-			return o;
+				hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
+				hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
+
+				return o;
+			}
 		}
 
 		return 0;
@@ -1561,19 +1581,23 @@ namespace lime
 
 	value lime_texture_load_file(value data, int format, value alphaData, int internalFormat, int textureFormat)
 	{
-		Resource resource(val_string(data));
+		File file(val_string(data), "rb");
 
-		Bytes alphaBytes(alphaData);
-
-		int width, height;
-		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat, width, height))
+		if (file.handle)
 		{
-			value o = alloc_empty_object();
+			Bytes alphaBytes(alphaData);
 
-			alloc_field(o, val_id("width"), alloc_int(width));
-			alloc_field(o, val_id("height"), alloc_int(height));
+			int width, height;
 
-			return o;
+			if (upload_texture(&file, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat, width, height))
+			{
+				value o = alloc_empty_object();
+
+				alloc_field(o, val_id("width"), alloc_int(width));
+				alloc_field(o, val_id("height"), alloc_int(height));
+
+				return o;
+			}
 		}
 
 		return alloc_null();
@@ -1581,17 +1605,22 @@ namespace lime
 
 	HL_PRIM vdynamic *HL_NAME(hl_texture_load_file)(hl_vstring *data, PixelFormat format, Bytes *alphaData, int internalFormat, int textureFormat)
 	{
-		Resource resource = Resource(data);
+		if (!data) return 0;
 
-		int width, height;
-		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, width, height))
+		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+
+		if (file.handle)
 		{
-			vdynamic *o = (vdynamic *)hl_alloc_dynobj();
+			int width, height;
+			if (upload_texture(&file, (PixelFormat)format, alphaData, internalFormat, textureFormat, width, height))
+			{
+				vdynamic *o = (vdynamic *)hl_alloc_dynobj();
 
-			hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
-			hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
+				hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
+				hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
 
-			return o;
+				return o;
+			}
 		}
 
 		return 0;
@@ -2049,15 +2078,18 @@ namespace lime
 
 	value lime_png_decode_bytes(value data, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (PNG::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (PNG::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2065,9 +2097,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_png_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (PNG::Decode(&resource, buffer))
+		if (file.handle && PNG::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2077,12 +2109,16 @@ namespace lime
 
 	value lime_png_decode_file(HxString path, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (PNG::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (PNG::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2090,9 +2126,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_png_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (PNG::Decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && PNG::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2102,15 +2140,18 @@ namespace lime
 
 	value lime_jpeg_decode_bytes(value data, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (JPEG::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (JPEG::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2118,9 +2159,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_jpeg_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (JPEG::Decode(&resource, buffer))
+		if (file.handle && JPEG::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2130,12 +2171,16 @@ namespace lime
 
 	value lime_jpeg_decode_file(HxString path, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (JPEG::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (JPEG::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2143,9 +2188,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_jpeg_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (JPEG::Decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && JPEG::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2155,15 +2202,18 @@ namespace lime
 
 	value lime_bmp_decode_bytes(value data, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (BMP::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (BMP::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2171,9 +2221,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_bmp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (BMP::Decode(&resource, buffer))
+		if (file.handle && BMP::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2183,12 +2233,16 @@ namespace lime
 
 	value lime_bmp_decode_file(HxString path, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (BMP::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (BMP::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2196,9 +2250,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_bmp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (BMP::Decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && BMP::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2208,15 +2264,18 @@ namespace lime
 
 	value lime_svg_decode_bytes(value data, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (SVG::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (SVG::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2224,9 +2283,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (SVG::Decode(&resource, buffer))
+		if (file.handle && SVG::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2236,12 +2295,16 @@ namespace lime
 
 	value lime_svg_decode_file(HxString path, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (SVG::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (SVG::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2249,9 +2312,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (SVG::Decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && SVG::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2261,15 +2326,18 @@ namespace lime
 
 	value lime_svg_decode_sized_bytes(value data, int width, int height, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (SVG::DecodeSized(&resource, width, height, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (SVG::DecodeSized(&file, width, height, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2277,9 +2345,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_sized_bytes)(Bytes *data, int width, int height, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (SVG::DecodeSized(&resource, width, height, buffer))
+		if (file.handle && SVG::DecodeSized(&file, width, height, buffer))
 		{
 			return buffer;
 		}
@@ -2289,12 +2357,16 @@ namespace lime
 
 	value lime_svg_decode_sized_file(HxString path, int width, int height, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (SVG::DecodeSized(&resource, width, height, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (SVG::DecodeSized(&file, width, height, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2302,9 +2374,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_sized_file)(hl_vstring *path, int width, int height, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (SVG::DecodeSized(&resource, width, height, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && SVG::DecodeSized(&file, width, height, buffer))
 		{
 			return buffer;
 		}
@@ -2314,15 +2388,18 @@ namespace lime
 
 	value lime_gif_decode_bytes(value data, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (GIF::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (GIF::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2330,9 +2407,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_gif_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (GIF::Decode(&resource, buffer))
+		if (file.handle && GIF::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2342,12 +2419,16 @@ namespace lime
 
 	value lime_gif_decode_file(HxString path, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (GIF::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (GIF::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2355,9 +2436,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_gif_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (GIF::Decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && GIF::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2367,15 +2450,18 @@ namespace lime
 
 	value lime_webp_decode_bytes(value data, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File file(&bytes, false);
 
-		if (WEBP::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (WEBP::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2383,9 +2469,9 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_webp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(data);
+		File file(data, false);
 
-		if (WEBP::Decode(&resource, buffer))
+		if (file.handle && WEBP::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -2395,12 +2481,16 @@ namespace lime
 
 	value lime_webp_decode_file(HxString path, value buffer)
 	{
-		ImageBuffer imageBuffer(buffer);
-		Resource resource = Resource(hxs_utf8(path, nullptr));
+		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (WEBP::Decode(&resource, &imageBuffer))
+		if (file.handle)
 		{
-			return imageBuffer.Value(buffer);
+			ImageBuffer imageBuffer(buffer);
+
+			if (WEBP::Decode(&file, &imageBuffer))
+			{
+				return imageBuffer.Value(buffer);
+			}
 		}
 
 		return alloc_null();
@@ -2408,9 +2498,11 @@ namespace lime
 
 	HL_PRIM ImageBuffer *HL_NAME(hl_webp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		Resource resource = Resource(path);
+		if (!path) return 0;
 
-		if (WEBP::Decode(&resource, buffer))
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
+
+		if (file.handle && WEBP::Decode(&file, buffer))
 		{
 			return buffer;
 		}
@@ -3461,66 +3553,88 @@ namespace lime
 
 	value lime_animation_decoder_open_file(value data, value type)
 	{
-		AnimationDecoder *decoder = new AnimationDecoder();
+		File *file = new File(val_string(data), "rb");
 
-		Resource resource = Resource(val_string(data));
-
-		if (decoder->Open(&resource, val_string(type)))
+		if (file->handle)
 		{
-			return CFFIPointer(decoder, gc_animation_decoder);
+			AnimationDecoder *decoder = new AnimationDecoder();
+
+			if (decoder->Open(file, val_string(type)))
+			{
+				return CFFIPointer(decoder, gc_animation_decoder);
+			}
+
+			delete decoder;
 		}
 
-		delete decoder;
+		delete file;
 
 		return alloc_null();
 	}
 
 	HL_PRIM HL_CFFIPointer *HL_NAME(hl_animation_decoder_open_file)(hl_vstring *data, hl_vstring *type)
 	{
-		AnimationDecoder *decoder = new AnimationDecoder();
+		if (!data) return 0;
 
-		Resource resource = Resource(data);
+		File *file = new File(hl_to_utf8((const uchar *)data->bytes), "rb");
 
-		if (decoder->Open(&resource, hl_to_utf8(type->bytes)))
+		if (file->handle)
 		{
-			return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
+			AnimationDecoder *decoder = new AnimationDecoder();
+
+			if (decoder->Open(file, hl_to_utf8((const uchar *)type->bytes)))
+			{
+				return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
+			}
+
+			delete decoder;
 		}
 
-		delete decoder;
+		delete file;
 
 		return 0;
 	}
 
 	value lime_animation_decoder_open_bytes(value data, value type)
 	{
-		AnimationDecoder *decoder = new AnimationDecoder();
-
 		Bytes bytes(data);
 
-		Resource resource = Resource(&bytes);
+		File *file = new File(&bytes, true);
 
-		if (decoder->Open(&resource, val_string(type)))
+		if (file->handle)
 		{
-			return CFFIPointer(decoder, gc_animation_decoder);
+			AnimationDecoder *decoder = new AnimationDecoder();
+
+			if (decoder->Open(file, val_string(type)))
+			{
+				return CFFIPointer(decoder, gc_animation_decoder);
+			}
+
+			delete decoder;
 		}
 
-		delete decoder;
+		delete file;
 
 		return alloc_null();
 	}
 
 	HL_PRIM HL_CFFIPointer *HL_NAME(hl_animation_decoder_open_bytes)(Bytes *data, hl_vstring *type)
 	{
-		AnimationDecoder *decoder = new AnimationDecoder();
+		File *file = new File(data, true);
 
-		Resource resource = Resource(data);
-
-		if (decoder->Open(&resource, hl_to_utf8(type->bytes)))
+		if (file->handle)
 		{
-			return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
+			AnimationDecoder *decoder = new AnimationDecoder();
+
+			if (decoder->Open(file, hl_to_utf8((const uchar *)type->bytes)))
+			{
+				return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
+			}
+
+			delete decoder;
 		}
 
-		delete decoder;
+		delete file;
 
 		return 0;
 	}
