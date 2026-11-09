@@ -11,6 +11,7 @@ namespace lime
 	  public:
 		File(const char *path, const char *mode);
 		File(Bytes *bytes, bool copy);
+		~File();
 
 		bool Close();
 		bool Flush();
