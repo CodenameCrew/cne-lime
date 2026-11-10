@@ -21,9 +21,7 @@ namespace lime
 
 	ColorMatrix::ColorMatrix(value colorMatrix)
 	{
-		value buffer_value = val_field(colorMatrix, val_id("buffer"));
-		Bytes bytes;
-		bytes.Set(buffer_value);
+		Bytes bytes(val_field(colorMatrix, val_id("buffer")));
 		float *src = (float *)bytes.b;
 
 		for (int i = 0; i < 20; i++)

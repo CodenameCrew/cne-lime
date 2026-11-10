@@ -14,6 +14,7 @@ namespace lime
 
 	Image::Image(value image)
 	{
+		object = image;
 		width = val_int(val_field(image, val_id("width")));
 		height = val_int(val_field(image, val_id("height")));
 		buffer = new ImageBuffer(val_field(image, val_id("buffer")));
@@ -23,10 +24,17 @@ namespace lime
 
 	Image::~Image()
 	{
-		if (buffer)
+		#ifndef LIME_HASHLINK
+		if (object)
 		{
-			delete buffer;
+			alloc_field(object, val_id("width"), alloc_int(width));
+			alloc_field(object, val_id("height"), alloc_int(height));
+			alloc_field(object, val_id("offsetX"), alloc_int(offsetX));
+			alloc_field(object, val_id("offsetY"), alloc_int(offsetY));
 		}
+		#endif
+
+		delete buffer;
 	}
 
 } // namespace lime

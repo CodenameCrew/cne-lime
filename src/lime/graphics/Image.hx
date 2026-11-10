@@ -1186,9 +1186,9 @@ class Image
 			return false;
 		}
 
-		var imageBuffer:ImageBuffer = NativeCFFI.lime_image_load_bytes(bytes, new ImageBuffer(new UInt8Array(Bytes.alloc(0))));
+		var imageBuffer:ImageBuffer = new ImageBuffer(new UInt8Array(Bytes.alloc(0)));
 
-		if (imageBuffer != null)
+		if (NativeCFFI.lime_image_load_bytes(bytes, imageBuffer))
 		{
 			__fromImageBuffer(imageBuffer);
 
@@ -1247,52 +1247,10 @@ class Image
 		if (image.complete) {}
 
 		return true;
-		#elseif lime_cffi
-		var buffer:ImageBuffer = null;
+		#elseif (lime_cffi && !macro)
+		var buffer:ImageBuffer = new ImageBuffer(new UInt8Array(Bytes.alloc(0)));
 
-		#if (!sys || disable_cffi || macro)
-		if (false) {}
-		#else
-		if (CFFI.enabled)
-		{
-			buffer = NativeCFFI.lime_image_load_file(path, new ImageBuffer(new UInt8Array(Bytes.alloc(0))));
-		}
-		#end
-
-		#if (sys && format)
-		else
-		{
-			try
-			{
-				var bytes = File.getBytes(path);
-				var input = new BytesInput(bytes, 0, bytes.length);
-				var png = new Reader(input).read();
-				var data = Tools.extract32(png);
-				var header = Tools.getHeader(png);
-
-				var data = new UInt8Array(Bytes.ofData(data.getData()));
-				var length = header.width * header.height;
-
-				for (i in 0...length)
-				{
-					var b = data[i * 4];
-					var g = data[i * 4 + 1];
-					var r = data[i * 4 + 2];
-					var a = data[i * 4 + 3];
-
-					data[i * 4] = r;
-					data[i * 4 + 1] = g;
-					data[i * 4 + 2] = b;
-					data[i * 4 + 3] = a;
-				}
-
-				buffer = new ImageBuffer(data, header.width, header.height);
-			}
-			catch (e:Dynamic) {}
-		}
-		#end
-
-		if (buffer != null)
+		if (NativeCFFI.lime_image_load_file(path, buffer))
 		{
 			__fromImageBuffer(buffer);
 

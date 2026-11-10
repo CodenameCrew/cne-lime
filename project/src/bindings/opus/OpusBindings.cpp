@@ -104,8 +104,7 @@ namespace lime
 
 		OggOpusFile *of = (OggOpusFile *)(uintptr_t)val_data(opusFile);
 
-		Bytes bytes;
-		bytes.Set(buffer);
+		Bytes bytes(buffer);
 
 		length >>= 1;
 
@@ -198,8 +197,7 @@ namespace lime
 
 	value lime_opus_file_from_bytes(value data)
 	{
-		Bytes bytes;
-		bytes.Set(data);
+		Bytes bytes(data);
 
 		OggOpusFile *of = OpusFile::FromBytes(&bytes);
 

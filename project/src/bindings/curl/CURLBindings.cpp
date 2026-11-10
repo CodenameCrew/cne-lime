@@ -554,10 +554,10 @@ namespace lime
 					// writeBufferSize[easy_handle] = 0;
 					writeBufferPosition[easy_handle] = 0;
 
-					value _bytes = bytes->Value((value)bytesRoot->Get());
+					//value _bytes = bytes->Value((value)bytesRoot->Get());
 
 					curl_gc_mutex.Unlock();
-					length = val_int((value)writeCallback->Call(_bytes, alloc_int(position)));
+					length = val_int((value)writeCallback->Call((value)bytesRoot->Get()/*_bytes*/, alloc_int(position)));
 					curl_gc_mutex.Lock();
 
 					if (length == CURL_WRITEFUNC_PAUSE)

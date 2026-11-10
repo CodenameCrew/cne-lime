@@ -242,8 +242,7 @@ namespace lime
 
 	value lime_vorbis_file_from_bytes(value data)
 	{
-		Bytes bytes;
-		bytes.Set(data);
+		Bytes bytes(data);
 
 		OggVorbis_File *vorbisFile = VorbisFile::FromBytes(&bytes);
 
@@ -433,8 +432,7 @@ namespace lime
 			return alloc_null();
 		}
 
-		Bytes bytes;
-		bytes.Set(buffer);
+		Bytes bytes(buffer);
 
 		int bitstream;
 
@@ -478,8 +476,7 @@ namespace lime
 
 		OggVorbis_File *file = (OggVorbis_File *)(uintptr_t)val_data(vorbisFile);
 
-		Bytes bytes;
-		bytes.Set(buffer);
+		Bytes bytes(buffer);
 
 		char *data = (char *)(bytes.b + position);
 		int size = 0;

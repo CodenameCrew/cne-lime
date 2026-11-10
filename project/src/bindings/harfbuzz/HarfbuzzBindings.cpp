@@ -4,6 +4,7 @@
 #include <system/CFFIPointer.h>
 #include <system/Mutex.h>
 #include <text/Font.h>
+#include <utils/Bytes.h>
 #include FT_FREETYPE_H
 #include <hb-ft.h>
 #include <hb.h>
@@ -330,17 +331,19 @@ namespace lime
 		return hb_buffer_get_flags((hb_buffer_t *)buffer->ptr);
 	}
 
-	value lime_hb_buffer_get_glyph_infos(value buffer, value bytes)
+	bool lime_hb_buffer_get_glyph_infos(value buffer, value bytes)
 	{
 		unsigned int length = 0;
+
 		hb_glyph_info_t *info = hb_buffer_get_glyph_infos((hb_buffer_t *)val_data(buffer), &length);
 
 		if (length > 0)
 		{
-			Bytes _bytes = Bytes(bytes);
-			_bytes.Resize(length * sizeof(HBGlyphInfo));
+			Bytes data(bytes);
 
-			HBGlyphInfo *glyphInfo = (HBGlyphInfo *)_bytes.b;
+			data.Resize(length * sizeof(HBGlyphInfo));
+
+			HBGlyphInfo *glyphInfo = (HBGlyphInfo *)data.b;
 
 			for (int i = 0; i < length; i++, info++, glyphInfo++)
 			{
@@ -349,17 +352,16 @@ namespace lime
 				glyphInfo->cluster = info->cluster;
 			}
 
-			return _bytes.Value(bytes);
+			return true;
 		}
-		else
-		{
-			return alloc_null();
-		}
+
+		return false;
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_hb_buffer_get_glyph_infos)(HL_CFFIPointer *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_hb_buffer_get_glyph_infos)(HL_CFFIPointer *buffer, Bytes *bytes)
 	{
 		unsigned int length = 0;
+
 		hb_glyph_info_t *info = hb_buffer_get_glyph_infos((hb_buffer_t *)buffer->ptr, &length);
 
 		if (length > 0)
@@ -375,25 +377,25 @@ namespace lime
 				glyphInfo->cluster = info->cluster;
 			}
 
-			return bytes;
+			return true;
 		}
-		else
-		{
-			return NULL;
-		}
+
+		return false;
 	}
 
-	value lime_hb_buffer_get_glyph_positions(value buffer, value bytes)
+	bool lime_hb_buffer_get_glyph_positions(value buffer, value bytes)
 	{
 		unsigned int length = 0;
+
 		hb_glyph_position_t *positions = hb_buffer_get_glyph_positions((hb_buffer_t *)val_data(buffer), &length);
 
 		if (length > 0)
 		{
-			Bytes _bytes = Bytes(bytes);
-			_bytes.Resize(length * sizeof(HBGlyphPosition));
+			Bytes data(bytes);
 
-			HBGlyphPosition *glyphPosition = (HBGlyphPosition *)_bytes.b;
+			data.Resize(length * sizeof(HBGlyphInfo));
+
+			HBGlyphPosition *glyphPosition = (HBGlyphPosition *)data.b;
 
 			for (int i = 0; i < length; i++, positions++, glyphPosition++)
 			{
@@ -403,17 +405,16 @@ namespace lime
 				glyphPosition->yOffset = positions->y_offset;
 			}
 
-			return _bytes.Value(bytes);
+			return true;
 		}
-		else
-		{
-			return alloc_null();
-		}
+
+		return false;
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_hb_buffer_get_glyph_positions)(HL_CFFIPointer *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_hb_buffer_get_glyph_positions)(HL_CFFIPointer *buffer, Bytes *bytes)
 	{
 		unsigned int length = 0;
+
 		hb_glyph_position_t *positions = hb_buffer_get_glyph_positions((hb_buffer_t *)buffer->ptr, &length);
 
 		if (length > 0)
@@ -430,12 +431,10 @@ namespace lime
 				glyphPosition->yOffset = positions->y_offset;
 			}
 
-			return bytes;
+			return true;
 		}
-		else
-		{
-			return NULL;
-		}
+
+		return false;
 	}
 
 	value lime_hb_buffer_get_language(value buffer)
@@ -1739,8 +1738,8 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_hb_buffer_get_direction, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_hb_buffer_get_empty, _NO_ARG);
 	DEFINE_HL_PRIM(_I32, hl_hb_buffer_get_flags, _TCFFIPOINTER);
-	DEFINE_HL_PRIM(_TBYTES, hl_hb_buffer_get_glyph_infos, _TCFFIPOINTER _TBYTES);
-	DEFINE_HL_PRIM(_TBYTES, hl_hb_buffer_get_glyph_positions, _TCFFIPOINTER _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_hb_buffer_get_glyph_infos, _TCFFIPOINTER _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_hb_buffer_get_glyph_positions, _TCFFIPOINTER _TBYTES);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_hb_buffer_get_language, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_I32, hl_hb_buffer_get_length, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_I32, hl_hb_buffer_get_replacement_codepoint, _TCFFIPOINTER);

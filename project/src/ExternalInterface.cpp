@@ -23,6 +23,7 @@
 #include <events/TouchEvent.h>
 #include <events/WindowEvent.h>
 #include <graphics/AnimationDecoder.h>
+#include <graphics/AnimationDecoderFrame.h>
 #include <graphics/format/BMP.h>
 #include <graphics/format/GIF.h>
 #include <graphics/format/JPEG.h>
@@ -49,6 +50,7 @@
 #include <ui/KeyCode.h>
 #include <ui/Touch.h>
 #include <ui/Window.h>
+#include <utils/Bytes.h>
 #include <utils/compress/LZMA.h>
 #include <utils/compress/Zlib.h>
 #include <utils/File.h>
@@ -365,7 +367,7 @@ namespace lime
 			memcpy(bytes.b, (const void *)ptr, length);
 		}
 
-		return bytes.Value(_bytes);
+		return _bytes;
 	}
 
 	HL_PRIM Bytes *HL_NAME(hl_bytes_from_data_pointer)(double data, int length, Bytes *bytes)
@@ -383,7 +385,10 @@ namespace lime
 
 	double lime_bytes_get_data_pointer(value bytes)
 	{
-		Bytes data = Bytes(bytes);
+		if (val_is_null(bytes))
+			return 0;
+
+		Bytes data(bytes);
 		return (uintptr_t)data.b;
 	}
 
@@ -397,7 +402,7 @@ namespace lime
 		if (val_is_null(bytes))
 			return 0;
 
-		Bytes data = Bytes(bytes);
+		Bytes data(bytes);
 		return (uintptr_t)data.b + offset;
 	}
 
@@ -408,59 +413,73 @@ namespace lime
 		return (uintptr_t)bytes->b + offset;
 	}
 
-	value lime_bytes_read_file(HxString path, value bytes)
+	int lime_bytes_read_file(HxString path, value bytes)
 	{
-		Bytes data(bytes);
-
 		File file(hxs_utf8(path, nullptr), "rb");
 
-		if (file.handle)
+		if (!file.handle)
 		{
-			file.Seek(0, SEEK_END);
-
-			int size = (int)file.Tell();
-
-			file.Seek(0, SEEK_SET);
-
-			if (size > 0)
-			{
-				data.Resize(size);
-
-				file.Read(data.b, size);
-			}
-
-			file.Close();
+			return 0;
 		}
 
-		return data.Value(bytes);
+		file.Seek(0, SEEK_END);
+
+		int size = (int)file.Tell();
+
+		file.Seek(0, SEEK_SET);
+
+		if (size <= 0)
+		{
+			file.Close();
+
+			return 0;
+		}
+
+		Bytes data(bytes);
+
+		data.Resize(size);
+
+		int bytesRead = (int)file.Read(data.b, size);
+
+		file.Close();
+
+		return bytesRead;
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_bytes_read_file)(hl_vstring *path, Bytes *bytes)
+	HL_PRIM int HL_NAME(hl_bytes_read_file)(hl_vstring *path, Bytes *bytes)
 	{
 		if (!path)
+		{
 			return 0;
+		}
 
 		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle)
+		if (!file.handle)
 		{
-			file.Seek(0, SEEK_END);
-
-			int size = (int)file.Tell();
-
-			file.Seek(0, SEEK_SET);
-
-			if (size > 0)
-			{
-				bytes->Resize(size);
-
-				file.Read(bytes->b, size);
-			}
-
-			file.Close();
+			return 0;
 		}
 
-		return bytes;
+		file.Seek(0, SEEK_END);
+
+		int size = (int)file.Tell();
+
+		file.Seek(0, SEEK_SET);
+
+		if (size <= 0)
+		{
+			file.Close();
+
+			return 0;
+		}
+
+		bytes->Resize(size);
+
+		int bytesRead = (int)file.Read(bytes->b, size);
+
+		file.Close();
+
+		return bytesRead;
 	}
 
 	void lime_bytes_write_file(HxString path, value bytes)
@@ -490,7 +509,7 @@ namespace lime
 
 			if (file.handle)
 			{
-				if (bytes.length > 0)
+				if (bytes->length > 0)
 				{
 					file.Write(bytes->b, bytes->length);
 
@@ -579,36 +598,30 @@ namespace lime
 		return (uintptr_t)pointer + offset;
 	}
 
-	value lime_deflate_compress(value buffer, value bytes)
+	bool lime_deflate_compress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		Zlib::Compress(DEFLATE, &data, &result);
-
-		return result.Value(bytes);
+		return Zlib::Compress(DEFLATE, &data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_deflate_compress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_deflate_compress)(Bytes *buffer, Bytes *bytes)
 	{
-		Zlib::Compress(DEFLATE, buffer, bytes);
-		return bytes;
+		return Zlib::Compress(DEFLATE, buffer, bytes);
 	}
 
-	value lime_deflate_decompress(value buffer, value bytes)
+	bool lime_deflate_decompress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		Zlib::Decompress(DEFLATE, &data, &result);
-
-		return result.Value(bytes);
+		return Zlib::Decompress(DEFLATE, &data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_deflate_decompress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_deflate_decompress)(Bytes *buffer, Bytes *bytes)
 	{
-		Zlib::Decompress(DEFLATE, buffer, bytes);
-		return bytes;
+		return Zlib::Decompress(DEFLATE, buffer, bytes);
 	}
 
 	void lime_drop_event_manager_register(value callback, value eventObject)
@@ -1137,7 +1150,7 @@ namespace lime
 
 	HL_PRIM HL_CFFIPointer *HL_NAME(hl_font_load_bytes)(Bytes *data)
 	{
-		File *file = new File(bytes, true);
+		File *file = new File(data, true);
 
 		if (file->handle)
 		{
@@ -1200,33 +1213,23 @@ namespace lime
 		return 0;
 	}
 
-	value lime_font_render_glyph(value fontHandle, int index, value data, int flags)
+	int lime_font_render_glyph(value fontHandle, int index, value data, int flags)
 	{
 		Font *font = (Font *)val_data(fontHandle);
 
 		Bytes bytes(data);
 
-		if (font->RenderGlyph(index, &bytes, 0, flags))
-		{
-			return bytes.Value(data);
-		}
-
-		return alloc_null();
+		return font->RenderGlyph(index, &bytes, 0, flags);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_font_render_glyph)(HL_CFFIPointer *fontHandle, int index, Bytes *data, int flags)
+	HL_PRIM int HL_NAME(hl_font_render_glyph)(HL_CFFIPointer *fontHandle, int index, Bytes *data, int flags)
 	{
 		Font *font = (Font *)fontHandle->ptr;
 
-		if (font->RenderGlyph(index, data, 0, flags))
-		{
-			return data;
-		}
-
-		return NULL;
+		return font->RenderGlyph(index, data, 0, flags);
 	}
 
-	value lime_font_render_glyphs(value fontHandle, value indices, value data, int flags)
+	int lime_font_render_glyphs(value fontHandle, value indices, value data, int flags)
 	{
 		Font *font = (Font *)val_data(fontHandle);
 
@@ -1239,24 +1242,14 @@ namespace lime
 			_indices.push_back(val_int(val_array_i(indices, i)));
 		}
 
-		if (font->RenderGlyphs(_indices.data(), _indices.size(), &bytes, flags))
-		{
-			return bytes.Value(data);
-		}
-
-		return alloc_null();
+		return font->RenderGlyphs(_indices.data(), _indices.size(), &bytes, flags);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_font_render_glyphs)(HL_CFFIPointer *fontHandle, hl_varray *indices, Bytes *data, int flags)
+	HL_PRIM int HL_NAME(hl_font_render_glyphs)(HL_CFFIPointer *fontHandle, hl_varray *indices, Bytes *data, int flags)
 	{
 		Font *font = (Font *)fontHandle->ptr;
 
-		if (font->RenderGlyphs(hl_aptr(indices, int), indices->size, data, flags))
-		{
-			return data;
-		}
-
-		return NULL;
+		return font->RenderGlyphs(hl_aptr(indices, int), indices->size, data, flags);
 	}
 
 	void lime_font_set_size(value fontHandle, int fontSize)
@@ -1385,36 +1378,30 @@ namespace lime
 		Gamepad::SetLED(id, red, green, blue);
 	}
 
-	value lime_gzip_compress(value buffer, value bytes)
+	bool lime_gzip_compress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		Zlib::Compress(GZIP, &data, &result);
-
-		return result.Value(bytes);
+		return Zlib::Compress(GZIP, &data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_gzip_compress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_gzip_compress)(Bytes *buffer, Bytes *bytes)
 	{
-		Zlib::Compress(GZIP, buffer, bytes);
-		return bytes;
+		return Zlib::Compress(GZIP, buffer, bytes);
 	}
 
-	value lime_gzip_decompress(value buffer, value bytes)
+	bool lime_gzip_decompress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		Zlib::Decompress(GZIP, &data, &result);
-
-		return result.Value(bytes);
+		return Zlib::Decompress(GZIP, &data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_gzip_decompress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_gzip_decompress)(Bytes *buffer, Bytes *bytes)
 	{
-		Zlib::Decompress(GZIP, buffer, bytes);
-		return bytes;
+		return Zlib::Decompress(GZIP, buffer, bytes);
 	}
 
 	void lime_haptic_vibrate(int period, int duration)
@@ -1431,112 +1418,49 @@ namespace lime
 #endif
 	}
 
-	value lime_image_encode(value buffer, int type, int quality, value bytes)
+	bool lime_image_encode(value buffer, int type, int quality, value bytes)
 	{
-		ImageBuffer imageBuffer = ImageBuffer(buffer);
-		Bytes data = Bytes(bytes);
+		ImageBuffer imageBuffer(buffer);
+
+		Bytes data(bytes);
 
 		switch (type)
 		{
 			case 0:
-
-				if (PNG::Encode(&imageBuffer, &data))
-				{
-					return data.Value(bytes);
-				}
-				break;
-
+				return PNG::Encode(&imageBuffer, &data);
 			case 1:
-
-				if (JPEG::Encode(&imageBuffer, &data, quality))
-				{
-					return data.Value(bytes);
-				}
-				break;
-
+				return JPEG::Encode(&imageBuffer, &data, quality);
 			case 2:
-
-				if (BMP::Encode(&imageBuffer, &data))
-				{
-					return data.Value(bytes);
-				}
-				break;
-
+				return BMP::Encode(&imageBuffer, &data);
 			case 3:
-
-				if (GIF::Encode(&imageBuffer, &data))
-				{
-					return data.Value(bytes);
-				}
-				break;
-
+				return GIF::Encode(&imageBuffer, &data);
 			case 4:
-
-				if (WEBP::Encode(&imageBuffer, &data, quality))
-				{
-					return data.Value(bytes);
-				}
-				break;
-
+				return WEBP::Encode(&imageBuffer, &data, quality);
 			default:
-				break;
+				return false;
 		}
-
-		return alloc_null();
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_image_encode)(ImageBuffer *buffer, int type, int quality, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_image_encode)(ImageBuffer *buffer, int type, int quality, Bytes *bytes)
 	{
 		switch (type)
 		{
 			case 0:
-
-				if (PNG::Encode(buffer, bytes))
-				{
-					return bytes;
-				}
-				break;
-
+				return PNG::Encode(buffer, bytes);
 			case 1:
-
-				if (JPEG::Encode(buffer, bytes, quality))
-				{
-					return bytes;
-				}
-				break;
-
+				return JPEG::Encode(buffer, bytes, quality);
 			case 2:
-
-				if (BMP::Encode(buffer, bytes))
-				{
-					return bytes;
-				}
-				break;
-
+				return BMP::Encode(buffer, bytes);
 			case 3:
-
-				if (GIF::Encode(buffer, bytes))
-				{
-					return bytes;
-				}
-				break;
-
+				return GIF::Encode(buffer, bytes);
 			case 4:
-
-				if (WEBP::Encode(buffer, bytes, quality))
-				{
-					return bytes;
-				}
-				break;
-
+				return WEBP::Encode(buffer, bytes, quality);
 			default:
-				break;
+				return false;
 		}
-
-		return 0;
 	}
 
-	value lime_image_load_bytes(value data, value buffer)
+	bool lime_image_load_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -1546,56 +1470,40 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (image_decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return image_decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_image_load_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_image_load_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && image_decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && image_decode(&file, buffer);
 	}
 
-	value lime_image_load_file(value data, value buffer)
+	bool lime_image_load_file(value path, value buffer)
 	{
-		File file(val_string(data), "rb")
+		File file(val_string(path), "rb");
 
 		if (file.handle)
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (image_decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return image_decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_image_load_file)(hl_vstring *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_image_load_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
-		if (!data) return 0;
+		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && image_decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && image_decode(&file, buffer);
 	}
 
 	value lime_texture_load_bytes(value data, int format, value alphaData, int internalFormat, int textureFormat)
@@ -1645,9 +1553,9 @@ namespace lime
 		return 0;
 	}
 
-	value lime_texture_load_file(value data, int format, value alphaData, int internalFormat, int textureFormat)
+	value lime_texture_load_file(value path, int format, value alphaData, int internalFormat, int textureFormat)
 	{
-		File file(val_string(data), "rb")
+		File file(val_string(path), "rb");
 
 		if (file.handle)
 		{
@@ -1669,11 +1577,11 @@ namespace lime
 		return alloc_null();
 	}
 
-	HL_PRIM vdynamic *HL_NAME(hl_texture_load_file)(hl_vstring *data, PixelFormat format, Bytes *alphaData, int internalFormat, int textureFormat)
+	HL_PRIM vdynamic *HL_NAME(hl_texture_load_file)(hl_vstring *path, PixelFormat format, Bytes *alphaData, int internalFormat, int textureFormat)
 	{
-		if (!data) return 0;
+		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
 		if (file.handle)
 		{
@@ -1694,7 +1602,7 @@ namespace lime
 
 	void lime_image_data_util_color_transform(value image, value rect, value colorMatrix)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		Rectangle _rect = Rectangle(rect);
 		ColorMatrix _colorMatrix = ColorMatrix(colorMatrix);
 		ImageDataUtil::ColorTransform(&_image, &_rect, &_colorMatrix);
@@ -1708,8 +1616,8 @@ namespace lime
 
 	void lime_image_data_util_copy_channel(value image, value sourceImage, value sourceRect, value destPoint, int srcChannel, int destChannel)
 	{
-		Image _image = Image(image);
-		Image _sourceImage = Image(sourceImage);
+		Image _image(image);
+		Image _sourceImage(sourceImage);
 		Rectangle _sourceRect = Rectangle(sourceRect);
 		Vector2 _destPoint = Vector2(destPoint);
 		ImageDataUtil::CopyChannel(&_image, &_sourceImage, &_sourceRect, &_destPoint, srcChannel, destChannel);
@@ -1722,8 +1630,8 @@ namespace lime
 
 	void lime_image_data_util_copy_pixels(value image, value sourceImage, value sourceRect, value destPoint, value alphaImage, value alphaPoint, bool mergeAlpha)
 	{
-		Image _image = Image(image);
-		Image _sourceImage = Image(sourceImage);
+		Image _image(image);
+		Image _sourceImage(sourceImage);
 		Rectangle _sourceRect = Rectangle(sourceRect);
 		Vector2 _destPoint = Vector2(destPoint);
 
@@ -1733,7 +1641,7 @@ namespace lime
 		}
 		else
 		{
-			Image _alphaImage = Image(alphaImage);
+			Image _alphaImage(alphaImage);
 			Vector2 _alphaPoint = Vector2(alphaPoint);
 
 			ImageDataUtil::CopyPixels(&_image, &_sourceImage, &_sourceRect, &_destPoint, &_alphaImage, &_alphaPoint, mergeAlpha);
@@ -1763,7 +1671,7 @@ namespace lime
 
 	void lime_image_data_util_fill_rect(value image, value rect, int rg, int ba)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		Rectangle _rect = Rectangle(rect);
 		int32_t color = (rg << 16) | ba;
 		ImageDataUtil::FillRect(&_image, &_rect, color);
@@ -1777,7 +1685,7 @@ namespace lime
 
 	void lime_image_data_util_flood_fill(value image, int x, int y, int rg, int ba)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		int32_t color = (rg << 16) | ba;
 		ImageDataUtil::FloodFill(&_image, x, y, color);
 	}
@@ -1790,10 +1698,10 @@ namespace lime
 
 	void lime_image_data_util_get_pixels(value image, value rect, int format, value bytes)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		Rectangle _rect = Rectangle(rect);
 		PixelFormat _format = (PixelFormat)format;
-		Bytes pixels = Bytes(bytes);
+		Bytes pixels(bytes);
 		ImageDataUtil::GetPixels(&_image, &_rect, _format, &pixels);
 	}
 
@@ -1804,8 +1712,8 @@ namespace lime
 
 	void lime_image_data_util_merge(value image, value sourceImage, value sourceRect, value destPoint, int redMultiplier, int greenMultiplier, int blueMultiplier, int alphaMultiplier)
 	{
-		Image _image = Image(image);
-		Image _sourceImage = Image(sourceImage);
+		Image _image(image);
+		Image _sourceImage(sourceImage);
 		Rectangle _sourceRect = Rectangle(sourceRect);
 		Vector2 _destPoint = Vector2(destPoint);
 		ImageDataUtil::Merge(&_image, &_sourceImage, &_sourceRect, &_destPoint, redMultiplier, greenMultiplier, blueMultiplier, alphaMultiplier);
@@ -1818,7 +1726,7 @@ namespace lime
 
 	void lime_image_data_util_multiply_alpha(value image)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		ImageDataUtil::MultiplyAlpha(&_image);
 	}
 
@@ -1829,8 +1737,8 @@ namespace lime
 
 	void lime_image_data_util_resize(value image, value buffer, int width, int height)
 	{
-		Image _image = Image(image);
-		ImageBuffer _buffer = ImageBuffer(buffer);
+		Image _image(image);
+		ImageBuffer _buffer(buffer);
 		ImageDataUtil::Resize(&_image, &_buffer, width, height);
 	}
 
@@ -1841,7 +1749,7 @@ namespace lime
 
 	void lime_image_data_util_set_format(value image, int format)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		PixelFormat _format = (PixelFormat)format;
 		ImageDataUtil::SetFormat(&_image, _format);
 	}
@@ -1853,7 +1761,7 @@ namespace lime
 
 	void lime_image_data_util_set_pixels(value image, value rect, value bytes, int offset, int format, int endian)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		Rectangle _rect = Rectangle(rect);
 		Bytes _bytes(bytes);
 		PixelFormat _format = (PixelFormat)format;
@@ -1868,8 +1776,8 @@ namespace lime
 
 	int lime_image_data_util_threshold(value image, value sourceImage, value sourceRect, value destPoint, int operation, int thresholdRG, int thresholdBA, int colorRG, int colorBA, int maskRG, int maskBA, bool copySource)
 	{
-		Image _image = Image(image);
-		Image _sourceImage = Image(sourceImage);
+		Image _image(image);
+		Image _sourceImage(sourceImage);
 		Rectangle _sourceRect = Rectangle(sourceRect);
 		Vector2 _destPoint = Vector2(destPoint);
 		int32_t threshold = (thresholdRG << 16) | thresholdBA;
@@ -1888,7 +1796,7 @@ namespace lime
 
 	void lime_image_data_util_unmultiply_alpha(value image)
 	{
-		Image _image = Image(image);
+		Image _image(image);
 		ImageDataUtil::UnmultiplyAlpha(&_image);
 	}
 
@@ -2086,36 +1994,30 @@ namespace lime
 		}
 	}
 
-	value lime_lzma_compress(value buffer, value bytes)
+	bool lime_lzma_compress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		LZMA::Compress(&data, &result);
-
-		return result.Value(bytes);
+		return LZMA::Compress(&data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_lzma_compress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_lzma_compress)(Bytes *buffer, Bytes *bytes)
 	{
-		LZMA::Compress(buffer, bytes);
-		return bytes;
+		return LZMA::Compress(buffer, bytes);
 	}
 
-	value lime_lzma_decompress(value buffer, value bytes)
+	bool lime_lzma_decompress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		LZMA::Decompress(&data, &result);
-
-		return result.Value(bytes);
+		return LZMA::Decompress(&data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_lzma_decompress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_lzma_decompress)(Bytes *buffer, Bytes *bytes)
 	{
-		LZMA::Decompress(buffer, bytes);
-		return bytes;
+		return LZMA::Decompress(buffer, bytes);
 	}
 
 	void lime_mouse_event_manager_register(value callback, value eventObject)
@@ -2142,7 +2044,7 @@ namespace lime
 		OrientationEvent::eventObject = new ValuePointer((vobj *)eventObject);
 	}
 
-	value lime_png_decode_bytes(value data, value buffer)
+	bool lime_png_decode_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2152,28 +2054,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (PNG::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return PNG::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_png_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_png_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && PNG::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && PNG::Decode(&file, buffer);
 	}
 
-	value lime_png_decode_file(HxString path, value buffer)
+	bool lime_png_decode_file(HxString path, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2181,30 +2075,22 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (PNG::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return PNG::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_png_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_png_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && PNG::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && PNG::Decode(&file, buffer);
 	}
 
-	value lime_jpeg_decode_bytes(value data, value buffer)
+	bool lime_jpeg_decode_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2214,28 +2100,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (JPEG::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return JPEG::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_jpeg_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_jpeg_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && JPEG::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && JPEG::Decode(&file, buffer);
 	}
 
-	value lime_jpeg_decode_file(HxString path, value buffer)
+	bool lime_jpeg_decode_file(HxString path, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2243,30 +2121,22 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (JPEG::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return JPEG::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_jpeg_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_jpeg_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && JPEG::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && JPEG::Decode(&file, buffer);
 	}
 
-	value lime_bmp_decode_bytes(value data, value buffer)
+	bool lime_bmp_decode_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2276,28 +2146,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (BMP::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return BMP::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_bmp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_bmp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && BMP::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && BMP::Decode(&file, buffer);
 	}
 
-	value lime_bmp_decode_file(HxString path, value buffer)
+	bool lime_bmp_decode_file(HxString path, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2305,30 +2167,22 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (BMP::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return BMP::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_bmp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_bmp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && BMP::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && BMP::Decode(&file, buffer);
 	}
 
-	value lime_svg_decode_bytes(value data, value buffer)
+	bool lime_svg_decode_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2338,28 +2192,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (SVG::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return SVG::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_svg_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && SVG::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && SVG::Decode(&file, buffer);
 	}
 
-	value lime_svg_decode_file(HxString path, value buffer)
+	bool lime_svg_decode_file(HxString path, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2367,30 +2213,22 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (SVG::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return SVG::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_svg_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && SVG::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && SVG::Decode(&file, buffer);
 	}
 
-	value lime_svg_decode_sized_bytes(value data, int width, int height, value buffer)
+	bool lime_svg_decode_sized_bytes(value data, int width, int height, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2400,28 +2238,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (SVG::DecodeSized(&file, width, height, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return SVG::DecodeSized(&file, width, height, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_sized_bytes)(Bytes *data, int width, int height, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_svg_decode_sized_bytes)(Bytes *data, int width, int height, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && SVG::DecodeSized(&file, width, height, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && SVG::DecodeSized(&file, width, height, buffer);
 	}
 
-	value lime_svg_decode_sized_file(HxString path, int width, int height, value buffer)
+	bool lime_svg_decode_sized_file(HxString path, int width, int height, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2429,30 +2259,22 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (SVG::DecodeSized(&file, width, height, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return SVG::DecodeSized(&file, width, height, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_svg_decode_sized_file)(hl_vstring *path, int width, int height, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_svg_decode_sized_file)(hl_vstring *path, int width, int height, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && SVG::DecodeSized(&file, width, height, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && SVG::DecodeSized(&file, width, height, buffer);
 	}
 
-	value lime_gif_decode_bytes(value data, value buffer)
+	bool lime_gif_decode_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2462,28 +2284,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (GIF::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return GIF::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_gif_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_gif_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && GIF::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && GIF::Decode(&file, buffer);
 	}
 
-	value lime_gif_decode_file(HxString path, value buffer)
+	bool lime_gif_decode_file(HxString path, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2491,30 +2305,22 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (GIF::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return GIF::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_gif_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_gif_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && GIF::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && GIF::Decode(&file, buffer);
 	}
 
-	value lime_webp_decode_bytes(value data, value buffer)
+	bool lime_webp_decode_bytes(value data, value buffer)
 	{
 		Bytes bytes(data);
 
@@ -2524,28 +2330,20 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (WEBP::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return WEBP::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_webp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_webp_decode_bytes)(Bytes *data, ImageBuffer *buffer)
 	{
 		File file(data, false);
 
-		if (file.handle && WEBP::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && WEBP::Decode(&file, buffer);
 	}
 
-	value lime_webp_decode_file(HxString path, value buffer)
+	bool lime_webp_decode_file(HxString path, value buffer)
 	{
 		File file(hxs_utf8(path, nullptr), "rb");
 
@@ -2553,27 +2351,19 @@ namespace lime
 		{
 			ImageBuffer imageBuffer(buffer);
 
-			if (WEBP::Decode(&file, &imageBuffer))
-			{
-				return imageBuffer.Value(buffer);
-			}
+			return WEBP::Decode(&file, &imageBuffer);
 		}
 
-		return alloc_null();
+		return false;
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_webp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_webp_decode_file)(hl_vstring *path, ImageBuffer *buffer)
 	{
 		if (!path) return 0;
 
-		File file(hl_to_utf8((const uchar *)data->bytes), "rb");
+		File file(hl_to_utf8((const uchar *)path->bytes), "rb");
 
-		if (file.handle && WEBP::Decode(&file, buffer))
-		{
-			return buffer;
-		}
-
-		return 0;
+		return file.handle && WEBP::Decode(&file, buffer);
 	}
 
 	void lime_render_event_manager_register(value callback, value eventObject)
@@ -3305,38 +3095,27 @@ namespace lime
 		targetWindow->Move(x, y);
 	}
 
-	value lime_window_read_pixels(value window, value rect, value imageBuffer)
+	void lime_window_read_pixels(value window, value rect, value imageBuffer)
 	{
 		Window *targetWindow = (Window *)val_data(window);
 		ImageBuffer buffer(imageBuffer);
 
-		if (!val_is_null(rect))
-		{
-			Rectangle _rect = Rectangle(rect);
-			targetWindow->ReadPixels(&buffer, &_rect);
-		}
-		else
+		if (val_is_null(rect))
 		{
 			targetWindow->ReadPixels(&buffer, NULL);
 		}
-
-		return buffer.Value(imageBuffer);
+		else
+		{
+			Rectangle rectangle = Rectangle(rect);
+			targetWindow->ReadPixels(&buffer, &rectangle);
+		}
 	}
 
-	HL_PRIM ImageBuffer *HL_NAME(hl_window_read_pixels)(HL_CFFIPointer *window, Rectangle *rect, ImageBuffer *imageBuffer)
+	HL_PRIM void HL_NAME(hl_window_read_pixels)(HL_CFFIPointer *window, Rectangle *rect, ImageBuffer *imageBuffer)
 	{
 		Window *targetWindow = (Window *)window->ptr;
 
-		if (rect)
-		{
-			targetWindow->ReadPixels(imageBuffer, rect);
-		}
-		else
-		{
-			targetWindow->ReadPixels(imageBuffer, NULL);
-		}
-
-		return imageBuffer;
+		targetWindow->ReadPixels(imageBuffer, rect);
 	}
 
 	void lime_window_resize(value window, int width, int height)
@@ -3686,13 +3465,13 @@ namespace lime
 
 	HL_PRIM HL_CFFIPointer *HL_NAME(hl_animation_decoder_open_bytes)(Bytes *data, hl_vstring *type)
 	{
-		File *file = new File(bytes, true);
+		File *file = new File(data, true);
 
 		if (file->handle)
 		{
 			AnimationDecoder *decoder = new AnimationDecoder();
 
-			if (decoder->Open(&file, hl_to_utf8(type->bytes)))
+			if (decoder->Open(file, hl_to_utf8(type->bytes)))
 			{
 				return HLCFFIPointer(decoder, (hl_finalizer)hl_gc_animation_decoder);
 			}
@@ -3705,42 +3484,20 @@ namespace lime
 		return 0;
 	}
 
-	value lime_animation_decoder_get_frame(value animation_decoder, value buffer)
+	bool lime_animation_decoder_get_frame(value animation_decoder, value frame)
 	{
 		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)val_data(animation_decoder);
 
-		ImageBuffer imageBuffer(buffer);
+		AnimationDecoderFrame decodedFrame(frame);
 
-		int64_t imageDuration = 0;
-
-		if (targetAnimationDecoder->GetFrame(&imageBuffer, &imageDuration))
-		{
-			value decodedFrame = alloc_empty_object();
-			alloc_field(decodedFrame, val_id("buffer"), imageBuffer.Value(buffer));
-			alloc_field(decodedFrame, val_id("duration"), allocInt64(imageDuration));
-			return decodedFrame;
-		}
-
-		return alloc_null();
+		return targetAnimationDecoder->GetFrame(decodedFrame.buffer, &decodedFrame.duration);
 	}
 
-	HL_PRIM vdynamic *HL_NAME(hl_animation_decoder_get_frame)(HL_CFFIPointer *animation_decoder, ImageBuffer *buffer)
+	HL_PRIM bool HL_NAME(hl_animation_decoder_get_frame)(HL_CFFIPointer *animation_decoder, AnimationDecoderFrame *frame)
 	{
 		AnimationDecoder *targetAnimationDecoder = (AnimationDecoder *)animation_decoder->ptr;
 
-		int64_t imageDuration = 0;
-
-		if (targetAnimationDecoder->GetFrame(buffer, &imageDuration))
-		{
-			vdynamic *decodedFrame = (vdynamic *)hl_alloc_dynobj();
-
-			hl_dyn_setp(decodedFrame, hl_hash_utf8("buffer"), &hlt_dyn, (vdynamic *)buffer);
-			hl_dyn_setp(decodedFrame, hl_hash_utf8("duration"), &hlt_dyn, hl_allocInt64(imageDuration));
-
-			return decodedFrame;
-		}
-
-		return 0;
+		return targetAnimationDecoder->GetFrame(frame->buffer, &frame->duration);
 	}
 
 	int lime_animation_decoder_get_status(value animation_decoder)
@@ -3767,30 +3524,30 @@ namespace lime
 		return targetAnimationDecoder->Reset();
 	}
 
-	value lime_zlib_compress(value buffer, value bytes)
+	bool lime_zlib_compress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		Zlib::Compress(ZLIB, &data, &result);
-
-		return result.Value(bytes);
+		return Zlib::Compress(ZLIB, &data, &result);
 	}
 
-	HL_PRIM Bytes *HL_NAME(hl_zlib_compress)(Bytes *buffer, Bytes *bytes)
+	HL_PRIM bool HL_NAME(hl_zlib_compress)(Bytes *buffer, Bytes *bytes)
 	{
-		Zlib::Compress(ZLIB, buffer, bytes);
-		return bytes;
+		return Zlib::Compress(ZLIB, buffer, bytes);
 	}
 
-	value lime_zlib_decompress(value buffer, value bytes)
+	bool lime_zlib_decompress(value buffer, value bytes)
 	{
 		Bytes data(buffer);
 		Bytes result(bytes);
 
-		Zlib::Decompress(ZLIB, &data, &result);
+		return Zlib::Decompress(ZLIB, &data, &result);
+	}
 
-		return result.Value(bytes);
+	HL_PRIM bool HL_NAME(hl_zlib_decompress)(Bytes *buffer, Bytes *bytes)
+	{
+		return Zlib::Decompress(ZLIB, buffer, bytes);
 	}
 
 	value lime_touch_get_devices()
@@ -3808,12 +3565,6 @@ namespace lime
 	int lime_touch_get_device_type(int id)
 	{
 		return Touch::GetDeviceType(id);
-	}
-
-	HL_PRIM Bytes *HL_NAME(hl_zlib_decompress)(Bytes *buffer, Bytes *bytes)
-	{
-		Zlib::Decompress(ZLIB, buffer, bytes);
-		return bytes;
 	}
 
 	DEFINE_PRIME0(lime_application_create);
@@ -3969,7 +3720,7 @@ namespace lime
 	DEFINE_PRIME1(lime_window_get_x);
 	DEFINE_PRIME1(lime_window_get_y);
 	DEFINE_PRIME3v(lime_window_move);
-	DEFINE_PRIME3(lime_window_read_pixels);
+	DEFINE_PRIME3v(lime_window_read_pixels);
 	DEFINE_PRIME3v(lime_window_resize);
 	DEFINE_PRIME3v(lime_window_set_minimum_size);
 	DEFINE_PRIME3v(lime_window_set_maximum_size);
@@ -4029,6 +3780,7 @@ namespace lime
 #define _TAUDIOBUFFER _OBJ(_I32 _I32 _TARRAYBUFFERVIEW _I32 _I32 _DYN _DYN _DYN _DYN _TVORBISFILE)
 #define _TIMAGEBUFFER _OBJ(_I32 _TARRAYBUFFERVIEW _I32 _I32 _BOOL _BOOL _I32 _DYN _DYN _DYN _DYN _DYN)
 #define _TIMAGE _OBJ(_TIMAGEBUFFER _BOOL _I32 _I32 _I32 _TRECTANGLE _ENUM _I32 _I32 _F64 _F64)
+#define _TANIMATIONDECODERFRAME _OBJ(_TIMAGEBUFFER _I32)
 
 #define _TARRAY _OBJ(_BYTES _I32)
 #define _TARRAY2 _OBJ(_ARR)
@@ -4043,15 +3795,15 @@ namespace lime
 	DEFINE_HL_PRIM(_TBYTES, hl_bytes_from_data_pointer, _F64 _I32 _TBYTES);
 	DEFINE_HL_PRIM(_F64, hl_bytes_get_data_pointer, _TBYTES);
 	DEFINE_HL_PRIM(_F64, hl_bytes_get_data_pointer_offset, _TBYTES _I32);
-	DEFINE_HL_PRIM(_TBYTES, hl_bytes_read_file, _STRING _TBYTES);
+	DEFINE_HL_PRIM(_I32, hl_bytes_read_file, _STRING _TBYTES);
 	DEFINE_HL_PRIM(_VOID, hl_bytes_write_file, _STRING _TBYTES);
 	DEFINE_HL_PRIM(_F64, hl_cffi_get_native_pointer, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_VOID, hl_clipboard_event_manager_register, _FUN(_VOID, _NO_ARG) _TCLIPBOARD_EVENT);
 	DEFINE_HL_PRIM(_BYTES, hl_clipboard_get_text, _NO_ARG);
 	DEFINE_HL_PRIM(_VOID, hl_clipboard_set_text, _STRING);
 	DEFINE_HL_PRIM(_F64, hl_data_pointer_offset, _F64 _I32);
-	DEFINE_HL_PRIM(_TBYTES, hl_deflate_compress, _TBYTES _TBYTES);
-	DEFINE_HL_PRIM(_TBYTES, hl_deflate_decompress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_deflate_compress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_deflate_decompress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM(_VOID, hl_drop_event_manager_register, _FUN(_VOID, _NO_ARG) _TDROP_EVENT);
 	DEFINE_HL_PRIM(_VOID, hl_file_dialog_open_directory, _TCFFIPOINTER _STRING _FUN(_VOID, _ARR) _STRING _BOOL);
 	DEFINE_HL_PRIM(_VOID, hl_file_dialog_open_file, _TCFFIPOINTER _STRING _FUN(_VOID, _ARR _I32) _ARR _ARR _I32 _STRING _BOOL);
@@ -4076,8 +3828,8 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_font_get_units_per_em, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_font_load_bytes, _TBYTES);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_font_load_file, _STRING);
-	DEFINE_HL_PRIM(_TBYTES, hl_font_render_glyph, _TCFFIPOINTER _I32 _TBYTES _I32);
-	DEFINE_HL_PRIM(_TBYTES, hl_font_render_glyphs, _TCFFIPOINTER _ARR _TBYTES _I32);
+	DEFINE_HL_PRIM(_I32, hl_font_render_glyph, _TCFFIPOINTER _I32 _TBYTES _I32);
+	DEFINE_HL_PRIM(_I32, hl_font_render_glyphs, _TCFFIPOINTER _ARR _TBYTES _I32);
 	DEFINE_HL_PRIM(_VOID, hl_font_set_size, _TCFFIPOINTER _I32);
 	DEFINE_HL_PRIM(_VOID, hl_font_initialize_library, _NO_ARG);
 	DEFINE_HL_PRIM(_VOID, hl_font_shutdown_library, _NO_ARG);
@@ -4087,8 +3839,8 @@ namespace lime
 	DEFINE_HL_PRIM(_BYTES, hl_gamepad_get_device_name, _I32);
 	DEFINE_HL_PRIM(_VOID, hl_gamepad_rumble, _I32 _F64 _F64 _I32);
 	DEFINE_HL_PRIM(_VOID, hl_gamepad_set_led, _I32 _I32 _I32 _I32);
-	DEFINE_HL_PRIM(_TBYTES, hl_gzip_compress, _TBYTES _TBYTES);
-	DEFINE_HL_PRIM(_TBYTES, hl_gzip_decompress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_gzip_compress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_gzip_decompress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM(_VOID, hl_haptic_vibrate, _I32 _I32);
 	DEFINE_HL_PRIM(_VOID, hl_image_data_util_color_transform, _TIMAGE _TRECTANGLE _TARRAYBUFFERVIEW);
 	DEFINE_HL_PRIM(_VOID, hl_image_data_util_copy_channel, _TIMAGE _TIMAGE _TRECTANGLE _TVECTOR2 _I32 _I32);
@@ -4103,9 +3855,9 @@ namespace lime
 	DEFINE_HL_PRIM(_VOID, hl_image_data_util_set_pixels, _TIMAGE _TRECTANGLE _TBYTES _I32 _I32 _I32);
 	DEFINE_HL_PRIM(_I32, hl_image_data_util_threshold, _TIMAGE _TIMAGE _TRECTANGLE _TVECTOR2 _I32 _I32 _I32 _I32 _I32 _I32 _I32 _BOOL);
 	DEFINE_HL_PRIM(_VOID, hl_image_data_util_unmultiply_alpha, _TIMAGE);
-	DEFINE_HL_PRIM(_TBYTES, hl_image_encode, _TIMAGEBUFFER _I32 _I32 _TBYTES);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_image_load_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_image_load_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_image_encode, _TIMAGEBUFFER _I32 _I32 _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_image_load_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_image_load_file, _STRING _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_DYN, hl_texture_load_bytes, _TBYTES _I32 _TBYTES _I32 _I32);
 	DEFINE_HL_PRIM(_DYN, hl_texture_load_file, _STRING _I32 _TBYTES _I32 _I32);
 	DEFINE_HL_PRIM(_F64, hl_jni_getenv, _NO_ARG);
@@ -4121,24 +3873,24 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_key_code_to_scan_code, _I32);
 	DEFINE_HL_PRIM(_VOID, hl_key_event_manager_register, _FUN(_VOID, _NO_ARG) _TKEY_EVENT);
 	DEFINE_HL_PRIM(_BYTES, hl_locale_get_system_locale, _NO_ARG);
-	DEFINE_HL_PRIM(_TBYTES, hl_lzma_compress, _TBYTES _TBYTES);
-	DEFINE_HL_PRIM(_TBYTES, hl_lzma_decompress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_lzma_compress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_lzma_decompress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM(_VOID, hl_mouse_event_manager_register, _FUN(_VOID, _NO_ARG) _TMOUSE_EVENT);
 	DEFINE_HL_PRIM(_VOID, hl_orientation_event_manager_register, _FUN(_VOID, _NO_ARG) _TORIENTATION_EVENT);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_png_decode_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_png_decode_file, _STRING _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_jpeg_decode_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_jpeg_decode_file, _STRING _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_bmp_decode_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_bmp_decode_file, _STRING _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_file, _STRING _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_sized_bytes, _TBYTES _I32 _I32 _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_svg_decode_sized_file, _STRING _I32 _I32 _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_gif_decode_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_gif_decode_file, _STRING _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_webp_decode_bytes, _TBYTES _TIMAGEBUFFER);
-	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_webp_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_png_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_png_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_jpeg_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_jpeg_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_bmp_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_bmp_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_svg_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_svg_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_svg_decode_sized_bytes, _TBYTES _I32 _I32 _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_svg_decode_sized_file, _STRING _I32 _I32 _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_gif_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_gif_decode_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_webp_decode_bytes, _TBYTES _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_webp_decode_file, _STRING _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_VOID, hl_render_event_manager_register, _FUN(_VOID, _NO_ARG) _TRENDER_EVENT);
 	DEFINE_HL_PRIM(_VOID, hl_sensor_event_manager_register, _FUN(_VOID, _NO_ARG) _TSENSOR_EVENT);
 	DEFINE_HL_PRIM(_BOOL, hl_system_get_allow_screen_timeout, _NO_ARG);
@@ -4186,7 +3938,7 @@ namespace lime
 	DEFINE_HL_PRIM(_I32, hl_window_get_x, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_I32, hl_window_get_y, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_VOID, hl_window_move, _TCFFIPOINTER _I32 _I32);
-	DEFINE_HL_PRIM(_DYN, hl_window_read_pixels, _TCFFIPOINTER _TRECTANGLE _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_VOID, hl_window_read_pixels, _TCFFIPOINTER _TRECTANGLE _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_VOID, hl_window_resize, _TCFFIPOINTER _I32 _I32);
 	DEFINE_HL_PRIM(_VOID, hl_window_set_minimum_size, _TCFFIPOINTER _I32 _I32);
 	DEFINE_HL_PRIM(_VOID, hl_window_set_maximum_size, _TCFFIPOINTER _I32 _I32);
@@ -4209,11 +3961,11 @@ namespace lime
 	DEFINE_HL_PRIM(_VOID, hl_window_set_opacity, _TCFFIPOINTER _F64);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_animation_decoder_open_bytes, _TBYTES _STRING);
 	DEFINE_HL_PRIM(_TCFFIPOINTER, hl_animation_decoder_open_file, _STRING _STRING);
-	DEFINE_HL_PRIM(_DYN, hl_animation_decoder_get_frame, _TCFFIPOINTER _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_BOOL, hl_animation_decoder_get_frame, _TCFFIPOINTER _TANIMATIONDECODERFRAME);
 	DEFINE_HL_PRIM(_I32, hl_animation_decoder_get_status, _TCFFIPOINTER);
 	DEFINE_HL_PRIM(_BOOL, hl_animation_decoder_reset, _TCFFIPOINTER);
-	DEFINE_HL_PRIM(_TBYTES, hl_zlib_compress, _TBYTES _TBYTES);
-	DEFINE_HL_PRIM(_TBYTES, hl_zlib_decompress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_zlib_compress, _TBYTES _TBYTES);
+	DEFINE_HL_PRIM(_BOOL, hl_zlib_decompress, _TBYTES _TBYTES);
 
 } // namespace lime
 

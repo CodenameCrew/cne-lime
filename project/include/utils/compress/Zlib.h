@@ -15,8 +15,8 @@ namespace lime
 	class Zlib
 	{
 	  public:
-		static void Compress(ZlibType type, Bytes *data, Bytes *result);
-		static void Decompress(ZlibType type, Bytes *data, Bytes *result);
+		static bool Compress(ZlibType type, Bytes *data, Bytes *result);
+		static bool Decompress(ZlibType type, Bytes *data, Bytes *result);
 	};
 
 } // namespace lime

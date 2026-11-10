@@ -182,8 +182,7 @@ namespace lime
 
 		drflac *pFlac = (drflac *)(uintptr_t)val_data(flac);
 
-		Bytes bytes;
-		bytes.Set(buffer);
+		Bytes bytes(buffer);
 
 		if (word == 4)
 		{
@@ -224,8 +223,7 @@ namespace lime
 
 	value lime_drlibs_flac_from_bytes(value data)
 	{
-		Bytes bytes;
-		bytes.Set(data);
+		Bytes bytes(data);
 
 		drflac *pFlac = DrFlac::FromBytes(&bytes);
 
@@ -347,8 +345,7 @@ namespace lime
 
 		drmp3 *pMp3 = (drmp3 *)(uintptr_t)val_data(mp3);
 
-		Bytes bytes;
-		bytes.Set(buffer);
+		Bytes bytes(buffer);
 
 		return drmp3_read_pcm_frames_s16(pMp3, (int)(length / pMp3->channels / 2), (drmp3_int16 *)(bytes.b + position)) * 2 * pMp3->channels;
 	}
@@ -367,8 +364,7 @@ namespace lime
 
 	value lime_drlibs_mp3_from_bytes(value data)
 	{
-		Bytes bytes;
-		bytes.Set(data);
+		Bytes bytes(data);
 
 		drmp3 *pMp3 = DrMp3::FromBytes(&bytes);
 
@@ -510,8 +506,7 @@ namespace lime
 
 		drwav *pWav = (drwav *)(uintptr_t)val_data(wav);
 
-		Bytes bytes;
-		bytes.Set(buffer);
+		Bytes bytes(buffer);
 
 		if (word == 4)
 		{
@@ -552,8 +547,7 @@ namespace lime
 
 	value lime_drlibs_wav_from_bytes(value data)
 	{
-		Bytes bytes;
-		bytes.Set(data);
+		Bytes bytes(data);
 
 		drwav *pWav = DrWav::FromBytes(&bytes);
 

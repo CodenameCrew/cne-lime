@@ -8,6 +8,7 @@ import lime.graphics.opengl.GLProgram;
 import lime.graphics.opengl.GLRenderbuffer;
 import lime.graphics.opengl.GLShader;
 import lime.graphics.opengl.GLTexture;
+import lime.graphics.AnimationDecoderFrame;
 import lime.graphics.Image;
 import lime.graphics.ImageBuffer;
 import lime.math.Rectangle;
@@ -73,7 +74,7 @@ class NativeCFFI
 
 	@:cffi private static function lime_bytes_get_data_pointer_offset(data:Dynamic, offset:Int):Float;
 
-	@:cffi private static function lime_bytes_read_file(path:String, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_bytes_read_file(path:String, bytes:Dynamic):Int;
 
 	@:cffi private static function lime_bytes_write_file(path:String, bytes:Dynamic):Void;
 
@@ -87,9 +88,9 @@ class NativeCFFI
 
 	@:cffi private static function lime_data_pointer_offset(dataPointer:DataPointer, offset:Int):Float;
 
-	@:cffi private static function lime_deflate_compress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_deflate_compress(data:Dynamic, bytes:Dynamic):Bool;
 
-	@:cffi private static function lime_deflate_decompress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_deflate_decompress(data:Dynamic, bytes:Dynamic):Bool;
 
 	@:cffi private static function lime_drop_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
@@ -142,9 +143,9 @@ class NativeCFFI
 
 	@:cffi private static function lime_font_load_file(path:Dynamic):Dynamic;
 
-	@:cffi private static function lime_font_render_glyph(handle:Dynamic, index:Int, data:Dynamic, flags:Int):Dynamic;
+	@:cffi private static function lime_font_render_glyph(handle:Dynamic, index:Int, data:Dynamic, flags:Int):Int;
 
-	@:cffi private static function lime_font_render_glyphs(handle:Dynamic, indices:Dynamic, data:Dynamic, flags:Int):Dynamic;
+	@:cffi private static function lime_font_render_glyphs(handle:Dynamic, indices:Dynamic, data:Dynamic, flags:Int):Int;
 
 	@:cffi private static function lime_font_set_size(handle:Dynamic, size:Int):Void;
 
@@ -164,17 +165,17 @@ class NativeCFFI
 
 	@:cffi private static function lime_gamepad_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
-	@:cffi private static function lime_gzip_compress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_gzip_compress(data:Dynamic, bytes:Dynamic):Bool;
 
-	@:cffi private static function lime_gzip_decompress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_gzip_decompress(data:Dynamic, bytes:Dynamic):Bool;
 
 	@:cffi private static function lime_haptic_vibrate(period:Int, duration:Int):Void;
 
-	@:cffi private static function lime_image_encode(data:Dynamic, type:Int, quality:Int, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_image_encode(data:Dynamic, type:Int, quality:Int, bytes:Dynamic):Bool;
 
-	@:cffi private static function lime_image_load_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_image_load_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_image_load_file(path:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_image_load_file(path:Dynamic, buffer:Dynamic):Bool;
 
 	@:cffi private static function lime_texture_load_bytes(data:Dynamic, format:Int, alphaData:Dynamic, internalFormat:Int, textureFormat:Int):Dynamic;
 
@@ -232,41 +233,41 @@ class NativeCFFI
 
 	@:cffi private static function lime_key_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
-	@:cffi private static function lime_lzma_compress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_lzma_compress(data:Dynamic, bytes:Dynamic):Bool;
 
-	@:cffi private static function lime_lzma_decompress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_lzma_decompress(data:Dynamic, bytes:Dynamic):Bool;
 
 	@:cffi private static function lime_mouse_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
 	@:cffi private static function lime_orientation_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
-	@:cffi private static function lime_png_decode_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_png_decode_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_png_decode_file(path:String, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_png_decode_file(path:String, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_jpeg_decode_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_jpeg_decode_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_jpeg_decode_file(path:String, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_jpeg_decode_file(path:String, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_bmp_decode_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_bmp_decode_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_bmp_decode_file(path:String, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_bmp_decode_file(path:String, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_svg_decode_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_svg_decode_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_svg_decode_file(path:String, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_svg_decode_file(path:String, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_svg_decode_sized_bytes(data:Dynamic, width:Int, height:Int, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_svg_decode_sized_bytes(data:Dynamic, width:Int, height:Int, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_svg_decode_sized_file(path:String, width:Int, height:Int, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_svg_decode_sized_file(path:String, width:Int, height:Int, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_gif_decode_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_gif_decode_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_gif_decode_file(path:String, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_gif_decode_file(path:String, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_webp_decode_bytes(data:Dynamic, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_webp_decode_bytes(data:Dynamic, buffer:Dynamic):Bool;
 
-	@:cffi private static function lime_webp_decode_file(path:String, buffer:Dynamic):Dynamic;
+	@:cffi private static function lime_webp_decode_file(path:String, buffer:Dynamic):Bool;
 
 	@:cffi private static function lime_render_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
@@ -358,7 +359,7 @@ class NativeCFFI
 
 	@:cffi private static function lime_window_move(handle:Dynamic, x:Int, y:Int):Void;
 
-	@:cffi private static function lime_window_read_pixels(handle:Dynamic, rect:Dynamic, imageBuffer:Dynamic):Dynamic;
+	@:cffi private static function lime_window_read_pixels(handle:Dynamic, rect:Dynamic, imageBuffer:Dynamic):Void;
 
 	@:cffi private static function lime_window_resize(handle:Dynamic, width:Int, height:Int):Void;
 
@@ -404,15 +405,15 @@ class NativeCFFI
 
 	@:cffi private static function lime_animation_decoder_open_bytes(bytes:Dynamic, type:String):Dynamic;
 
-	@:cffi private static function lime_animation_decoder_get_frame(handle:Dynamic, imageBuffer:Dynamic):Dynamic;
+	@:cffi private static function lime_animation_decoder_get_frame(handle:Dynamic, animationDecoderFrame:Dynamic):Bool;
 
 	@:cffi private static function lime_animation_decoder_get_status(handle:Dynamic):Int;
 
 	@:cffi private static function lime_animation_decoder_reset(handle:Dynamic):Bool;
 
-	@:cffi private static function lime_zlib_compress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_zlib_compress(data:Dynamic, bytes:Dynamic):Bool;
 
-	@:cffi private static function lime_zlib_decompress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_zlib_decompress(data:Dynamic, bytes:Dynamic):Bool;
 
 	@:cffi private static function lime_touch_get_devices():Array<Int>;
 
@@ -435,7 +436,7 @@ class NativeCFFI
 		false));
 	private static var lime_bytes_get_data_pointer_offset = new cpp.Callable<cpp.Object->Int->Float>(cpp.Prime._loadPrime("lime",
 		"lime_bytes_get_data_pointer_offset", "oid", false));
-	private static var lime_bytes_read_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_bytes_read_file", "soo",
+	private static var lime_bytes_read_file = new cpp.Callable<String->cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_bytes_read_file", "soi",
 		false));
 	private static var lime_bytes_write_file = new cpp.Callable<String->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_bytes_write_file", "sov",
 		false));
@@ -447,10 +448,10 @@ class NativeCFFI
 	private static var lime_clipboard_set_text = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_clipboard_set_text", "sv", false));
 	private static var lime_data_pointer_offset = new cpp.Callable<lime.utils.DataPointer->Int->Float>(cpp.Prime._loadPrime("lime",
 		"lime_data_pointer_offset", "did", false));
-	private static var lime_deflate_compress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_deflate_compress",
-		"ooo", false));
-	private static var lime_deflate_decompress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_deflate_decompress",
-		"ooo", false));
+	private static var lime_deflate_compress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_deflate_compress",
+		"oob", false));
+	private static var lime_deflate_decompress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_deflate_decompress",
+		"oob", false));
 	private static var lime_drop_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_drop_event_manager_register", "oov", false));
 	private static var lime_file_dialog_open_directory = new cpp.Callable<cpp.Object->String->cpp.Object->String->Bool->cpp.Void>(cpp.Prime._loadPrime("lime",
@@ -490,10 +491,10 @@ class NativeCFFI
 	private static var lime_font_get_units_per_em = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_font_get_units_per_em", "oi", false));
 	private static var lime_font_load_bytes = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_font_load_bytes", "oo", false));
 	private static var lime_font_load_file = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_font_load_file", "oo", false));
-	private static var lime_font_render_glyph = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_font_render_glyph", "oioio", false));
-	private static var lime_font_render_glyphs = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->Int->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_font_render_glyphs", "oooio", false));
+	private static var lime_font_render_glyph = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_font_render_glyph", "oioii", false));
+	private static var lime_font_render_glyphs = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_font_render_glyphs", "oooii", false));
 	private static var lime_font_set_size = new cpp.Callable<cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_font_set_size", "oiv", false));
 	private static var lime_font_initialize_library = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_font_initialize_library", "v",
 		false));
@@ -510,16 +511,16 @@ class NativeCFFI
 		false));
 	private static var lime_gamepad_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_gamepad_event_manager_register", "oov", false));
-	private static var lime_gzip_compress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_gzip_compress", "ooo",
+	private static var lime_gzip_compress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_gzip_compress", "oob",
 		false));
-	private static var lime_gzip_decompress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_gzip_decompress", "ooo",
+	private static var lime_gzip_decompress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_gzip_decompress", "oob",
 		false));
 	private static var lime_haptic_vibrate = new cpp.Callable<Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_haptic_vibrate", "iiv", false));
-	private static var lime_image_encode = new cpp.Callable<cpp.Object->Int->Int->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_image_encode",
-		"oiioo", false));
-	private static var lime_image_load_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_image_load_bytes",
-		"ooo", false));
-	private static var lime_image_load_file = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_image_load_file", "ooo",
+	private static var lime_image_encode = new cpp.Callable<cpp.Object->Int->Int->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_image_encode",
+		"oiiob", false));
+	private static var lime_image_load_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_image_load_bytes",
+		"oob", false));
+	private static var lime_image_load_file = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_image_load_file", "oob",
 		false));
 	private static var lime_texture_load_bytes = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_texture_load_bytes",
 		"oioiio", false));
@@ -568,41 +569,41 @@ class NativeCFFI
 	private static var lime_key_code_to_scan_code = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_key_code_to_scan_code", "ii", false));
 	private static var lime_key_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_key_event_manager_register", "oov", false));
-	private static var lime_lzma_compress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_lzma_compress", "ooo",
+	private static var lime_lzma_compress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_lzma_compress", "oob",
 		false));
-	private static var lime_lzma_decompress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_lzma_decompress", "ooo",
+	private static var lime_lzma_decompress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_lzma_decompress", "oob",
 		false));
 	private static var lime_mouse_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_mouse_event_manager_register", "oov", false));
 	private static var lime_orientation_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_orientation_event_manager_register", "oov", false));
-	private static var lime_png_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_png_decode_bytes",
-		"ooo", false));
-	private static var lime_png_decode_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_png_decode_file", "soo",
+	private static var lime_png_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_png_decode_bytes",
+		"oob", false));
+	private static var lime_png_decode_file = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_png_decode_file", "sob",
 		false));
-	private static var lime_jpeg_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_jpeg_decode_bytes",
-		"ooo", false));
-	private static var lime_jpeg_decode_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_jpeg_decode_file", "soo",
+	private static var lime_jpeg_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_jpeg_decode_bytes",
+		"oob", false));
+	private static var lime_jpeg_decode_file = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_jpeg_decode_file", "sob",
 		false));
-	private static var lime_bmp_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_bmp_decode_bytes",
-		"ooo", false));
-	private static var lime_bmp_decode_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_bmp_decode_file", "soo",
+	private static var lime_bmp_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_bmp_decode_bytes",
+		"oob", false));
+	private static var lime_bmp_decode_file = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_bmp_decode_file", "sob",
 		false));
-	private static var lime_svg_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_svg_decode_bytes",
-		"ooo", false));
-	private static var lime_svg_decode_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_svg_decode_file", "soo",
+	private static var lime_svg_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_svg_decode_bytes",
+		"oob", false));
+	private static var lime_svg_decode_file = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_svg_decode_file", "sob",
 		false));
-	private static var lime_svg_decode_sized_bytes = new cpp.Callable<cpp.Object->Int->Int->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_svg_decode_sized_bytes", "oiioo", false));
-	private static var lime_svg_decode_sized_file = new cpp.Callable<String->Int->Int->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_svg_decode_sized_file", "siioo", false));
-	private static var lime_gif_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_gif_decode_bytes",
-		"ooo", false));
-	private static var lime_gif_decode_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_gif_decode_file", "soo",
+	private static var lime_svg_decode_sized_bytes = new cpp.Callable<cpp.Object->Int->Int->cpp.Object->Bool>(cpp.Prime._loadPrime("lime",
+		"lime_svg_decode_sized_bytes", "oiiob", false));
+	private static var lime_svg_decode_sized_file = new cpp.Callable<String->Int->Int->cpp.Object->Bool>(cpp.Prime._loadPrime("lime",
+		"lime_svg_decode_sized_file", "siiob", false));
+	private static var lime_gif_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_gif_decode_bytes",
+		"oob", false));
+	private static var lime_gif_decode_file = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_gif_decode_file", "sob",
 		false));
-	private static var lime_webp_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_webp_decode_bytes",
-		"ooo", false));
-	private static var lime_webp_decode_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_webp_decode_file", "soo",
+	private static var lime_webp_decode_bytes = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_webp_decode_bytes",
+		"oob", false));
+	private static var lime_webp_decode_file = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_webp_decode_file", "sob",
 		false));
 	private static var lime_render_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_render_event_manager_register", "oov", false));
@@ -671,8 +672,8 @@ class NativeCFFI
 	private static var lime_window_get_x = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_window_get_x", "oi", false));
 	private static var lime_window_get_y = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_window_get_y", "oi", false));
 	private static var lime_window_move = new cpp.Callable<cpp.Object->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_window_move", "oiiv", false));
-	private static var lime_window_read_pixels = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_window_read_pixels", "oooo", false));
+	private static var lime_window_read_pixels = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
+		"lime_window_read_pixels", "ooov", false));
 	private static var lime_window_resize = new cpp.Callable<cpp.Object->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_window_resize", "oiiv", false));
 	private static var lime_window_set_minimum_size = new cpp.Callable<cpp.Object->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_window_set_minimum_size", "oiiv", false));
@@ -714,12 +715,12 @@ class NativeCFFI
 		"lime_window_event_manager_register", "oov", false));
 	private static var lime_animation_decoder_open_file = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_open_file", "ooo", false));
 	private static var lime_animation_decoder_open_bytes = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_open_bytes", "ooo", false));
-	private static var lime_animation_decoder_get_frame = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_get_frame", "ooo", false));
+	private static var lime_animation_decoder_get_frame = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_get_frame", "oob", false));
 	private static var lime_animation_decoder_get_status = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_get_status", "oi", false));
 	private static var lime_animation_decoder_reset = new cpp.Callable<cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_animation_decoder_reset", "ob", false));
-	private static var lime_zlib_compress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_zlib_compress", "ooo",
+	private static var lime_zlib_compress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_zlib_compress", "oob",
 		false));
-	private static var lime_zlib_decompress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_zlib_decompress", "ooo",
+	private static var lime_zlib_decompress = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_zlib_decompress", "oob",
 		false));
 	private static var lime_touch_get_devices = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_touch_get_devices", "o", false));
 	private static var lime_touch_get_device_name = new cpp.Callable<Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_touch_get_device_name", "io", false));
@@ -952,9 +953,9 @@ class NativeCFFI
 		return 0;
 	}
 
-	@:hlNative("lime", "hl_bytes_read_file") private static function lime_bytes_read_file(path:String, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_bytes_read_file") private static function lime_bytes_read_file(path:String, bytes:Bytes):Int
 	{
-		return null;
+		return 0;
 	}
 
 	@:hlNative("lime", "hl_bytes_write_file") private static function lime_bytes_write_file(path:String, bytes:Bytes):Void {}
@@ -979,14 +980,14 @@ class NativeCFFI
 		return 0;
 	}
 
-	@:hlNative("lime", "hl_deflate_compress") private static function lime_deflate_compress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_deflate_compress") private static function lime_deflate_compress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_deflate_decompress") private static function lime_deflate_decompress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_deflate_decompress") private static function lime_deflate_decompress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_drop_event_manager_register") private static function lime_drop_event_manager_register(callback:Void->Void,
@@ -1098,15 +1099,15 @@ class NativeCFFI
 		return null;
 	}
 
-	@:hlNative("lime", "hl_font_render_glyph") private static function lime_font_render_glyph(handle:CFFIPointer, index:Int, data:Bytes, flags:Int):Bytes
+	@:hlNative("lime", "hl_font_render_glyph") private static function lime_font_render_glyph(handle:CFFIPointer, index:Int, data:Bytes, flags:Int):Int
 	{
-		return null;
+		return 0;
 	}
 
 	@:hlNative("lime", "hl_font_render_glyphs") private static function lime_font_render_glyphs(handle:CFFIPointer, indices:hl.NativeArray<Int>, data:Bytes,
-			flags:Int):Bytes
+			flags:Int):Int
 	{
-		return null;
+		return 0;
 	}
 
 	@:hlNative("lime", "hl_font_set_size") private static function lime_font_set_size(handle:CFFIPointer, size:Int):Void {}
@@ -1135,32 +1136,32 @@ class NativeCFFI
 	@:hlNative("lime", "hl_gamepad_event_manager_register") private static function lime_gamepad_event_manager_register(callback:Void->Void,
 		eventObject:GamepadEventInfo):Void {}
 
-	@:hlNative("lime", "hl_gzip_compress") private static function lime_gzip_compress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_gzip_compress") private static function lime_gzip_compress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_gzip_decompress") private static function lime_gzip_decompress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_gzip_decompress") private static function lime_gzip_decompress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_haptic_vibrate") private static function lime_haptic_vibrate(period:Int, duration:Int):Void {}
 
-	@:hlNative("lime", "hl_image_encode") private static function lime_image_encode(data:ImageBuffer, type:Int, quality:Int, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_image_encode") private static function lime_image_encode(data:ImageBuffer, type:Int, quality:Int, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_image_load_bytes") private static function lime_image_load_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_image_load_bytes") private static function lime_image_load_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_image_load_file") private static function lime_image_load_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_image_load_file") private static function lime_image_load_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
-	}:Int
+		return false;
+	}
 
 	@:hlNative("lime", "hl_texture_load_bytes") private static function lime_texture_load_bytes(data:Bytes, format:Int, alphaData:Bytes,
 			internalFormat:Int, textureFormat:Int):Dynamic
@@ -1265,14 +1266,14 @@ class NativeCFFI
 	@:hlNative("lime", "hl_key_event_manager_register") private static function lime_key_event_manager_register(callback:Void->Void,
 		eventObject:KeyEventInfo):Void {}
 
-	@:hlNative("lime", "hl_lzma_compress") private static function lime_lzma_compress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_lzma_compress") private static function lime_lzma_compress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_lzma_decompress") private static function lime_lzma_decompress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_lzma_decompress") private static function lime_lzma_decompress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_mouse_event_manager_register") private static function lime_mouse_event_manager_register(callback:Void->Void,
@@ -1281,76 +1282,76 @@ class NativeCFFI
 	@:hlNative("lime", "hl_orientation_event_manager_register") private static function lime_orientation_event_manager_register(callback:Void->Void,
 		eventObject:OrientationEventInfo):Void {}
 
-	@:hlNative("lime", "hl_png_decode_bytes") private static function lime_png_decode_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_png_decode_bytes") private static function lime_png_decode_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_png_decode_file") private static function lime_png_decode_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_png_decode_file") private static function lime_png_decode_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_jpeg_decode_bytes") private static function lime_jpeg_decode_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_jpeg_decode_bytes") private static function lime_jpeg_decode_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_jpeg_decode_file") private static function lime_jpeg_decode_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_jpeg_decode_file") private static function lime_jpeg_decode_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_bmp_decode_bytes") private static function lime_bmp_decode_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_bmp_decode_bytes") private static function lime_bmp_decode_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_bmp_decode_file") private static function lime_bmp_decode_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_bmp_decode_file") private static function lime_bmp_decode_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_svg_decode_bytes") private static function lime_svg_decode_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_svg_decode_bytes") private static function lime_svg_decode_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_svg_decode_file") private static function lime_svg_decode_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_svg_decode_file") private static function lime_svg_decode_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_svg_decode_sized_bytes") private static function lime_svg_decode_sized_bytes(data:Bytes, width:Int, height:Int,
-			buffer:ImageBuffer):ImageBuffer
+			buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_svg_decode_sized_file") private static function lime_svg_decode_sized_file(path:String, width:Int, height:Int,
-			buffer:ImageBuffer):ImageBuffer
+			buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_gif_decode_bytes") private static function lime_gif_decode_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_gif_decode_bytes") private static function lime_gif_decode_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_gif_decode_file") private static function lime_gif_decode_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_gif_decode_file") private static function lime_gif_decode_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_webp_decode_bytes") private static function lime_webp_decode_bytes(data:Bytes, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_webp_decode_bytes") private static function lime_webp_decode_bytes(data:Bytes, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_webp_decode_file") private static function lime_webp_decode_file(path:String, buffer:ImageBuffer):ImageBuffer
+	@:hlNative("lime", "hl_webp_decode_file") private static function lime_webp_decode_file(path:String, buffer:ImageBuffer):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_render_event_manager_register") private static function lime_render_event_manager_register(callback:Void->Void,
@@ -1539,10 +1540,7 @@ class NativeCFFI
 	@:hlNative("lime", "hl_window_move") private static function lime_window_move(handle:CFFIPointer, x:Int, y:Int):Void {}
 
 	@:hlNative("lime", "hl_window_read_pixels") private static function lime_window_read_pixels(handle:CFFIPointer, rect:Rectangle,
-			imageBuffer:ImageBuffer):Dynamic
-	{
-		return null;
-	}
+			imageBuffer:ImageBuffer):Void {}
 
 	@:hlNative("lime", "hl_window_resize") private static function lime_window_resize(handle:CFFIPointer, width:Int, height:Int):Void {}
 
@@ -1626,9 +1624,9 @@ class NativeCFFI
 	}
 
 	@:hlNative("lime", "hl_animation_decoder_get_frame") private static function lime_animation_decoder_get_frame(handle:CFFIPointer,
-			imageBuffer:ImageBuffer):Dynamic
+			animationDecoderFrame:AnimationDecoderFrame):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_animation_decoder_get_status") private static function lime_animation_decoder_get_status(handle:CFFIPointer):Int
@@ -1641,14 +1639,14 @@ class NativeCFFI
 		return null;
 	}
 
-	@:hlNative("lime", "hl_zlib_compress") private static function lime_zlib_compress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_zlib_compress") private static function lime_zlib_compress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_zlib_decompress") private static function lime_zlib_decompress(data:Bytes, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_zlib_decompress") private static function lime_zlib_decompress(data:Bytes, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 	#end
 	#end
@@ -6067,9 +6065,9 @@ class NativeCFFI
 
 	@:cffi private static function lime_hb_buffer_get_flags(buffer:CFFIPointer):Int;
 
-	@:cffi private static function lime_hb_buffer_get_glyph_infos(buffer:CFFIPointer, bytes:Bytes):Bytes;
+	@:cffi private static function lime_hb_buffer_get_glyph_infos(buffer:CFFIPointer, bytes:Bytes):Bool;
 
-	@:cffi private static function lime_hb_buffer_get_glyph_positions(buffer:CFFIPointer, bytes:Bytes):Bytes;
+	@:cffi private static function lime_hb_buffer_get_glyph_positions(buffer:CFFIPointer, bytes:Bytes):Bool;
 
 	@:cffi private static function lime_hb_buffer_get_language(buffer:CFFIPointer):CFFIPointer;
 
@@ -6283,10 +6281,10 @@ class NativeCFFI
 		false));
 	private static var lime_hb_buffer_get_empty = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_hb_buffer_get_empty", "o", false));
 	private static var lime_hb_buffer_get_flags = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_hb_buffer_get_flags", "oi", false));
-	private static var lime_hb_buffer_get_glyph_infos = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_hb_buffer_get_glyph_infos", "ooo", false));
-	private static var lime_hb_buffer_get_glyph_positions = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime",
-		"lime_hb_buffer_get_glyph_positions", "ooo", false));
+	private static var lime_hb_buffer_get_glyph_infos = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime",
+		"lime_hb_buffer_get_glyph_infos", "oob", false));
+	private static var lime_hb_buffer_get_glyph_positions = new cpp.Callable<cpp.Object->cpp.Object->Bool>(cpp.Prime._loadPrime("lime",
+		"lime_hb_buffer_get_glyph_positions", "oob", false));
 	private static var lime_hb_buffer_get_language = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_hb_buffer_get_language",
 		"oo", false));
 	private static var lime_hb_buffer_get_length = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_hb_buffer_get_length", "oi", false));
@@ -6455,8 +6453,8 @@ class NativeCFFI
 	private static var lime_hb_buffer_get_direction:Dynamic->Int = CFFI.load("lime", "lime_hb_buffer_get_direction", 1);
 	private static var lime_hb_buffer_get_empty:Void->Dynamic = CFFI.load("lime", "lime_hb_buffer_get_empty", 0);
 	private static var lime_hb_buffer_get_flags:Dynamic->Int = CFFI.load("lime", "lime_hb_buffer_get_flags", 1);
-	private static var lime_hb_buffer_get_glyph_infos:Dynamic->Dynamic->Dynamic = CFFI.load("lime", "lime_hb_buffer_get_glyph_infos", 2);
-	private static var lime_hb_buffer_get_glyph_positions:Dynamic->Dynamic->Dynamic = CFFI.load("lime", "lime_hb_buffer_get_glyph_positions", 2);
+	private static var lime_hb_buffer_get_glyph_infos:Dynamic->Dynamic->Bool = CFFI.load("lime", "lime_hb_buffer_get_glyph_infos", 2);
+	private static var lime_hb_buffer_get_glyph_positions:Dynamic->Dynamic->Bool = CFFI.load("lime", "lime_hb_buffer_get_glyph_positions", 2);
 	private static var lime_hb_buffer_get_language:Dynamic->Dynamic = CFFI.load("lime", "lime_hb_buffer_get_language", 1);
 	private static var lime_hb_buffer_get_length:Dynamic->Int = CFFI.load("lime", "lime_hb_buffer_get_length", 1);
 	private static var lime_hb_buffer_get_replacement_codepoint:Dynamic->Int = CFFI.load("lime", "lime_hb_buffer_get_replacement_codepoint", 1);
@@ -6645,14 +6643,14 @@ class NativeCFFI
 		return 0;
 	}
 
-	@:hlNative("lime", "hl_hb_buffer_get_glyph_infos") private static function lime_hb_buffer_get_glyph_infos(buffer:CFFIPointer, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_hb_buffer_get_glyph_infos") private static function lime_hb_buffer_get_glyph_infos(buffer:CFFIPointer, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
-	@:hlNative("lime", "hl_hb_buffer_get_glyph_positions") private static function lime_hb_buffer_get_glyph_positions(buffer:CFFIPointer, bytes:Bytes):Bytes
+	@:hlNative("lime", "hl_hb_buffer_get_glyph_positions") private static function lime_hb_buffer_get_glyph_positions(buffer:CFFIPointer, bytes:Bytes):Bool
 	{
-		return null;
+		return false;
 	}
 
 	@:hlNative("lime", "hl_hb_buffer_get_language") private static function lime_hb_buffer_get_language(buffer:CFFIPointer):CFFIPointer

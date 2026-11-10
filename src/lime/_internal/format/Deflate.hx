@@ -10,7 +10,14 @@ class Deflate
 	public static function compress(bytes:Bytes):Bytes
 	{
 		#if (lime_cffi && !macro)
-		return NativeCFFI.lime_deflate_compress(bytes, Bytes.alloc(0));
+		var result:Bytes = Bytes.alloc(0);
+
+		if (NativeCFFI.lime_deflate_compress(bytes, result))
+		{
+			return result;
+		}
+
+		return null;
 		#elseif js
 		var data = untyped js.Syntax.code("pako.deflateRaw")(bytes.getData());
 		return Bytes.ofData(data);
@@ -22,7 +29,14 @@ class Deflate
 	public static function decompress(bytes:Bytes):Bytes
 	{
 		#if (lime_cffi && !macro)
-		return NativeCFFI.lime_deflate_decompress(bytes, Bytes.alloc(0));
+		var result:Bytes = Bytes.alloc(0);
+
+		if (NativeCFFI.lime_deflate_decompress(bytes, result))
+		{
+			return result;
+		}
+
+		return null;
 		#elseif js
 		var data = untyped js.Syntax.code("pako.inflateRaw")(bytes.getData());
 		return Bytes.ofData(data);

@@ -8,21 +8,17 @@ namespace lime
 
 	struct ArrayBufferView
 	{
-		int type;
+		hl_type *t;
+		value object;
 		Bytes *buffer;
-		int byteOffset;
 		int byteLength;
 		int length;
-		int bytesPerElement;
 
 		ArrayBufferView();
 		ArrayBufferView(value arrayBufferView);
 		~ArrayBufferView();
 
 		void Resize(int size);
-		void Set(value bytes);
-		value Value();
-		value Value(value arrayBufferView);
 	};
 
 } // namespace lime

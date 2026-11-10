@@ -1,62 +1,42 @@
-#include <stdlib.h>
-#include <string.h>
-#include <system/Mutex.h>
-#include <system/System.h>
 #include <utils/Bytes.h>
 
 namespace lime
 {
 
-	static bool init = false;
-	static bool useBuffer = false;
+	// stolen from lime 8.4.0
+	static char borrowedMarker;
+	#define BORROWED_TYPE ((hl_type*)&borrowedMarker)
 
 	Bytes::Bytes()
 	{
-		#ifndef LIME_HASHLINK
-		if (!init)
-		{
-			buffer _buffer = alloc_buffer_len(1);
-
-			if (buffer_data(_buffer))
-			{
-				useBuffer = true;
-			}
-
-			init = true;
-		}
-		#endif
-
+		t = 0;
 		b = 0;
 		length = 0;
-		ownsMemory = true;
+		object = 0;
 	}
 
 	Bytes::Bytes(value bytes)
 	{
-		#ifndef LIME_HASHLINK
-		if (!init)
+		t = BORROWED_TYPE;
+
+		value bVal = val_field(bytes, val_id("b"));
+
+		if (val_is_string(bVal))
 		{
-			buffer _buffer = alloc_buffer_len(1);
-
-			if (buffer_data(_buffer))
-			{
-				useBuffer = true;
-			}
-
-			init = true;
+			b = (unsigned char *)val_string(bVal);
 		}
-		#endif
+		else
+		{
+			b = (unsigned char *)buffer_data(val_to_buffer(bVal));
+		}
 
-		b = 0;
-		length = 0;
-		ownsMemory = true;
-
-		Set(bytes);
+		length = val_int(val_field(bytes, val_id("length")));
+		object = bytes;
 	}
 
 	Bytes::~Bytes()
 	{
-		if (ownsMemory && b)
+		if (t != BORROWED_TYPE)
 		{
 			free(b);
 		}
@@ -64,137 +44,67 @@ namespace lime
 
 	void Bytes::Resize(int size)
 	{
+		if (t == BORROWED_TYPE)
+		{
+			b = (unsigned char *)realloc(b, size);
+			length = size;
+
+			return;
+		}
+
+		#ifdef LIME_HASHLINK
 		if (size == length)
 		{
 			return;
 		}
 
-		if (size <= 0)
+		vbyte *fresh = hl_alloc_bytes(size);
+
+		int len = length < size ? length : size;
+
+		if (len > 0)
 		{
-			if (ownsMemory && b)
+			memcpy(fresh, b, len);
+		}
+
+		if (size > len)
+		{
+			memset(fresh + len, 0, size - len);
+		}
+
+		b = (unsigned char *)fresh;
+		length = size;
+		#else
+		value bVal = val_field(object, val_id("b"));
+
+		if (val_is_string(bVal))
+		{
+			if (val_int(val_field(object, val_id("length"))) == size)
 			{
-				free(b);
-			}
-
-			b = 0;
-			length = 0;
-			ownsMemory = true;
-		}
-		else
-		{
-			if (ownsMemory)
-			{
-				unsigned char *data = (unsigned char *)realloc(b, size);
-
-				if (data)
-				{
-					b = data;
-				}
-			}
-			else
-			{
-				unsigned char *data = (unsigned char *)malloc(size);
-
-				if (b && length > 0)
-				{
-					memcpy(data, b, length < size ? length : size);
-				}
-
-				b = data;
-
-				ownsMemory = true;
-			}
-
-			length = size;
-		}
-	}
-
-	void Bytes::Set(value bytes)
-	{
-		int newLength = 0;
-		unsigned char *newB = 0;
-		bool isNull = val_is_null(bytes);
-
-		if (!isNull)
-		{
-			value lengthVal = val_field(bytes, val_id("length"));
-			value bVal = val_field(bytes, val_id("b"));
-
-			newLength = val_int(lengthVal);
-
-			if (newLength > 0)
-			{
-				if (val_is_string(bVal))
-				{
-					newB = (unsigned char *)val_string(bVal);
-				}
-				else
-				{
-					newB = (unsigned char *)buffer_data(val_to_buffer(bVal));
-				}
-			}
-		}
-
-		if (ownsMemory && b)
-		{
-			free(b);
-		}
-
-		if (isNull)
-		{
-			length = 0;
-			b = 0;
-			ownsMemory = true;
-		}
-		else
-		{
-			length = newLength;
-			b = newB;
-			ownsMemory = false;
-		}
-	}
-
-	value Bytes::Value()
-	{
-		return alloc_null();
-	}
-
-	value Bytes::Value(value bytes)
-	{
-		if (val_is_null(bytes) || !b)
-		{
-			return alloc_null();
-		}
-		else
-		{
-			alloc_field(bytes, val_id("length"), alloc_int(length));
-
-			if (useBuffer)
-			{
-				value _buffer = val_field(bytes, val_id("b"));
-
-				if (val_is_null(_buffer) || (char *)b != buffer_data(val_to_buffer(_buffer)))
-				{
-					buffer bufferValue = alloc_buffer_len(length);
-					_buffer = buffer_val(bufferValue);
-					memcpy((unsigned char *)buffer_data(bufferValue), b, length);
-					alloc_field(bytes, val_id("b"), _buffer);
-				}
+				b = (unsigned char *)val_string(bVal);
 			}
 			else
 			{
-				value _string = val_field(bytes, val_id("b"));
+				value fresh = alloc_raw_string(size);
 
-				if (val_is_null(_string) || (const char *)b != val_string(_string))
-				{
-					value data = alloc_raw_string(length);
-					memcpy((void *)val_string(data), b, length);
-					alloc_field(bytes, val_id("b"), data);
-				}
+				b = (unsigned char *)val_string(fresh);
+
+				alloc_field(object, val_id("b"), fresh);
 			}
-
-			return bytes;
 		}
+		else
+		{
+			buffer buf = val_to_buffer(bVal);
+
+			buffer_set_size(buf, size);
+
+			b = (unsigned char *)buffer_data(buf);
+		}
+
+		alloc_field(object, val_id("length"), alloc_int(size));
+
+		length = size;
+		#endif
 	}
 
 } // namespace lime
