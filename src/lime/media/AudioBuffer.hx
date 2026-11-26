@@ -515,6 +515,7 @@ class AudioBuffer
 				promise.complete(audioBuffer);
 			}, function(msg)
 			{
+				audioBuffer.dispose();
 				promise.error(msg);
 			});
 			#else
