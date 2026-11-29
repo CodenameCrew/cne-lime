@@ -90,6 +90,11 @@ class Application extends Module
 	**/
 	public var windows(get, never):Array<Window>;
 
+	/**
+		The window that are used for rendering currently.
+	**/
+	public var currentRenderingWindow:Window;
+
 	@:noCompletion private var __backend:ApplicationBackend;
 	@:noCompletion private var __preloader:Preloader;
 	@:noCompletion private var __window:Window;

@@ -41,6 +41,9 @@ namespace lime {
 	SDL_Cursor* SDLCursor::waitCursor = 0;
 	SDL_Cursor* SDLCursor::waitArrowCursor = 0;
 
+	static GLContextRequest lastGLContext;
+	static bool firstWindow = true;
+
 
 	SDLWindow::SDLWindow (Application* application, int width, int height, int flags, const char* title) {
 
@@ -70,7 +73,6 @@ namespace lime {
 		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP) sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
 		#endif
 
-
 		if (flags & WINDOW_FLAG_DEPTH_BUFFER) {
 
 			SDL_GL_SetAttribute (SDL_GL_DEPTH_SIZE, 32 - ((flags & WINDOW_FLAG_STENCIL_BUFFER) ? 8 : 0));
@@ -93,6 +95,11 @@ namespace lime {
 			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLEBUFFERS, true);
 			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLESAMPLES, 2);
 
+		} else {
+
+			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLEBUFFERS, 0);
+			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLESAMPLES, 0);
+
 		}
 
 		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) {
@@ -110,7 +117,79 @@ namespace lime {
 
 		}
 
-		sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
+		SDL_GL_SetAttribute (SDL_GL_DOUBLEBUFFER, 1);
+
+		SDL_GL_SetAttribute (SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
+
+		// semi-stolen from https://github.com/love2d/love/blob/main/src/modules/window/sdl/Window.cpp
+
+		#ifdef HX_WINDOWS
+		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
+		#endif
+
+		if (lastGLContext.major > 0) {
+
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, lastGLContext.profile);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContext.major);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, lastGLContext.minor);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, lastGLContext.flags);
+
+			sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
+
+			if (sdlWindow) {
+
+				context = SDL_GL_CreateContext (sdlWindow);
+
+			}
+
+		}
+		else {
+
+			static const GLContextRequest contextRequests[] = {
+
+				#ifdef LIME_OPENGL_GL
+				#ifdef HX_MACOS
+				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 2, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+				#else
+				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+				#endif
+				{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 2, 1, 0},
+				#elif LIME_OPENGL_GLES2
+				{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
+				{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
+				#endif
+
+			};
+
+			for (const GLContextRequest &contextRequest : contextRequests) {
+
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
+
+				sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
+				if (!sdlWindow) continue;
+
+				context = SDL_GL_CreateContext (sdlWindow);
+				if (context) {
+
+					lastGLContext = contextRequest;
+					break;
+
+				}
+
+				SDL_DestroyWindow(sdlWindow);
+				SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
+
+				SDL_GL_DestroyContext(context);
+
+			}
+
+		}
 
 		if (!sdlWindow) {
 
@@ -124,34 +203,6 @@ namespace lime {
 
 		}
 
-		static const GLContextRequest contextRequests[] = {
-
-			#ifdef LIME_OPENGL_GL
-			{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-			#ifdef HX_MACOS
-			{SDL_GL_CONTEXT_PROFILE_CORE, 3, 2, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-			#else
-			{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-			#endif
-			{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 2, 1, 0},
-			#elif LIME_OPENGL_GLES2
-			{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
-			{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
-			#endif
-
-		};
-
-		for (const GLContextRequest &contextRequest : contextRequests) {
-
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
-
-			context = SDL_GL_CreateContext (sdlWindow);
-			if (context) break;
-
-		}
 
 		if (context && SDL_GL_MakeCurrent (sdlWindow, context)) {
 
@@ -164,13 +215,14 @@ namespace lime {
 			OpenGLBindings::defaultFramebuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_FRAMEBUFFER_NUMBER, 0);
 			OpenGLBindings::defaultRenderbuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER, 0);
 			#endif
+
+			GLuint vao = 0;
+			glGenVertexArrays (1, &vao);
+			glBindVertexArray(vao);
 			
 			#ifdef LIME_IMGUI
-			static bool firstWindow = true;
 			isPrimaryImGuiWindow = firstWindow;
 			if (isPrimaryImGuiWindow) {
-				firstWindow = false;
-
 				IMGUI_CHECKVERSION();
 				ImGui::CreateContext();
 				ImGuiIO& io = ImGui::GetIO();
@@ -187,6 +239,8 @@ namespace lime {
 			#endif
 
 			((SDLApplication*)currentApplication)->RegisterWindow (this);
+
+			firstWindow = false;
 
 		} else {
 

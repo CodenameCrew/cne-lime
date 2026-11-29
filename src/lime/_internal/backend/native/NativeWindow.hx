@@ -424,6 +424,8 @@ class NativeWindow
 		#if (!macro && lime_cffi)
 		NativeCFFI.lime_window_context_make_current(handle);
 		#end
+
+		if (parent.application != null) parent.application.currentRenderingWindow = parent;
 	}
 
 	public function resize(width:Int, height:Int):Void
