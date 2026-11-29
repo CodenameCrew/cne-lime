@@ -642,7 +642,7 @@ namespace lime {
 
 					SDL_CaptureMouse (true);
 
-					float density = GetPixelDensity (event->motion.windowID);
+					float density = GetPixelDensity (event->button.windowID);
 					mouseEvent.type = MOUSE_DOWN;
 					mouseEvent.button = event->button.button - 1;
 					mouseEvent.x = event->button.x * density;
@@ -654,7 +654,7 @@ namespace lime {
 
 					SDL_CaptureMouse (false);
 
-					float density = GetPixelDensity (event->motion.windowID);
+					float density = GetPixelDensity (event->button.windowID);
 					mouseEvent.type = MOUSE_UP;
 					mouseEvent.button = event->button.button - 1;
 					mouseEvent.x = event->button.x * density;
