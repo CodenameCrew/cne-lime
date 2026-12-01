@@ -664,19 +664,21 @@ namespace lime {
 
 				} case SDL_EVENT_MOUSE_WHEEL:
 
-					mouseEvent.type = MOUSE_WHEEL;
+					int wheelX = event->wheel.integer_x;
+					int wheelY = event->wheel.integer_y;
+
+					if (wheelX == 0 && wheelY == 0) return;
 
 					if (event->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
 
-						mouseEvent.x = -event->wheel.x;
-						mouseEvent.y = -event->wheel.y;
-
-					} else {
-
-						mouseEvent.x = event->wheel.x;
-						mouseEvent.y = event->wheel.y;
+						wheelX = -wheelX;
+						wheelY = -wheelY;
 
 					}
+
+					mouseEvent.type = MOUSE_WHEEL;
+					mouseEvent.x = wheelX;
+					mouseEvent.y = wheelY;
 					break;
 
 			}
