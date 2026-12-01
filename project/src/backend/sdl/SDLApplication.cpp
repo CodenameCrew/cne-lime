@@ -664,10 +664,10 @@ namespace lime {
 
 				} case SDL_EVENT_MOUSE_WHEEL:
 
-					int wheelX = event->wheel.integer_x;
-					int wheelY = event->wheel.integer_y;
+					float wheelX = event->wheel.x;
+					float wheelY = event->wheel.y;
 
-					if (wheelX == 0 && wheelY == 0) return;
+					if (wheelX == 0.0f && wheelY == 0.0f) return;
 
 					if (event->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
 
