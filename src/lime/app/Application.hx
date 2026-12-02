@@ -57,6 +57,12 @@ class Application extends Module
 	public var onUpdate = new Event<Float->Void>();
 
 	/**
+		Dispatched at the end of each frame, after the last window has been
+		rendered and presented. Work that must not delay the present goes here.
+	**/
+	public var onFrameEnd = new Event<Void->Void>();
+
+	/**
 		Dispatched when a new window has been created by this application
 	**/
 	public var onCreateWindow = new Event<Window->Void>();

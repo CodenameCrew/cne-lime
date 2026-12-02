@@ -181,6 +181,9 @@ class NativeApplication
 
 				parent.onUpdate.dispatch(applicationEventInfo.deltaTime);
 
+			case FRAME_END:
+				parent.onFrameEnd.dispatch();
+
 			default:
 		}
 	}
@@ -694,6 +697,7 @@ private enum abstract ApplicationEventType(Int)
 {
 	var UPDATE = 0;
 	var EXIT = 1;
+	var FRAME_END = 2;
 }
 
 @:keep /*private*/ class ClipboardEventInfo
