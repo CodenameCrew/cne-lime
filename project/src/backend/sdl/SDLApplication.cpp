@@ -928,6 +928,10 @@ namespace lime {
 			#ifdef LIME_IMGUI
 			imguiRender();
 			#endif
+
+			applicationEvent.type = FRAME_END;
+			applicationEvent.deltaTime = 0.0;
+			ApplicationEvent::Dispatch (&applicationEvent);
 		}
 
 		// Measure the total duration of the current frame (update + render)
