@@ -138,32 +138,36 @@
 
             <section>
 
+                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/base.cpp" />
+                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/loopback.cpp" />
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/null.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/base.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/loopback.cpp" />
 
-                </section>
+            </section>
 
-            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/sdl3.cpp" if="NATIVE_TOOLKIT_HAVE_SDL" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/coreaudio.cpp" if="apple" />
 
-            <section unless="NATIVE_TOOLKIT_HAVE_SDL" >
+            <section unless="apple" >
 
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/opensl.cpp" if="android" />
+                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/sdl3.cpp" if="NATIVE_TOOLKIT_HAVE_SDL" />
 
-                <section if="linux">
+                <section unless="NATIVE_TOOLKIT_HAVE_SDL" >
 
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/alsa.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/pipewire.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/pulseaudio.cpp" />
+                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/opensl.cpp" if="android" />
 
-                </section>
+                    <section if="linux">
 
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/coreaudio.cpp" if="apple" />
+                        <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/alsa.cpp" />
+                        <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/pipewire.cpp" />
+                        <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/pulseaudio.cpp" />
 
-                <section if="windows">
+                    </section>
 
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/dsound.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/wasapi.cpp" />
+                    <section if="windows">
+
+                        <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/dsound.cpp" />
+                        <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/wasapi.cpp" />
+
+                    </section>
 
                 </section>
 
