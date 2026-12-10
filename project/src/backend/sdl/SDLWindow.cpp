@@ -6,6 +6,7 @@
 
 #include <vector>
 #include <cstring>
+//#include <memory>
 
 #ifdef LIME_IMGUI
 #include "imgui.h"
@@ -26,6 +27,14 @@ namespace lime {
 
 	};
 
+	/*struct SharedGLContext {
+
+		SDL_GLContext context;
+		int flags;
+		int uses;
+
+	};*/
+
 
 	Cursor SDLWindow::currentCursor = DEFAULT;
 
@@ -41,37 +50,11 @@ namespace lime {
 	SDL_Cursor* SDLCursor::waitCursor = 0;
 	SDL_Cursor* SDLCursor::waitArrowCursor = 0;
 
-	static GLContextRequest lastGLContext;
+	static GLContextRequest lastGLContextReq;
+	//static std::vector<SharedGLContext> sharedContexts;
 	static bool firstWindow = true;
 
-
-	SDLWindow::SDLWindow (Application* application, int width, int height, int flags, const char* title) {
-
-		context = 0;
-
-
-		#ifdef LIME_IMGUI
-		isPrimaryImGuiWindow = false;
-		#endif
-
-		currentApplication = application;
-
-		this->flags = flags;
-
-		int sdlWindowFlags = SDL_WINDOW_OPENGL;
-
-		if (flags & WINDOW_FLAG_FULLSCREEN) sdlWindowFlags |= SDL_WINDOW_FULLSCREEN;
-		if (flags & WINDOW_FLAG_RESIZABLE) sdlWindowFlags |= SDL_WINDOW_RESIZABLE;
-		if (flags & WINDOW_FLAG_TRANSPARENT) sdlWindowFlags |= SDL_WINDOW_TRANSPARENT;
-		if (flags & WINDOW_FLAG_BORDERLESS) sdlWindowFlags |= SDL_WINDOW_BORDERLESS;
-		if (flags & WINDOW_FLAG_ALLOW_HIGHDPI) sdlWindowFlags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-		if (flags & WINDOW_FLAG_HIDDEN) sdlWindowFlags |= SDL_WINDOW_HIDDEN;
-		if (flags & WINDOW_FLAG_MINIMIZED) sdlWindowFlags |= SDL_WINDOW_MINIMIZED;
-		if (flags & WINDOW_FLAG_MAXIMIZED) sdlWindowFlags |= SDL_WINDOW_MAXIMIZED;
-
-		#ifndef EMSCRIPTEN
-		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP) sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
-		#endif
+	void applyContextFlags (int flags) {
 
 		if (flags & WINDOW_FLAG_DEPTH_BUFFER) {
 
@@ -121,29 +104,89 @@ namespace lime {
 
 		SDL_GL_SetAttribute (SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
 
-		// semi-stolen from https://github.com/love2d/love/blob/main/src/modules/window/sdl/Window.cpp
-
 		#ifdef HX_WINDOWS
-		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
+		SDL_GL_SetAttribute (SDL_GL_ACCELERATED_VISUAL, 1);
 		#endif
 
-		if (lastGLContext.major > 0) {
+	}
 
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, lastGLContext.profile);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContext.major);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, lastGLContext.minor);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, lastGLContext.flags);
 
-			sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
+	SDLWindow::SDLWindow (Application* application, int width, int height, int flags, const char* title) {
 
-			if (sdlWindow) {
+		context = 0;
 
-				context = SDL_GL_CreateContext (sdlWindow);
+
+		#ifdef LIME_IMGUI
+		isPrimaryImGuiWindow = false;
+		#endif
+
+		currentApplication = application;
+
+		this->flags = flags;
+
+		int sdlWindowFlags = SDL_WINDOW_OPENGL;
+
+		if (flags & WINDOW_FLAG_FULLSCREEN) sdlWindowFlags |= SDL_WINDOW_FULLSCREEN;
+		if (flags & WINDOW_FLAG_RESIZABLE) sdlWindowFlags |= SDL_WINDOW_RESIZABLE;
+		if (flags & WINDOW_FLAG_TRANSPARENT) sdlWindowFlags |= SDL_WINDOW_TRANSPARENT;
+		if (flags & WINDOW_FLAG_BORDERLESS) sdlWindowFlags |= SDL_WINDOW_BORDERLESS;
+		if (flags & WINDOW_FLAG_ALLOW_HIGHDPI) sdlWindowFlags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+		if (flags & WINDOW_FLAG_HIDDEN) sdlWindowFlags |= SDL_WINDOW_HIDDEN;
+		if (flags & WINDOW_FLAG_MINIMIZED) sdlWindowFlags |= SDL_WINDOW_MINIMIZED;
+		if (flags & WINDOW_FLAG_MAXIMIZED) sdlWindowFlags |= SDL_WINDOW_MAXIMIZED;
+
+		#ifndef EMSCRIPTEN
+		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP) sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
+		#endif
+
+		// oh my go bruh
+		int contextFlags = 0;
+		if (flags & WINDOW_FLAG_DEPTH_BUFFER) contextFlags |= WINDOW_FLAG_DEPTH_BUFFER;
+		if (flags & WINDOW_FLAG_STENCIL_BUFFER) contextFlags |= WINDOW_FLAG_STENCIL_BUFFER;
+		if (flags & WINDOW_FLAG_HW_AA_HIRES) contextFlags |= WINDOW_FLAG_HW_AA_HIRES;
+		if (flags & WINDOW_FLAG_HW_AA) contextFlags |= WINDOW_FLAG_HW_AA;
+		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) contextFlags |= WINDOW_FLAG_COLOR_DEPTH_32_BIT;
+
+		bool isContextShared = false;
+
+		if (lastGLContextReq.major > 0) {
+
+			SDL_GL_SetAttribute (SDL_GL_CONTEXT_PROFILE_MASK, lastGLContextReq.profile);
+			SDL_GL_SetAttribute (SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContextReq.major);
+			SDL_GL_SetAttribute (SDL_GL_CONTEXT_MINOR_VERSION, lastGLContextReq.minor);
+			SDL_GL_SetAttribute (SDL_GL_CONTEXT_FLAGS, lastGLContextReq.flags);
+
+			/*for (auto &sharedContext : sharedContexts) {
+
+				if (contextFlags == sharedContext.flags) {
+
+					isContextShared = true;
+					sharedContext.uses++;
+					context = sharedContext.context;
+					applyContextFlags (contextFlags);
+					sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
+
+					break;
+
+				}
+
+			}*/
+
+			if (!context) {
+
+				applyContextFlags (contextFlags);
+				sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
+
+				if (sdlWindow) {
+
+					context = SDL_GL_CreateContext (sdlWindow);
+					//if (context) sharedContexts.push_back ({context, contextFlags, 1});
+
+				}
 
 			}
 
-		}
-		else {
+		} else {
 
 			static const GLContextRequest contextRequests[] = {
 
@@ -166,10 +209,12 @@ namespace lime {
 
 			for (const GLContextRequest &contextRequest : contextRequests) {
 
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
+				SDL_GL_SetAttribute (SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
+				SDL_GL_SetAttribute (SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
+				SDL_GL_SetAttribute (SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
+				SDL_GL_SetAttribute (SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
+
+				applyContextFlags (contextFlags);
 
 				sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
 				if (!sdlWindow) continue;
@@ -177,15 +222,17 @@ namespace lime {
 				context = SDL_GL_CreateContext (sdlWindow);
 				if (context) {
 
-					lastGLContext = contextRequest;
+					lastGLContextReq = contextRequest;
+					//sharedContexts.push_back ({context, contextFlags, 1});
+
 					break;
 
 				}
 
-				SDL_DestroyWindow(sdlWindow);
-				SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
+				SDL_DestroyWindow (sdlWindow);
+				SDL_FlushEvents (SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
 
-				SDL_GL_DestroyContext(context);
+				SDL_GL_DestroyContext (context);
 
 			}
 
@@ -216,9 +263,13 @@ namespace lime {
 			OpenGLBindings::defaultRenderbuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER, 0);
 			#endif
 
-			GLuint vao = 0;
-			glGenVertexArrays (1, &vao);
-			glBindVertexArray(vao);
+			if (!isContextShared) {
+
+				GLuint vao = 0;
+				glGenVertexArrays (1, &vao);
+				glBindVertexArray (vao);
+
+			}
 			
 			#ifdef LIME_IMGUI
 			isPrimaryImGuiWindow = firstWindow;
@@ -259,8 +310,36 @@ namespace lime {
 
 			if (context) {
 
-				SDL_GL_DestroyContext (context);
-				context = 0;
+				bool found = false;
+
+				/*auto pSharedContext = sharedContexts.begin();
+				while (pSharedContext != sharedContexts.end()) {
+
+					if (pSharedContext->context == context) {
+
+						if (--(pSharedContext->uses) <= 0) {
+
+							SDL_GL_DestroyContext (context);
+
+						}
+
+						context = 0;
+						break;
+
+					} else {
+
+						pSharedContext++;
+
+					}
+
+				}*/
+
+				if (!found) {
+
+					SDL_GL_DestroyContext (context);
+					context = 0;
+
+				}
 
 			}
 
@@ -288,8 +367,37 @@ namespace lime {
 
 		if (context) {
 
-			SDL_GL_DestroyContext (context);
-			context = 0;
+			bool found = false;
+
+			/*auto pSharedContext = sharedContexts.begin();
+			while (pSharedContext != sharedContexts.end()) {
+
+				if (pSharedContext->context == context) {
+
+					if (--(pSharedContext->uses) <= 0) {
+
+						SDL_GL_DestroyContext (context);
+						sharedContexts.erase(pSharedContext);
+
+					}
+
+					context = 0;
+					break;
+
+				} else {
+
+					pSharedContext++;
+
+				}
+
+			}*/
+
+			if (!found) {
+
+				SDL_GL_DestroyContext (context);
+				context = 0;
+
+			}
 
 		}
 

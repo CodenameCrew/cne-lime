@@ -8,6 +8,7 @@ import lime.graphics.Image;
 import lime.graphics.ImageBuffer;
 import lime.graphics.OpenGLRenderContext;
 import lime.graphics.RenderContext;
+import lime.graphics.RenderContextAttributes;
 import lime.math.Rectangle;
 import lime.math.Vector2;
 import lime.system.CFFI;
@@ -33,6 +34,8 @@ import lime.utils.UInt8Array;
 @:access(lime.ui.Window)
 class NativeWindow
 {
+	private static var firstContextAttributes:RenderContextAttributes;
+
 	public var handle:Dynamic;
 
 	private var closing:Bool;
@@ -50,16 +53,37 @@ class NativeWindow
 		displayMode = new DisplayMode(0, 0, 0, 0);
 
 		var attributes = parent.__attributes;
-		var contextAttributes = Reflect.hasField(attributes, "context") ? attributes.context : {};
 		var title = Reflect.hasField(attributes, "title") ? attributes.title : "Lime Application";
 		var flags = 0;
 
-		if (!Reflect.hasField(contextAttributes, "antialiasing")) contextAttributes.antialiasing = 0;
-		if (!Reflect.hasField(contextAttributes, "background")) contextAttributes.background = 0;
-		if (!Reflect.hasField(contextAttributes, "colorDepth")) contextAttributes.colorDepth = 24;
-		if (!Reflect.hasField(contextAttributes, "depth")) contextAttributes.depth = true;
-		if (!Reflect.hasField(contextAttributes, "stencil")) contextAttributes.stencil = true;
-		if (!Reflect.hasField(contextAttributes, "vsync")) contextAttributes.vsync = false;
+		var contextAttributes:RenderContextAttributes;
+		inline function fillContextAttributes() {
+			contextAttributes.hardware = true;
+			if (!Reflect.hasField(contextAttributes, "antialiasing")) contextAttributes.antialiasing = 0;
+			if (!Reflect.hasField(contextAttributes, "background")) contextAttributes.background = 0;
+			if (!Reflect.hasField(contextAttributes, "colorDepth")) contextAttributes.colorDepth = 24;
+			if (!Reflect.hasField(contextAttributes, "depth")) contextAttributes.depth = true;
+			if (!Reflect.hasField(contextAttributes, "stencil")) contextAttributes.stencil = true;
+			if (!Reflect.hasField(contextAttributes, "vsync")) contextAttributes.vsync = false;
+		}
+
+		if (firstContextAttributes == null) {
+			if (Reflect.hasField(attributes, "context")) {
+				contextAttributes = attributes.context;
+				fillContextAttributes();
+
+				firstContextAttributes = Reflect.copy(contextAttributes);
+			}
+			else {
+				firstContextAttributes = contextAttributes = cast {};
+				fillContextAttributes();
+			}
+		}
+		else if (Reflect.hasField(attributes, "context")) {
+			contextAttributes = attributes.context;
+			fillContextAttributes();
+		}
+		else contextAttributes = firstContextAttributes;
 
 		if (Reflect.hasField(attributes, "allowHighDPI") && attributes.allowHighDPI) flags |= cast WindowFlags.WINDOW_FLAG_ALLOW_HIGHDPI;
 		if (Reflect.hasField(attributes, "alwaysOnTop") && attributes.alwaysOnTop) flags |= cast WindowFlags.WINDOW_FLAG_ALWAYS_ON_TOP;
@@ -84,8 +108,6 @@ class NativeWindow
 		if (contextAttributes.depth) flags |= cast WindowFlags.WINDOW_FLAG_DEPTH_BUFFER;
 		if (contextAttributes.stencil) flags |= cast WindowFlags.WINDOW_FLAG_STENCIL_BUFFER;
 		if (contextAttributes.vsync) flags |= cast WindowFlags.WINDOW_FLAG_VSYNC;
-
-		contextAttributes.hardware = true;
 
 		var width = Reflect.hasField(attributes, "width") ? attributes.width : #if desktop 800 #else 0 #end;
 		var height = Reflect.hasField(attributes, "height") ? attributes.height : #if desktop 600 #else 0 #end;
@@ -131,7 +153,7 @@ class NativeWindow
 		}
 
 		contextAttributes.type = context.type;
-		context.attributes = contextAttributes;
+		context.attributes = cast contextAttributes;
 		parent.context = context;
 
 		setFrameRate(Reflect.hasField(attributes, "frameRate") ? attributes.frameRate : 60);
