@@ -627,8 +627,8 @@ class NativeApplication
 			{
 				case WINDOW_ACTIVATE:
 					advanceTimer();
-					window.onActivate.dispatch();
 					AudioManager.resume();
+					window.onActivate.dispatch();
 
 				case WINDOW_CLOSE:
 					window.close();
