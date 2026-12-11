@@ -1,10 +1,10 @@
 #pragma once
 
-namespace lime {
+namespace lime
+{
 
-
-	enum SystemCursor {
-
+	enum SystemCursor
+	{
 		HIDDEN,
 		ARROW,
 		CROSSHAIR,
@@ -19,16 +19,12 @@ namespace lime {
 		WAIT,
 		WAIT_ARROW,
 		CUSTOM
-
 	};
 
-	class Cursor {
-
-		public:
-
-			static void* GetSystemCursor (SystemCursor type);
-
+	class Cursor
+	{
+	  public:
+		static void *GetSystemCursor(SystemCursor type);
 	};
 
-
-}
+} // namespace lime

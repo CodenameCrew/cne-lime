@@ -1,42 +1,36 @@
 #pragma once
 
-
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum DropEventType {
-
+	enum DropEventType
+	{
 		DROP_FILE,
 		DROP_TEXT,
 		DROP_BEGIN,
 		DROP_COMPLETE,
 		DROP_POSITION
-
 	};
 
-
-	struct DropEvent {
-
-		hl_type* t;
-		vbyte* data;
-		vbyte* source;
+	struct DropEvent
+	{
+		hl_type *t;
+		vbyte *data;
+		vbyte *source;
 		int windowID;
 		double x;
 		double y;
 		DropEventType type;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		DropEvent ();
+		DropEvent();
 
-		static void Dispatch (DropEvent* event);
-
+		static void Dispatch(DropEvent *event);
 	};
 
-
-}
+} // namespace lime

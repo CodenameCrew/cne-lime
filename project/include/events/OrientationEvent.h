@@ -1,36 +1,30 @@
 #pragma once
 
-
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum OrientationEventType {
-
+	enum OrientationEventType
+	{
 		DISPLAY_ORIENTATION_CHANGE,
 		DEVICE_ORIENTATION_CHANGE
-
 	};
 
-
-	struct OrientationEvent {
-
-		hl_type* t;
+	struct OrientationEvent
+	{
+		hl_type *t;
 		int orientation;
 		int display;
 		OrientationEventType type;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		OrientationEvent ();
+		OrientationEvent();
 
-		static void Dispatch (OrientationEvent* event);
-
+		static void Dispatch(OrientationEvent *event);
 	};
 
-
-}
+} // namespace lime

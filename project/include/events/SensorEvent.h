@@ -1,38 +1,32 @@
 #pragma once
 
-
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum SensorEventType {
-
+	enum SensorEventType
+	{
 		SENSOR_ACCELEROMETER,
 		SENSOR_GYROSCOPE
-
 	};
 
-
-	struct SensorEvent {
-
-		hl_type* t;
+	struct SensorEvent
+	{
+		hl_type *t;
 		int id;
 		double x;
 		double y;
 		double z;
 		SensorEventType type;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		SensorEvent ();
+		SensorEvent();
 
-		static void Dispatch (SensorEvent* event);
-
+		static void Dispatch(SensorEvent *event);
 	};
 
-
-}
+} // namespace lime

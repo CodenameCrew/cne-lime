@@ -1,24 +1,17 @@
 #pragma once
 
-
 #include <utils/Bytes.h>
 #include <vorbis/codec.h>
 #include <vorbis/vorbisfile.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	class VorbisFile {
-
-
-		public:
-
-			static OggVorbis_File* FromBytes (Bytes* bytes);
-			static OggVorbis_File* FromFile (const char* path);
-
-
+	class VorbisFile
+	{
+	  public:
+		static OggVorbis_File *FromBytes(Bytes *bytes);
+		static OggVorbis_File *FromFile(const char *path);
 	};
 
-
-}
+} // namespace lime

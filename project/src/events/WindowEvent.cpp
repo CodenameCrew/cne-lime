@@ -1,16 +1,14 @@
-#include <system/CFFI.h>
 #include <events/WindowEvent.h>
+#include <system/CFFI.h>
 
+namespace lime
+{
 
-namespace lime {
+	ValuePointer *WindowEvent::callback = 0;
+	ValuePointer *WindowEvent::eventObject = 0;
 
-
-	ValuePointer* WindowEvent::callback = 0;
-	ValuePointer* WindowEvent::eventObject = 0;
-
-
-	WindowEvent::WindowEvent () {
-
+	WindowEvent::WindowEvent()
+	{
 		type = WINDOW_ACTIVATE;
 
 		width = 0;
@@ -18,48 +16,46 @@ namespace lime {
 		windowID = 0;
 		x = 0;
 		y = 0;
-
 	}
 
+	void WindowEvent::Dispatch(WindowEvent *event)
+	{
+		if (WindowEvent::callback)
+		{
+			if (WindowEvent::eventObject->IsCFFIValue())
+			{
+				value object = (value)WindowEvent::eventObject->Get();
 
-	void WindowEvent::Dispatch (WindowEvent* event) {
+				alloc_field(object, val_id("type"), alloc_int(event->type));
+				alloc_field(object, val_id("windowID"), alloc_int(event->windowID));
 
-		if (WindowEvent::callback) {
-
-			if (WindowEvent::eventObject->IsCFFIValue ()) {
-
-				value object = (value)WindowEvent::eventObject->Get ();
-
-				alloc_field (object, val_id ("type"), alloc_int (event->type));
-				alloc_field (object, val_id ("windowID"), alloc_int (event->windowID));
-
-				switch (event->type) {
-
+				switch (event->type)
+				{
 					case WINDOW_MOVE:
 
-						alloc_field (object, val_id ("x"), alloc_int (event->x));
-						alloc_field (object, val_id ("y"), alloc_int (event->y));
+						alloc_field(object, val_id("x"), alloc_int(event->x));
+						alloc_field(object, val_id("y"), alloc_int(event->y));
 						break;
 
 					case WINDOW_RESIZE:
 
-						alloc_field (object, val_id ("width"), alloc_int (event->width));
-						alloc_field (object, val_id ("height"), alloc_int (event->height));
+						alloc_field(object, val_id("width"), alloc_int(event->width));
+						alloc_field(object, val_id("height"), alloc_int(event->height));
 						break;
 
-					default: break;
-
+					default:
+						break;
 				}
-
-			} else {
-
-				WindowEvent* eventObject = (WindowEvent*)WindowEvent::eventObject->Get ();
+			}
+			else
+			{
+				WindowEvent *eventObject = (WindowEvent *)WindowEvent::eventObject->Get();
 
 				eventObject->type = event->type;
 				eventObject->windowID = event->windowID;
 
-				switch (event->type) {
-
+				switch (event->type)
+				{
 					case WINDOW_MOVE:
 
 						eventObject->x = event->x;
@@ -72,17 +68,13 @@ namespace lime {
 						eventObject->height = event->height;
 						break;
 
-					default: break;
-
+					default:
+						break;
 				}
-
 			}
 
-			WindowEvent::callback->Call ();
-
+			WindowEvent::callback->Call();
 		}
-
 	}
 
-
-}
+} // namespace lime

@@ -1,24 +1,16 @@
 #pragma once
 
-
-#include <utils/Bytes.h>
 #include <opusfile.h>
+#include <utils/Bytes.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	class OpusFile {
-
-
-		public:
-
-
-			static OggOpusFile* FromBytes (Bytes* bytes);
-			static OggOpusFile* FromFile (const char* path);
-
-
+	class OpusFile
+	{
+	  public:
+		static OggOpusFile *FromBytes(Bytes *bytes);
+		static OggOpusFile *FromFile(const char *path);
 	};
 
-
-}
+} // namespace lime

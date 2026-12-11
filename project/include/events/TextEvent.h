@@ -1,40 +1,34 @@
 #pragma once
 
-
+#include <stdint.h>
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
-#include <stdint.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum TextEventType {
-
+	enum TextEventType
+	{
 		TEXT_INPUT,
 		TEXT_EDIT
-
 	};
 
-
-	struct TextEvent {
-
-		hl_type* t;
+	struct TextEvent
+	{
+		hl_type *t;
 		int id;
 		int length;
 		int start;
-		vbyte* text;
+		vbyte *text;
 		TextEventType type;
 		int windowID;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		TextEvent ();
+		TextEvent();
 
-		static void Dispatch (TextEvent* event);
-
+		static void Dispatch(TextEvent *event);
 	};
 
-
-}
+} // namespace lime

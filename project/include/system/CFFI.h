@@ -1,6 +1,5 @@
 #pragma once
 
-
 #define HL_NAME(n) lime_##n
 #include <hl.h>
 #undef DEFINE_PRIM
@@ -17,11 +16,9 @@ typedef venum hl_venum;
 typedef vstring hl_vstring;
 
 #undef hl_aptr
-#define hl_aptr(a,t)	((t*)(((hl_varray*)(a))+1))
-
+#define hl_aptr(a, t) ((t *)(((hl_varray *)(a)) + 1))
 
 #include <hx/CFFIPrime.h>
-
 
 #ifndef LIME_HASHLINK
 // define stubs in CFFI.cpp

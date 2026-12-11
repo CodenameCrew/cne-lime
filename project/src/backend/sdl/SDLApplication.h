@@ -1,99 +1,91 @@
 #pragma once
 
+#include "FramePacer.h"
+#include "SDLWindow.h"
 
-#include <SDL3/SDL.h>
 #include <app/Application.h>
 #include <events/ApplicationEvent.h>
-#include <events/RenderEvent.h>
 #include <events/ClipboardEvent.h>
-#include <events/OrientationEvent.h>
-#include <events/SensorEvent.h>
 #include <events/DropEvent.h>
 #include <events/GamepadEvent.h>
 #include <events/JoystickEvent.h>
 #include <events/KeyEvent.h>
 #include <events/MouseEvent.h>
+#include <events/OrientationEvent.h>
+#include <events/RenderEvent.h>
+#include <events/SensorEvent.h>
 #include <events/TextEvent.h>
 #include <events/TouchEvent.h>
 #include <events/WindowEvent.h>
+#include <SDL3/SDL.h>
 #include <ui/Gesture.h>
-#include "FramePacer.h"
-#include "SDLWindow.h"
 
+namespace lime
+{
 
-namespace lime {
-
-
-	struct FrameTime {
+	struct FrameTime
+	{
 		Uint64 current;
 		Uint64 previous;
 		Uint64 frame;
 		Uint64 target;
 	};
 
+	class SDLApplication : public Application
+	{
+	  public:
+		SDLApplication();
+		~SDLApplication();
 
-	class SDLApplication : public Application {
+		virtual int Exec();
+		virtual void Init();
+		virtual int Quit();
+		virtual void SetFrameRate(double frameRate);
+		virtual bool Update();
 
-		public:
+		void RegisterWindow(SDLWindow *window);
 
-			SDLApplication ();
-			~SDLApplication ();
+		// swap gate for the window backend; null before the app exists
+		static FramePacer *GetFramePacer() { return currentApplication ? &currentApplication->framePacer : nullptr; }
 
-			virtual int Exec ();
-			virtual void Init ();
-			virtual int Quit ();
-			virtual void SetFrameRate (double frameRate);
-			virtual bool Update ();
+	  private:
+		void InitializeSensors();
 
-			void RegisterWindow (SDLWindow *window);
+		void HandleEvent(SDL_Event *event);
+		void ProcessClipboardEvent(SDL_Event *event);
+		void ProcessDropEvent(SDL_Event *event);
+		void ProcessGamepadEvent(SDL_Event *event);
+		void ProcessJoystickEvent(SDL_Event *event);
+		void ProcessKeyEvent(SDL_Event *event);
+		void ProcessMouseEvent(SDL_Event *event);
+		void ProcessSensorEvent(SDL_Event *event);
+		void ProcessTextEvent(SDL_Event *event);
+		void ProcessTouchEvent(SDL_Event *event);
+		void ProcessWindowEvent(SDL_Event *event);
 
-			// swap gate for the window backend; null before the app exists
-			static FramePacer* GetFramePacer () {
+		static bool HandleAppLifecycleEvent(void *userdata, SDL_Event *event);
+#ifdef IPHONE
+		static void UpdateFrame(void *userdata);
+#endif
 
-				return currentApplication ? &currentApplication->framePacer : nullptr;
+		static SDLApplication *currentApplication;
+		FrameTime frameTime;
+		FramePacer framePacer;
+		bool active;
 
-			}
-
-		private:
-			void InitializeSensors();
-
-			void HandleEvent (SDL_Event* event);
-			void ProcessClipboardEvent (SDL_Event* event);
-			void ProcessDropEvent (SDL_Event* event);
-			void ProcessGamepadEvent (SDL_Event* event);
-			void ProcessJoystickEvent (SDL_Event* event);
-			void ProcessKeyEvent (SDL_Event* event);
-			void ProcessMouseEvent (SDL_Event* event);
-			void ProcessSensorEvent (SDL_Event* event);
-			void ProcessTextEvent (SDL_Event* event);
-			void ProcessTouchEvent (SDL_Event* event);
-			void ProcessWindowEvent (SDL_Event* event);
-
-			static bool HandleAppLifecycleEvent (void* userdata, SDL_Event* event);
-			#ifdef IPHONE
-			static void UpdateFrame (void* userdata);
-			#endif
-
-			static SDLApplication* currentApplication;
-			FrameTime frameTime;
-			FramePacer framePacer;
-			bool active;
-
-			ApplicationEvent applicationEvent;
-			ClipboardEvent clipboardEvent;
-			DropEvent dropEvent;
-			GamepadEvent gamepadEvent;
-			JoystickEvent joystickEvent;
-			KeyEvent keyEvent;
-			MouseEvent mouseEvent;
-			OrientationEvent orientationEvent;
-			RenderEvent renderEvent;
-			SensorEvent sensorEvent;
-			TextEvent textEvent;
-			TouchEvent touchEvent;
-			WindowEvent windowEvent;
-
+		ApplicationEvent applicationEvent;
+		ClipboardEvent clipboardEvent;
+		DropEvent dropEvent;
+		GamepadEvent gamepadEvent;
+		JoystickEvent joystickEvent;
+		KeyEvent keyEvent;
+		MouseEvent mouseEvent;
+		OrientationEvent orientationEvent;
+		RenderEvent renderEvent;
+		SensorEvent sensorEvent;
+		TextEvent textEvent;
+		TouchEvent touchEvent;
+		WindowEvent windowEvent;
 	};
 
-
-}
+} // namespace lime

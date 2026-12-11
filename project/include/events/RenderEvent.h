@@ -1,35 +1,29 @@
 #pragma once
 
-
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum RenderEventType {
-
+	enum RenderEventType
+	{
 		RENDER,
 		RENDER_CONTEXT_LOST,
 		RENDER_CONTEXT_RESTORED
-
 	};
 
-
-	struct RenderEvent {
-
-		hl_type* t;
+	struct RenderEvent
+	{
+		hl_type *t;
 		RenderEventType type;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		RenderEvent ();
+		RenderEvent();
 
-		static void Dispatch (RenderEvent* event);
-
+		static void Dispatch(RenderEvent *event);
 	};
 
-
-}
+} // namespace lime

@@ -1,26 +1,22 @@
 #pragma once
 
-
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum GestureState {
-
+	enum GestureState
+	{
 		GESTURE_START = 0,
 		GESTURE_MOVE = 1,
 		GESTURE_END = 2,
 		GESTURE_CANCEL = 3
-
 	};
 
-
-	struct GestureEvent {
-
-		hl_type* t;
+	struct GestureEvent
+	{
+		hl_type *t;
 		double x;
 		double y;
 		GestureState state;
@@ -35,14 +31,12 @@ namespace lime {
 		double momentumScrollX;
 		double momentumScrollY;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		GestureEvent ();
+		GestureEvent();
 
-		static void Dispatch (GestureEvent* event);
-
+		static void Dispatch(GestureEvent *event);
 	};
 
-
-}
+} // namespace lime

@@ -1,24 +1,17 @@
 #pragma once
 
-
-#include <utils/Bytes.h>
 #include <dr_flac.h>
+#include <utils/Bytes.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	class DrFlac {
-
-
-		public:
-
-			static drflac* FromBytes (Bytes* bytes);
-			static drflac* FromFile (const char* path);
-			static void Close (drflac* pFlac);
-
-
+	class DrFlac
+	{
+	  public:
+		static drflac *FromBytes(Bytes *bytes);
+		static drflac *FromFile(const char *path);
+		static void Close(drflac *pFlac);
 	};
 
-
-}
+} // namespace lime

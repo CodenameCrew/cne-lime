@@ -1,37 +1,31 @@
 #pragma once
 
-
 #include <system/CFFI.h>
 #include <system/ValuePointer.h>
 
+namespace lime
+{
 
-namespace lime {
-
-
-	enum ApplicationEventType {
-
+	enum ApplicationEventType
+	{
 		UPDATE,
 		EXIT,
 		FRAME_END,
 		THEME_CHANGE
-
 	};
 
-
-	struct ApplicationEvent {
-
-		hl_type* t;
+	struct ApplicationEvent
+	{
+		hl_type *t;
 		double deltaTime;
 		ApplicationEventType type;
 
-		static ValuePointer* callback;
-		static ValuePointer* eventObject;
+		static ValuePointer *callback;
+		static ValuePointer *eventObject;
 
-		ApplicationEvent ();
+		ApplicationEvent();
 
-		static void Dispatch (ApplicationEvent* event);
-
+		static void Dispatch(ApplicationEvent *event);
 	};
 
-
-}
+} // namespace lime

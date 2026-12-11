@@ -1,29 +1,29 @@
 #include "SDLWindow.h"
+
+#include "../../bindings/opengl/OpenGLBindings.h"
 #include "SDLApplication.h"
 #include "system/System.h"
-#include "../../bindings/opengl/OpenGLBindings.h"
 
-#include <vector>
 #include <cstring>
-//#include <memory>
+#include <vector>
+// #include <memory>
 
 #ifdef LIME_IMGUI
 #include "imgui.h"
-#include "imgui_internal.h"
-#include "imgui_impl_sdl3.h"
 #include "imgui_impl_opengl3.h"
+#include "imgui_impl_sdl3.h"
+#include "imgui_internal.h"
 #endif
 
-namespace lime {
+namespace lime
+{
 
-
-	struct GLContextRequest {
-
+	struct GLContextRequest
+	{
 		int profile;
 		int major;
 		int minor;
 		int flags;
-
 	};
 
 	/*struct SharedGLContext {
@@ -34,79 +34,70 @@ namespace lime {
 
 	};*/
 
-
 	SystemCursor SDLWindow::currentCursor = DEFAULT;
 
-
 	static GLContextRequest lastGLContextReq;
-	//static std::vector<SharedGLContext> sharedContexts;
+	// static std::vector<SharedGLContext> sharedContexts;
 	static bool firstWindow = true;
 
-	void applyContextFlags (int flags) {
-
-		if (flags & WINDOW_FLAG_DEPTH_BUFFER) {
-
-			SDL_GL_SetAttribute (SDL_GL_DEPTH_SIZE, 32 - ((flags & WINDOW_FLAG_STENCIL_BUFFER) ? 8 : 0));
-
+	void applyContextFlags(int flags)
+	{
+		if (flags & WINDOW_FLAG_DEPTH_BUFFER)
+		{
+			SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32 - ((flags & WINDOW_FLAG_STENCIL_BUFFER) ? 8 : 0));
 		}
 
-		if (flags & WINDOW_FLAG_STENCIL_BUFFER) {
-
-			SDL_GL_SetAttribute (SDL_GL_STENCIL_SIZE, 8);
-
+		if (flags & WINDOW_FLAG_STENCIL_BUFFER)
+		{
+			SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
 		}
 
-		if (flags & WINDOW_FLAG_HW_AA_HIRES) {
-
-			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLEBUFFERS, true);
-			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLESAMPLES, 4);
-
-		} else if (flags & WINDOW_FLAG_HW_AA) {
-
-			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLEBUFFERS, true);
-			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLESAMPLES, 2);
-
-		} else {
-
-			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLEBUFFERS, 0);
-			SDL_GL_SetAttribute (SDL_GL_MULTISAMPLESAMPLES, 0);
-
+		if (flags & WINDOW_FLAG_HW_AA_HIRES)
+		{
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, true);
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
+		}
+		else if (flags & WINDOW_FLAG_HW_AA)
+		{
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, true);
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 2);
+		}
+		else
+		{
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0);
+			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0);
 		}
 
-		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) {
-
-			SDL_GL_SetAttribute (SDL_GL_RED_SIZE, 8);
-			SDL_GL_SetAttribute (SDL_GL_GREEN_SIZE, 8);
-			SDL_GL_SetAttribute (SDL_GL_BLUE_SIZE, 8);
-			SDL_GL_SetAttribute (SDL_GL_ALPHA_SIZE, 8);
-
-		} else {
-
-			SDL_GL_SetAttribute (SDL_GL_RED_SIZE, 5);
-			SDL_GL_SetAttribute (SDL_GL_GREEN_SIZE, 6);
-			SDL_GL_SetAttribute (SDL_GL_BLUE_SIZE, 5);
-
+		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT)
+		{
+			SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
+			SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
+			SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
+			SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
+		}
+		else
+		{
+			SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 5);
+			SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 6);
+			SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 5);
 		}
 
-		SDL_GL_SetAttribute (SDL_GL_DOUBLEBUFFER, 1);
+		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-		SDL_GL_SetAttribute (SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
+		SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
 
-		#ifdef HX_WINDOWS
-		SDL_GL_SetAttribute (SDL_GL_ACCELERATED_VISUAL, 1);
-		#endif
-
+#ifdef HX_WINDOWS
+		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
+#endif
 	}
 
-
-	SDLWindow::SDLWindow (Application* application, int width, int height, int flags, const char* title) {
-
+	SDLWindow::SDLWindow(Application *application, int width, int height, int flags, const char *title)
+	{
 		context = 0;
 
-
-		#ifdef LIME_IMGUI
+#ifdef LIME_IMGUI
 		isPrimaryImGuiWindow = false;
-		#endif
+#endif
 
 		currentApplication = application;
 
@@ -114,32 +105,46 @@ namespace lime {
 
 		int sdlWindowFlags = SDL_WINDOW_OPENGL;
 
-		if (flags & WINDOW_FLAG_FULLSCREEN) sdlWindowFlags |= SDL_WINDOW_FULLSCREEN;
-		if (flags & WINDOW_FLAG_RESIZABLE) sdlWindowFlags |= SDL_WINDOW_RESIZABLE;
-		if (flags & WINDOW_FLAG_TRANSPARENT) sdlWindowFlags |= SDL_WINDOW_TRANSPARENT;
-		if (flags & WINDOW_FLAG_BORDERLESS) sdlWindowFlags |= SDL_WINDOW_BORDERLESS;
-		if (flags & WINDOW_FLAG_ALLOW_HIGHDPI) sdlWindowFlags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-		if (flags & WINDOW_FLAG_HIDDEN) sdlWindowFlags |= SDL_WINDOW_HIDDEN;
-		if (flags & WINDOW_FLAG_MINIMIZED) sdlWindowFlags |= SDL_WINDOW_MINIMIZED;
-		if (flags & WINDOW_FLAG_MAXIMIZED) sdlWindowFlags |= SDL_WINDOW_MAXIMIZED;
-		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP) sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
+		if (flags & WINDOW_FLAG_FULLSCREEN)
+			sdlWindowFlags |= SDL_WINDOW_FULLSCREEN;
+		if (flags & WINDOW_FLAG_RESIZABLE)
+			sdlWindowFlags |= SDL_WINDOW_RESIZABLE;
+		if (flags & WINDOW_FLAG_TRANSPARENT)
+			sdlWindowFlags |= SDL_WINDOW_TRANSPARENT;
+		if (flags & WINDOW_FLAG_BORDERLESS)
+			sdlWindowFlags |= SDL_WINDOW_BORDERLESS;
+		if (flags & WINDOW_FLAG_ALLOW_HIGHDPI)
+			sdlWindowFlags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+		if (flags & WINDOW_FLAG_HIDDEN)
+			sdlWindowFlags |= SDL_WINDOW_HIDDEN;
+		if (flags & WINDOW_FLAG_MINIMIZED)
+			sdlWindowFlags |= SDL_WINDOW_MINIMIZED;
+		if (flags & WINDOW_FLAG_MAXIMIZED)
+			sdlWindowFlags |= SDL_WINDOW_MAXIMIZED;
+		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP)
+			sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
 
 		// oh my go bruh
 		int contextFlags = 0;
-		if (flags & WINDOW_FLAG_DEPTH_BUFFER) contextFlags |= WINDOW_FLAG_DEPTH_BUFFER;
-		if (flags & WINDOW_FLAG_STENCIL_BUFFER) contextFlags |= WINDOW_FLAG_STENCIL_BUFFER;
-		if (flags & WINDOW_FLAG_HW_AA_HIRES) contextFlags |= WINDOW_FLAG_HW_AA_HIRES;
-		if (flags & WINDOW_FLAG_HW_AA) contextFlags |= WINDOW_FLAG_HW_AA;
-		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) contextFlags |= WINDOW_FLAG_COLOR_DEPTH_32_BIT;
+		if (flags & WINDOW_FLAG_DEPTH_BUFFER)
+			contextFlags |= WINDOW_FLAG_DEPTH_BUFFER;
+		if (flags & WINDOW_FLAG_STENCIL_BUFFER)
+			contextFlags |= WINDOW_FLAG_STENCIL_BUFFER;
+		if (flags & WINDOW_FLAG_HW_AA_HIRES)
+			contextFlags |= WINDOW_FLAG_HW_AA_HIRES;
+		if (flags & WINDOW_FLAG_HW_AA)
+			contextFlags |= WINDOW_FLAG_HW_AA;
+		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT)
+			contextFlags |= WINDOW_FLAG_COLOR_DEPTH_32_BIT;
 
 		bool isContextShared = false;
 
-		if (lastGLContextReq.major > 0) {
-
-			SDL_GL_SetAttribute (SDL_GL_CONTEXT_PROFILE_MASK, lastGLContextReq.profile);
-			SDL_GL_SetAttribute (SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContextReq.major);
-			SDL_GL_SetAttribute (SDL_GL_CONTEXT_MINOR_VERSION, lastGLContextReq.minor);
-			SDL_GL_SetAttribute (SDL_GL_CONTEXT_FLAGS, lastGLContextReq.flags);
+		if (lastGLContextReq.major > 0)
+		{
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, lastGLContextReq.profile);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContextReq.major);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, lastGLContextReq.minor);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, lastGLContextReq.flags);
 
 			/*for (auto &sharedContext : sharedContexts) {
 
@@ -157,113 +162,107 @@ namespace lime {
 
 			}*/
 
-			if (!context) {
+			if (!context)
+			{
+				applyContextFlags(contextFlags);
+				sdlWindow = SDL_CreateWindow(title, width, height, sdlWindowFlags);
 
-				applyContextFlags (contextFlags);
-				sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
-
-				if (sdlWindow) {
-
-					context = SDL_GL_CreateContext (sdlWindow);
-					//if (context) sharedContexts.push_back ({context, contextFlags, 1});
-
+				if (sdlWindow)
+				{
+					context = SDL_GL_CreateContext(sdlWindow);
+					// if (context) sharedContexts.push_back ({context, contextFlags, 1});
 				}
-
 			}
-
-		} else {
-
+		}
+		else
+		{
 			static const GLContextRequest contextRequests[] = {
 
-				#ifdef LIME_OPENGL_GL
-				#ifdef HX_MACOS
+#ifdef LIME_OPENGL_GL
+#ifdef HX_MACOS
 				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 2, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-				#else
+#else
 				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-				#endif
+#endif
 				{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 2, 1, 0},
-				#elif LIME_OPENGL_GLES2
+#elif LIME_OPENGL_GLES2
 				{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
 				{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
-				#endif
+#endif
 
 			};
 
-			for (const GLContextRequest &contextRequest : contextRequests) {
+			for (const GLContextRequest &contextRequest : contextRequests)
+			{
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
+				SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
 
-				SDL_GL_SetAttribute (SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
-				SDL_GL_SetAttribute (SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
-				SDL_GL_SetAttribute (SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
-				SDL_GL_SetAttribute (SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
+				applyContextFlags(contextFlags);
 
-				applyContextFlags (contextFlags);
+				sdlWindow = SDL_CreateWindow(title, width, height, sdlWindowFlags);
+				if (!sdlWindow)
+					continue;
 
-				sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
-				if (!sdlWindow) continue;
-
-				context = SDL_GL_CreateContext (sdlWindow);
-				if (context) {
-
+				context = SDL_GL_CreateContext(sdlWindow);
+				if (context)
+				{
 					lastGLContextReq = contextRequest;
-					//sharedContexts.push_back ({context, contextFlags, 1});
+					// sharedContexts.push_back ({context, contextFlags, 1});
 
 					break;
-
 				}
 
-				SDL_DestroyWindow (sdlWindow);
-				SDL_FlushEvents (SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
+				SDL_DestroyWindow(sdlWindow);
+				SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
 
-				SDL_GL_DestroyContext (context);
-
+				SDL_GL_DestroyContext(context);
 			}
-
 		}
 
-		if (!sdlWindow) {
-
-			#if defined(IPHONE)
-			printf ("Could not create SDL Window: %s\n", SDL_GetError ());
-			#else
-			SDL_ShowSimpleMessageBox (SDL_MESSAGEBOX_ERROR, "Could not create SDL Window", SDL_GetError (), NULL);
-			#endif
+		if (!sdlWindow)
+		{
+#if defined(IPHONE)
+			printf("Could not create SDL Window: %s\n", SDL_GetError());
+#else
+			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Could not create SDL Window", SDL_GetError(), NULL);
+#endif
 
 			return;
-
 		}
 
+		if (context && SDL_GL_MakeCurrent(sdlWindow, context))
+		{
+			SetVSyncMode((flags & WINDOW_FLAG_VSYNC) ? WINDOW_VSYNC_ON : WINDOW_VSYNC_OFF);
 
-		if (context && SDL_GL_MakeCurrent (sdlWindow, context)) {
+			OpenGLBindings::Init();
 
-			SetVSyncMode ((flags & WINDOW_FLAG_VSYNC) ? WINDOW_VSYNC_ON : WINDOW_VSYNC_OFF);
-
-			OpenGLBindings::Init ();
-
-			#if defined(IPHONE)
+#if defined(IPHONE)
 			SDL_PropertiesID props = SDL_GetWindowProperties(sdlWindow);
 			OpenGLBindings::defaultFramebuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_FRAMEBUFFER_NUMBER, 0);
 			OpenGLBindings::defaultRenderbuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER, 0);
-			#endif
+#endif
 
-			if (!isContextShared) {
-
+			if (!isContextShared)
+			{
 				GLuint vao = 0;
-				glGenVertexArrays (1, &vao);
-				glBindVertexArray (vao);
-
+				glGenVertexArrays(1, &vao);
+				glBindVertexArray(vao);
 			}
-			
-			#ifdef LIME_IMGUI
+
+#ifdef LIME_IMGUI
 			isPrimaryImGuiWindow = firstWindow;
-			if (isPrimaryImGuiWindow) {
+			if (isPrimaryImGuiWindow)
+			{
 				IMGUI_CHECKVERSION();
 				ImGui::CreateContext();
-				ImGuiIO& io = ImGui::GetIO();
-				io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
-				io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+				ImGuiIO &io = ImGui::GetIO();
+				io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
+				io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;  // Enable Gamepad Controls
 				io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 				io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 				io.ConfigErrorRecoveryEnableAssert = false;
@@ -272,29 +271,28 @@ namespace lime {
 				ImGui_ImplSDL3_InitForOpenGL(sdlWindow, context);
 				ImGui_ImplOpenGL3_Init("#version 150");
 			}
-			#endif
+#endif
 
-			((SDLApplication*)currentApplication)->RegisterWindow (this);
+			((SDLApplication *)currentApplication)->RegisterWindow(this);
 
 			firstWindow = false;
+		}
+		else
+		{
+#if defined(IPHONE)
+			printf("Could not create SDL GL Context: %s\n", SDL_GetError());
+#else
+			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Could not create SDL GL Context", SDL_GetError(), sdlWindow);
+#endif
 
-		} else {
-
-			#if defined(IPHONE)
-			printf ("Could not create SDL GL Context: %s\n", SDL_GetError ());
-			#else
-			SDL_ShowSimpleMessageBox (SDL_MESSAGEBOX_ERROR, "Could not create SDL GL Context", SDL_GetError (), sdlWindow);
-			#endif
-
-			if (sdlWindow) {
-
-				SDL_DestroyWindow (sdlWindow);
+			if (sdlWindow)
+			{
+				SDL_DestroyWindow(sdlWindow);
 				sdlWindow = 0;
-
 			}
 
-			if (context) {
-
+			if (context)
+			{
 				bool found = false;
 
 				/*auto pSharedContext = sharedContexts.begin();
@@ -319,39 +317,34 @@ namespace lime {
 
 				}*/
 
-				if (!found) {
-
-					SDL_GL_DestroyContext (context);
+				if (!found)
+				{
+					SDL_GL_DestroyContext(context);
 					context = 0;
-
 				}
-
 			}
-
 		}
-
 	}
 
-
-	SDLWindow::~SDLWindow () {
-
-		#if LIME_IMGUI
-		if (isPrimaryImGuiWindow) {
+	SDLWindow::~SDLWindow()
+	{
+#if LIME_IMGUI
+		if (isPrimaryImGuiWindow)
+		{
 			ImGui_ImplOpenGL3_Shutdown();
 			ImGui_ImplSDL3_Shutdown();
 			ImGui::DestroyContext();
 		}
-		#endif
+#endif
 
-		if (sdlWindow) {
-
-			SDL_DestroyWindow (sdlWindow);
+		if (sdlWindow)
+		{
+			SDL_DestroyWindow(sdlWindow);
 			sdlWindow = 0;
-
 		}
 
-		if (context) {
-
+		if (context)
+		{
 			bool found = false;
 
 			/*auto pSharedContext = sharedContexts.begin();
@@ -377,20 +370,16 @@ namespace lime {
 
 			}*/
 
-			if (!found) {
-
-				SDL_GL_DestroyContext (context);
+			if (!found)
+			{
+				SDL_GL_DestroyContext(context);
 				context = 0;
-
 			}
-
 		}
-
 	}
 
-
-	int SDLWindow::Alert (int type, const char* message, const char* title, const char** buttons, int count) {
-
+	int SDLWindow::Alert(int type, const char *message, const char *title, const char **buttons, int count)
+	{
 		SDL_MessageBoxFlags flags = SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT;
 
 		switch (type)
@@ -406,11 +395,10 @@ namespace lime {
 			case 2:
 				flags |= SDL_MESSAGEBOX_INFORMATION;
 				break;
-
 		}
 
 		SDL_MessageBoxData data;
-		SDL_zero (data);
+		SDL_zero(data);
 		data.flags = flags;
 		data.title = title;
 		data.message = message;
@@ -418,219 +406,193 @@ namespace lime {
 
 		std::vector<SDL_MessageBoxButtonData> sdlButtons;
 
-		sdlButtons.reserve (count);
+		sdlButtons.reserve(count);
 
-		if (count == 1) {
-
+		if (count == 1)
+		{
 			SDL_MessageBoxButtonData button;
 			button.flags = SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT;
 			button.buttonID = 0;
 			button.text = buttons[0];
-			sdlButtons.push_back (button);
-
-		} else {
-
-			for (int i = 0; i < count; ++i) {
-
+			sdlButtons.push_back(button);
+		}
+		else
+		{
+			for (int i = 0; i < count; ++i)
+			{
 				SDL_MessageBoxButtonData button;
-				SDL_zero (button);
+				SDL_zero(button);
 				button.buttonID = i;
 				button.text = buttons[i];
-				sdlButtons.push_back (button);
-
+				sdlButtons.push_back(button);
 			}
-
 		}
 
-		data.numbuttons = sdlButtons.size ();
-		data.buttons = sdlButtons.data ();
+		data.numbuttons = sdlButtons.size();
+		data.buttons = sdlButtons.data();
 
 		int buttonID;
 
-		if (!SDL_ShowMessageBox (&data, &buttonID)) {
-
+		if (!SDL_ShowMessageBox(&data, &buttonID))
+		{
 			buttonID = -1;
-
 		}
 
 		return buttonID;
-
 	}
 
+	bool SDLWindow::SetVSyncMode(int mode)
+	{
+		bool result = SDL_GL_SetSwapInterval(mode);
 
-	bool SDLWindow::SetVSyncMode (int mode) {
+		if (result)
+		{
+			FramePacer *framePacer = SDLApplication::GetFramePacer();
 
-		bool result = SDL_GL_SetSwapInterval (mode);
-
-		if (result) {
-
-			FramePacer* framePacer = SDLApplication::GetFramePacer ();
-
-			if (framePacer) framePacer->RefreshSwapInterval ();
-
+			if (framePacer)
+				framePacer->RefreshSwapInterval();
 		}
 
 		return result;
-
 	}
 
+	bool SDLWindow::SetFramePacerMode(int mode)
+	{
+		FramePacer *framePacer = SDLApplication::GetFramePacer();
 
-	bool SDLWindow::SetFramePacerMode (int mode) {
+		if (!framePacer)
+			return false;
 
-		FramePacer* framePacer = SDLApplication::GetFramePacer ();
-
-		if (!framePacer) return false;
-
-		framePacer->SetMode (mode);
+		framePacer->SetMode(mode);
 
 		return true;
-
 	}
 
-
-	void SDLWindow::Close () {
-
-		if (sdlWindow) {
-
-			SDL_DestroyWindow (sdlWindow);
+	void SDLWindow::Close()
+	{
+		if (sdlWindow)
+		{
+			SDL_DestroyWindow(sdlWindow);
 			sdlWindow = 0;
-
 		}
-
 	}
 
-
-	bool SDLWindow::SetVisible (bool visible) {
-
-		if (visible) {
-
-			SDL_ShowWindow (sdlWindow);
-
-		} else {
-
-			SDL_HideWindow (sdlWindow);
-
+	bool SDLWindow::SetVisible(bool visible)
+	{
+		if (visible)
+		{
+			SDL_ShowWindow(sdlWindow);
+		}
+		else
+		{
+			SDL_HideWindow(sdlWindow);
 		}
 
-		return !(SDL_GetWindowFlags (sdlWindow) & SDL_WINDOW_HIDDEN);
-
+		return !(SDL_GetWindowFlags(sdlWindow) & SDL_WINDOW_HIDDEN);
 	}
 
-
-	void SDLWindow::ContextFlip () {
-
-		if (context) {
-
-			#ifdef LIME_IMGUI
-			if (isPrimaryImGuiWindow) {
-				if (ImGui::GetCurrentContext()->WithinFrameScope) {
+	void SDLWindow::ContextFlip()
+	{
+		if (context)
+		{
+#ifdef LIME_IMGUI
+			if (isPrimaryImGuiWindow)
+			{
+				if (ImGui::GetCurrentContext()->WithinFrameScope)
+				{
 					ImGui::Render();
 					ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 				}
 			}
-			#endif
+#endif
 
-			FramePacer* framePacer = SDLApplication::GetFramePacer ();
-			bool bound = framePacer && framePacer->IsBoundWindow (sdlWindow);
+			FramePacer *framePacer = SDLApplication::GetFramePacer();
+			bool bound = framePacer && framePacer->IsBoundWindow(sdlWindow);
 
-			if (bound) {
-
+			if (bound)
+			{
 				// submit before the pacer waits, so the GPU works during the wait;
 				// an ungated swap flushes itself
-				if (framePacer->IsGated ()) {
-
-					glFlush ();
-
+				if (framePacer->IsGated())
+				{
+					glFlush();
 				}
 
-				framePacer->WaitSwap ();
-				framePacer->OnSwapBegin ();
+				framePacer->WaitSwap();
+				framePacer->OnSwapBegin();
 
-				SDL_GL_SwapWindow (sdlWindow);
+				SDL_GL_SwapWindow(sdlWindow);
 
-				framePacer->OnSwapEnd (SDL_GetTicksNS ());
-
-			} else {
-
-				SDL_GL_SwapWindow (sdlWindow);
-
+				framePacer->OnSwapEnd(SDL_GetTicksNS());
 			}
-
+			else
+			{
+				SDL_GL_SwapWindow(sdlWindow);
+			}
 		}
-
 	}
 
-
-	void SDLWindow::ContextMakeCurrent () {
-
-		if (sdlWindow && context) {
-
-			SDL_GL_MakeCurrent (sdlWindow, context);
-
+	void SDLWindow::ContextMakeCurrent()
+	{
+		if (sdlWindow && context)
+		{
+			SDL_GL_MakeCurrent(sdlWindow, context);
 		}
-
 	}
 
-
-	void SDLWindow::Focus () {
-
-		SDL_RaiseWindow (sdlWindow);
-
+	void SDLWindow::Focus()
+	{
+		SDL_RaiseWindow(sdlWindow);
 	}
 
-	void* SDLWindow::GetHandle () {
-
+	void *SDLWindow::GetHandle()
+	{
 		SDL_PropertiesID props = SDL_GetWindowProperties(sdlWindow);
 
-		#if defined(SDL_VIDEO_DRIVER_WINDOWS)
-			void* hwnd = nullptr;
-			SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, &hwnd);
-			return hwnd;
-		#elif defined(SDL_VIDEO_DRIVER_X11)
-			unsigned long x11win = 0;
-			SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, &x11win);
-			return (void*)(uintptr_t)x11win;
-		#elif defined(SDL_VIDEO_DRIVER_WAYLAND)
-			void* wlSurface = nullptr;
-			SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, &wlSurface);
-			return wlSurface;
-		#elif defined(SDL_VIDEO_DRIVER_ANDROID)
-			void* native = nullptr;
-			SDL_GetPointerProperty(props, SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, &native);
-			return native;
-		#elif defined(SDL_VIDEO_DRIVER_COCOA)
-			void* cocoa = nullptr;
-			SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, &cocoa);
-			return cocoa;
-		#else
-			return nullptr;
-		#endif
-
+#if defined(SDL_VIDEO_DRIVER_WINDOWS)
+		void *hwnd = nullptr;
+		SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, &hwnd);
+		return hwnd;
+#elif defined(SDL_VIDEO_DRIVER_X11)
+		unsigned long x11win = 0;
+		SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, &x11win);
+		return (void *)(uintptr_t)x11win;
+#elif defined(SDL_VIDEO_DRIVER_WAYLAND)
+		void *wlSurface = nullptr;
+		SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, &wlSurface);
+		return wlSurface;
+#elif defined(SDL_VIDEO_DRIVER_ANDROID)
+		void *native = nullptr;
+		SDL_GetPointerProperty(props, SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, &native);
+		return native;
+#elif defined(SDL_VIDEO_DRIVER_COCOA)
+		void *cocoa = nullptr;
+		SDL_GetPointerProperty(props, SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, &cocoa);
+		return cocoa;
+#else
+		return nullptr;
+#endif
 	}
 
-	void* SDLWindow::GetContext () {
-
+	void *SDLWindow::GetContext()
+	{
 		return context;
-
 	}
 
-
-	int SDLWindow::GetDisplay () {
-
-		return SDL_GetDisplayForWindow (sdlWindow);
-
+	int SDLWindow::GetDisplay()
+	{
+		return SDL_GetDisplayForWindow(sdlWindow);
 	}
 
-
-	void SDLWindow::GetDisplayMode (DisplayMode* displayMode) {
-
-		const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode (SDL_GetDisplayForWindow (sdlWindow));
+	void SDLWindow::GetDisplayMode(DisplayMode *displayMode)
+	{
+		const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(sdlWindow));
 
 		displayMode->width = mode->w;
 		displayMode->height = mode->h;
 
-		switch (mode->format) {
-
+		switch (mode->format)
+		{
 			case SDL_PIXELFORMAT_ARGB8888:
 
 				displayMode->pixelFormat = ARGB32;
@@ -645,181 +607,142 @@ namespace lime {
 			default:
 
 				displayMode->pixelFormat = RGBA32;
-
 		}
 
 		displayMode->refreshRate = mode->refresh_rate;
-
 	}
 
-
-	int SDLWindow::GetHeight () {
-
+	int SDLWindow::GetHeight()
+	{
 		int width;
 		int height;
 
-		SDL_GetWindowSizeInPixels (sdlWindow, &width, &height);
+		SDL_GetWindowSizeInPixels(sdlWindow, &width, &height);
 
 		return height;
-
 	}
 
-
-	uint32_t SDLWindow::GetID () {
-
-		return SDL_GetWindowID (sdlWindow);
-
+	uint32_t SDLWindow::GetID()
+	{
+		return SDL_GetWindowID(sdlWindow);
 	}
 
-
-	bool SDLWindow::GetMouseLock () {
-
-		return SDL_GetWindowRelativeMouseMode (sdlWindow);
-
+	bool SDLWindow::GetMouseLock()
+	{
+		return SDL_GetWindowRelativeMouseMode(sdlWindow);
 	}
 
-
-	float SDLWindow::GetOpacity () {
-
-		return SDL_GetWindowOpacity (sdlWindow);
-
+	float SDLWindow::GetOpacity()
+	{
+		return SDL_GetWindowOpacity(sdlWindow);
 	}
 
-
-	double SDLWindow::GetScale () {
-
+	double SDLWindow::GetScale()
+	{
 		return 1 /* SDL_GetWindowDisplayScale (sdlWindow) */;
-
 	}
 
-
-	bool SDLWindow::GetTextInputEnabled () {
-
-		return SDL_TextInputActive (sdlWindow);
-
+	bool SDLWindow::GetTextInputEnabled()
+	{
+		return SDL_TextInputActive(sdlWindow);
 	}
 
-
-	int SDLWindow::GetWidth () {
-
+	int SDLWindow::GetWidth()
+	{
 		int width;
 		int height;
 
-		SDL_GetWindowSizeInPixels (sdlWindow, &width, &height);
+		SDL_GetWindowSizeInPixels(sdlWindow, &width, &height);
 
 		return width;
-
 	}
 
-
-	int SDLWindow::GetX () {
-
+	int SDLWindow::GetX()
+	{
 		int x;
 		int y;
 
-		SDL_GetWindowPosition (sdlWindow, &x, &y);
+		SDL_GetWindowPosition(sdlWindow, &x, &y);
 
 		return x;
-
 	}
 
-
-	int SDLWindow::GetY () {
-
+	int SDLWindow::GetY()
+	{
 		int x;
 		int y;
 
-		SDL_GetWindowPosition (sdlWindow, &x, &y);
+		SDL_GetWindowPosition(sdlWindow, &x, &y);
 
 		return y;
-
 	}
 
-
-	void SDLWindow::Move (int x, int y) {
-
-		SDL_SetWindowPosition (sdlWindow, x, y);
-
+	void SDLWindow::Move(int x, int y)
+	{
+		SDL_SetWindowPosition(sdlWindow, x, y);
 	}
 
-
-	void SDLWindow::ReadPixels (ImageBuffer *buffer, Rectangle *rect) {
-
-		if (context) {
-
+	void SDLWindow::ReadPixels(ImageBuffer *buffer, Rectangle *rect)
+	{
+		if (context)
+		{
 			// TODO
-
 		}
-
 	}
 
-
-	void SDLWindow::Resize (int width, int height) {
-
-		SDL_SetWindowSize (sdlWindow, width, height);
-
+	void SDLWindow::Resize(int width, int height)
+	{
+		SDL_SetWindowSize(sdlWindow, width, height);
 	}
 
-
-	void SDLWindow::SetMinimumSize (int width, int height) {
-
-		SDL_SetWindowMinimumSize (sdlWindow, width, height);
-
+	void SDLWindow::SetMinimumSize(int width, int height)
+	{
+		SDL_SetWindowMinimumSize(sdlWindow, width, height);
 	}
 
-
-	void SDLWindow::SetMaximumSize (int width, int height) {
-
-		SDL_SetWindowMaximumSize (sdlWindow, width, height);
-
+	void SDLWindow::SetMaximumSize(int width, int height)
+	{
+		SDL_SetWindowMaximumSize(sdlWindow, width, height);
 	}
 
-
-	bool SDLWindow::SetBorderless (bool borderless) {
-
-		SDL_SetWindowBordered (sdlWindow, !borderless);
+	bool SDLWindow::SetBorderless(bool borderless)
+	{
+		SDL_SetWindowBordered(sdlWindow, !borderless);
 		return borderless;
-
 	}
 
-
-	void SDLWindow::SetCursor (SystemCursor cursor) {
-
-		if (cursor != currentCursor) {
-
-			if (currentCursor == HIDDEN) {
-
-				SDL_ShowCursor ();
-
+	void SDLWindow::SetCursor(SystemCursor cursor)
+	{
+		if (cursor != currentCursor)
+		{
+			if (currentCursor == HIDDEN)
+			{
+				SDL_ShowCursor();
 			}
 
-			switch (cursor) {
-
+			switch (cursor)
+			{
 				case HIDDEN:
 
-					SDL_HideCursor ();
+					SDL_HideCursor();
 					break;
 
 				default:
 
-					SDL_SetCursor ((SDL_Cursor*)Cursor::GetSystemCursor (cursor));
+					SDL_SetCursor((SDL_Cursor *)Cursor::GetSystemCursor(cursor));
 					break;
-
 			}
 
 			currentCursor = cursor;
-
 		}
-
 	}
 
-
-	void SDLWindow::SetDisplayMode (DisplayMode* displayMode) {
-
+	void SDLWindow::SetDisplayMode(DisplayMode *displayMode)
+	{
 		SDL_PixelFormat pixelFormat;
 
-		switch (displayMode->pixelFormat) {
-
+		switch (displayMode->pixelFormat)
+		{
 			case ARGB32:
 
 				pixelFormat = SDL_PIXELFORMAT_ARGB8888;
@@ -833,181 +756,146 @@ namespace lime {
 			default:
 
 				pixelFormat = SDL_PIXELFORMAT_RGBA8888;
-
 		}
 
-		SDL_DisplayMode mode = { static_cast<SDL_DisplayID>(GetDisplay()), pixelFormat, displayMode->width, displayMode->height, (float)(SDL_GetDesktopDisplayMode(1)->pixel_density), (float)(displayMode->refreshRate), 0, 0 };
+		SDL_DisplayMode mode = {static_cast<SDL_DisplayID>(GetDisplay()), pixelFormat, displayMode->width, displayMode->height, (float)(SDL_GetDesktopDisplayMode(1)->pixel_density), (float)(displayMode->refreshRate), 0, 0};
 
-		if (SDL_SetWindowFullscreenMode (sdlWindow, &mode)) {
-
-			if (SDL_GetWindowFlags (sdlWindow) & SDL_WINDOW_FULLSCREEN) {
-
-				SDL_SetWindowFullscreen (sdlWindow, true);
-
+		if (SDL_SetWindowFullscreenMode(sdlWindow, &mode))
+		{
+			if (SDL_GetWindowFlags(sdlWindow) & SDL_WINDOW_FULLSCREEN)
+			{
+				SDL_SetWindowFullscreen(sdlWindow, true);
 			}
-
 		}
-
 	}
 
-
-	bool SDLWindow::SetFullscreen (bool fullscreen) {
-
-		SDL_SetWindowFullscreen (sdlWindow, fullscreen);
+	bool SDLWindow::SetFullscreen(bool fullscreen)
+	{
+		SDL_SetWindowFullscreen(sdlWindow, fullscreen);
 		return fullscreen;
-
 	}
 
-	void SDLWindow::SetIcon (ImageBuffer *imageBuffer) {
+	void SDLWindow::SetIcon(ImageBuffer *imageBuffer)
+	{
+		SDL_PixelFormat format = SDL_GetPixelFormatForMasks(imageBuffer->bitsPerPixel, 0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
 
-		SDL_PixelFormat format = SDL_GetPixelFormatForMasks (imageBuffer->bitsPerPixel, 0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
+		SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, format, imageBuffer->data->buffer->b, imageBuffer->Stride());
 
-		SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, format, imageBuffer->data->buffer->b, imageBuffer->Stride ());
-
-		if (surface) {
-
-			SDL_SetWindowIcon (sdlWindow, surface);
-			SDL_DestroySurface (surface);
-
+		if (surface)
+		{
+			SDL_SetWindowIcon(sdlWindow, surface);
+			SDL_DestroySurface(surface);
 		}
-
 	}
 
-
-	bool SDLWindow::SetMaximized (bool maximized) {
-
-		if (maximized) {
-
-			SDL_MaximizeWindow (sdlWindow);
-
-		} else {
-
-			SDL_RestoreWindow (sdlWindow);
-
+	bool SDLWindow::SetMaximized(bool maximized)
+	{
+		if (maximized)
+		{
+			SDL_MaximizeWindow(sdlWindow);
+		}
+		else
+		{
+			SDL_RestoreWindow(sdlWindow);
 		}
 
 		return maximized;
-
 	}
 
-
-	bool SDLWindow::SetMinimized (bool minimized) {
-
-		if (minimized) {
-
-			SDL_MinimizeWindow (sdlWindow);
-
-		} else {
-
-			SDL_RestoreWindow (sdlWindow);
-
+	bool SDLWindow::SetMinimized(bool minimized)
+	{
+		if (minimized)
+		{
+			SDL_MinimizeWindow(sdlWindow);
+		}
+		else
+		{
+			SDL_RestoreWindow(sdlWindow);
 		}
 
 		return minimized;
-
 	}
 
+	void SDLWindow::SetMouseLock(bool mouseLock)
+	{
+		if (mouseLock)
+		{
+			SDL_SetWindowRelativeMouseMode(sdlWindow, true);
+		}
+		else
+		{
+			SDL_SetWindowRelativeMouseMode(sdlWindow, false);
+		}
+	}
 
-	void SDLWindow::SetMouseLock (bool mouseLock) {
+	void SDLWindow::SetOpacity(float opacity)
+	{
+		SDL_SetWindowOpacity(sdlWindow, opacity);
+	}
 
-		if (mouseLock) {
-
-			SDL_SetWindowRelativeMouseMode (sdlWindow, true);
-
-		} else {
-
-			SDL_SetWindowRelativeMouseMode (sdlWindow, false);
-
+	bool SDLWindow::SetResizable(bool resizable)
+	{
+		if (resizable)
+		{
+			SDL_SetWindowResizable(sdlWindow, true);
+		}
+		else
+		{
+			SDL_SetWindowResizable(sdlWindow, false);
 		}
 
+		return (SDL_GetWindowFlags(sdlWindow) & SDL_WINDOW_RESIZABLE);
 	}
 
-
-	void SDLWindow::SetOpacity (float opacity) {
-
-		SDL_SetWindowOpacity (sdlWindow, opacity);
-
-	}
-
-
-	bool SDLWindow::SetResizable (bool resizable) {
-
-		if (resizable) {
-
-			SDL_SetWindowResizable (sdlWindow, true);
-
-		} else {
-
-			SDL_SetWindowResizable (sdlWindow, false);
-
+	void SDLWindow::SetTextInputEnabled(bool enabled)
+	{
+		if (enabled)
+		{
+			SDL_StartTextInput(sdlWindow);
 		}
-
-		return (SDL_GetWindowFlags (sdlWindow) & SDL_WINDOW_RESIZABLE);
-
-	}
-
-
-	void SDLWindow::SetTextInputEnabled (bool enabled) {
-
-		if (enabled) {
-
-			SDL_StartTextInput (sdlWindow);
-
-		} else {
-
-			SDL_StopTextInput (sdlWindow);
-
+		else
+		{
+			SDL_StopTextInput(sdlWindow);
 		}
-
 	}
 
+	void SDLWindow::SetTextInputRect(Rectangle *rect)
+	{
+		SDL_Rect bounds = {0, 0, 0, 0};
 
-	void SDLWindow::SetTextInputRect (Rectangle * rect) {
-
-		SDL_Rect bounds = { 0, 0, 0, 0 };
-
-		if (rect) {
-
+		if (rect)
+		{
 			bounds.x = rect->x;
 			bounds.y = rect->y;
 			bounds.w = rect->width;
 			bounds.h = rect->height;
-
 		}
 
 		SDL_SetTextInputArea(sdlWindow, &bounds, 0);
 	}
 
-
-	const char* SDLWindow::SetTitle (const char* title) {
-
-		SDL_SetWindowTitle (sdlWindow, title);
+	const char *SDLWindow::SetTitle(const char *title)
+	{
+		SDL_SetWindowTitle(sdlWindow, title);
 
 		return title;
-
 	}
 
-
-	bool SDLWindow::SetAlwaysOnTop (bool alwaysOnTop) {
-
-		SDL_SetWindowAlwaysOnTop (sdlWindow, alwaysOnTop);
+	bool SDLWindow::SetAlwaysOnTop(bool alwaysOnTop)
+	{
+		SDL_SetWindowAlwaysOnTop(sdlWindow, alwaysOnTop);
 
 		return alwaysOnTop;
-
 	}
 
-	void SDLWindow::WarpMouse (int x, int y) {
-
-		SDL_WarpMouseInWindow (sdlWindow, x, y);
-
+	void SDLWindow::WarpMouse(int x, int y)
+	{
+		SDL_WarpMouseInWindow(sdlWindow, x, y);
 	}
 
-
-	Window* MakeWindow (Application* application, int width, int height, int flags, const char* title) {
-
-		return new SDLWindow (application, width, height, flags, title);
-
+	Window *MakeWindow(Application *application, int width, int height, int flags, const char *title)
+	{
+		return new SDLWindow(application, width, height, flags, title);
 	}
 
-
-}
+} // namespace lime
