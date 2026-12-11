@@ -13,6 +13,7 @@ namespace lime
 
 	Bytes::Bytes()
 	{
+		#ifndef LIME_HASHLINK
 		if (!init)
 		{
 			buffer _buffer = alloc_buffer_len(1);
@@ -24,6 +25,7 @@ namespace lime
 
 			init = true;
 		}
+		#endif
 
 		b = 0;
 		length = 0;
@@ -32,6 +34,7 @@ namespace lime
 
 	Bytes::Bytes(value bytes)
 	{
+		#ifndef LIME_HASHLINK
 		if (!init)
 		{
 			buffer _buffer = alloc_buffer_len(1);
@@ -43,6 +46,7 @@ namespace lime
 
 			init = true;
 		}
+		#endif
 
 		b = 0;
 		length = 0;
