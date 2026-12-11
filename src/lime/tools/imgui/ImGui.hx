@@ -3,8 +3,8 @@ package lime.tools.imgui;
 #if (!lime_doc_gen || lime_imgui)
 import haxe.Int64;
 import haxe.io.Bytes;
-import lime._internal.backend.native.NativeCFFI;
 
+import lime._internal.backend.native.NativeCFFI;
 import lime.tools.imgui.ImGuiTypes;
 import lime.tools.imgui.ImGuiFlags;
 import lime.tools.imgui.ImGuiPtr;
@@ -14,12 +14,11 @@ import lime.tools.imgui.ImFont;
 class ImGui
 {
 	public static inline var FLOAT_MAX:Float = 3.402823466e+38;
-	
-	//Notes and differences betweeen default ImGui
+
+	// Notes and differences betweeen default ImGui
 	//	- C++ floats are 32 bit and Haxe floats are 64 bit! ImGui mainly uses 32 bit floats and they get auto converted and there may be a small loss in precision
 	//	- Most functions that use ImVec2 as an argument are just 2 floats instead for convenience
 	//	- Some functions that would be overloadable have slightly altered names
-
 	//////////////////////////////////////////////////////////////////////////////////////
 	// Custom
 	//////////////////////////////////////////////////////////////////////////////////////
@@ -96,7 +95,7 @@ class ImGui
 		NativeCFFI.lime_imgui_show_about_window(p_open != null ? p_open.ptr : null);
 		#end
 	}
-	
+
 	public static function showStyleEditor(?style:ImGuiStyle = null):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
@@ -145,7 +144,8 @@ class ImGui
 		return false;
 		#end
 	}
-    public static function end():Void
+
+	public static function end():Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		NativeCFFI.lime_imgui_end();
@@ -474,7 +474,8 @@ class ImGui
 	public static function pushFont(font:ImFont, fontSizeBaseUnscaled:Float = 0.0):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (!font.isValid()) return;
+		if (!font.isValid())
+			return;
 		NativeCFFI.lime_imgui_push_font(font.handle, fontSizeBaseUnscaled);
 		#end
 	}
@@ -535,8 +536,8 @@ class ImGui
 		NativeCFFI.lime_imgui_push_style_var(idx, val);
 		#end
 	}
-	
-	//slightly different name because we can't overload
+
+	// slightly different name because we can't overload
 	public static function pushStyleVar2(idx:ImGuiStyleVar, x:Float, y:Float):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
@@ -629,8 +630,8 @@ class ImGui
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		var col:ImColor = NativeCFFI.lime_imgui_get_color_u32(idx, alphaMul);
-		//abgr (as argb) to argb
-		//a bit confusing but it matches up
+		// abgr (as argb) to argb
+		// a bit confusing but it matches up
 		var colAsInt:Int = ((col.a & 0xFF) << 24) | ((col.b & 0xFF) << 16) | ((col.g & 0xFF) << 8) | (col.r & 0xFF);
 		return new ImColor(colAsInt);
 		#end
@@ -961,7 +962,8 @@ class ImGui
 	public static function checkboxFlags(label:String, v:ImGuiIntPtr, flag:Int):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_checkbox_flags(label, v.ptr, flag);
 		#end
 		return false;
@@ -970,7 +972,8 @@ class ImGui
 	public static function radioButton(label:String, v:ImGuiIntPtr, buttonValue:Int):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_radio_button(label, v.ptr, buttonValue);
 		#end
 		return false;
@@ -1010,14 +1013,16 @@ class ImGui
 	// Image widgets
 	//////////////////////////////////////////////////////////////////////////////////////
 
-    public static function image(texID:ImTextureID, imageWidth:Float, imageHeight:Float, uvX:Float = 0.0, uvY:Float = 0.0, uvZ:Float = 1.0, uvW:Float = 1.0):Void
+	public static function image(texID:ImTextureID, imageWidth:Float, imageHeight:Float, uvX:Float = 0.0, uvY:Float = 0.0, uvZ:Float = 1.0,
+			uvW:Float = 1.0):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-        NativeCFFI.lime_imgui_image(texID, imageWidth, imageHeight, uvX, uvY, uvZ, uvW);
+		NativeCFFI.lime_imgui_image(texID, imageWidth, imageHeight, uvX, uvY, uvZ, uvW);
 		#end
 	}
 
-	public static function imageWithBg(texID:ImTextureID, imageWidth:Float, imageHeight:Float, uvX:Float = 0.0, uvY:Float = 0.0, uvZ:Float = 1.0, uvW:Float = 1.0, bg_col:ImColor = 0x00000000, tint_col:ImColor = 0xFFFFFFFF):Void
+	public static function imageWithBg(texID:ImTextureID, imageWidth:Float, imageHeight:Float, uvX:Float = 0.0, uvY:Float = 0.0, uvZ:Float = 1.0,
+			uvW:Float = 1.0, bg_col:ImColor = 0x00000000, tint_col:ImColor = 0xFFFFFFFF):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		var bgCol:Int = ((bg_col.a & 0xFF) << 24) | ((bg_col.b & 0xFF) << 16) | ((bg_col.g & 0xFF) << 8) | (bg_col.r & 0xFF);
@@ -1026,7 +1031,8 @@ class ImGui
 		#end
 	}
 
-	public static function imageButton(str_id:String, texID:ImTextureID, imageWidth:Float, imageHeight:Float, uvX:Float = 0.0, uvY:Float = 0.0, uvZ:Float = 1.0, uvW:Float = 1.0, bg_col:ImColor = 0x00000000, tint_col:ImColor = 0xFFFFFFFF):Bool
+	public static function imageButton(str_id:String, texID:ImTextureID, imageWidth:Float, imageHeight:Float, uvX:Float = 0.0, uvY:Float = 0.0,
+			uvZ:Float = 1.0, uvW:Float = 1.0, bg_col:ImColor = 0x00000000, tint_col:ImColor = 0xFFFFFFFF):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		var bgCol:Int = ((bg_col.a & 0xFF) << 24) | ((bg_col.b & 0xFF) << 16) | ((bg_col.g & 0xFF) << 8) | (bg_col.r & 0xFF);
@@ -1035,6 +1041,7 @@ class ImGui
 		#end
 		return false;
 	}
+
 	//////////////////////////////////////////////////////////////////////////////////////
 	// Combo box / drop down widgets
 	//////////////////////////////////////////////////////////////////////////////////////
@@ -1057,7 +1064,8 @@ class ImGui
 	public static function combo(label:String, currentIndex:ImGuiIntPtr, items:Array<String>, maxHeight:Int = -1):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-        if (currentIndex == null) return false;
+		if (currentIndex == null)
+			return false;
 		return NativeCFFI.lime_imgui_combo(label, currentIndex.ptr, items, maxHeight);
 		#end
 		return false;
@@ -1067,91 +1075,111 @@ class ImGui
 	// drag sliders
 	//////////////////////////////////////////////////////////////////////////////////////
 
-	public static function dragFloat(label:String, v:ImGuiFloatPtr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragFloat(label:String, v:ImGuiFloatPtr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_float(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragFloat2(label:String, v:ImGuiFloat2Ptr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragFloat2(label:String, v:ImGuiFloat2Ptr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_float2(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragFloat3(label:String, v:ImGuiFloat3Ptr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragFloat3(label:String, v:ImGuiFloat3Ptr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_float3(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragFloat4(label:String, v:ImGuiFloat4Ptr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragFloat4(label:String, v:ImGuiFloat4Ptr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_float4(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragFloatRange2(label:String, currentMin:ImGuiFloatPtr, currentMax:ImGuiFloatPtr, speed:Float = 1.0, min:Float = 0.0, max:Float = 0.0, format:String = "%.3f", formatMax:String = null, flags:ImGuiSliderFlags = 0):Bool
+	public static function dragFloatRange2(label:String, currentMin:ImGuiFloatPtr, currentMax:ImGuiFloatPtr, speed:Float = 1.0, min:Float = 0.0,
+			max:Float = 0.0, format:String = "%.3f", formatMax:String = null, flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (currentMin == null || currentMax == null) return false;
+		if (currentMin == null || currentMax == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_float_range2(label, currentMin.ptr, currentMax.ptr, speed, min, max, format, formatMax, flags);
 		#end
 		return false;
 	}
 
-	public static function dragInt(label:String, v:ImGuiIntPtr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragInt(label:String, v:ImGuiIntPtr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_int(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragInt2(label:String, v:ImGuiInt2Ptr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragInt2(label:String, v:ImGuiInt2Ptr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_int2(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragInt3(label:String, v:ImGuiInt3Ptr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragInt3(label:String, v:ImGuiInt3Ptr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_int3(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragInt4(label:String, v:ImGuiInt4Ptr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
+	public static function dragInt4(label:String, v:ImGuiInt4Ptr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_int4(label, v.ptr, speed, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function dragIntRange2(label:String, currentMin:ImGuiIntPtr, currentMax:ImGuiIntPtr, speed:Float = 1.0, min:Int = 0, max:Int = 0, format:String = "%d", formatMax:String = null, flags:ImGuiSliderFlags = 0):Bool
+	public static function dragIntRange2(label:String, currentMin:ImGuiIntPtr, currentMax:ImGuiIntPtr, speed:Float = 1.0, min:Int = 0, max:Int = 0,
+			format:String = "%d", formatMax:String = null, flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (currentMin == null || currentMax == null) return false;
+		if (currentMin == null || currentMax == null)
+			return false;
 		return NativeCFFI.lime_imgui_drag_int_range2(label, currentMin.ptr, currentMax.ptr, speed, min, max, format, formatMax, flags);
 		#end
 		return false;
@@ -1164,7 +1192,8 @@ class ImGui
 	public static function sliderFloat(label:String, v:ImGuiFloatPtr, min:Float, max:Float, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_float(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1173,7 +1202,8 @@ class ImGui
 	public static function sliderFloat2(label:String, v:ImGuiFloat2Ptr, min:Float, max:Float, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_float2(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1182,7 +1212,8 @@ class ImGui
 	public static function sliderFloat3(label:String, v:ImGuiFloat3Ptr, min:Float, max:Float, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_float3(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1191,16 +1222,19 @@ class ImGui
 	public static function sliderFloat4(label:String, v:ImGuiFloat4Ptr, min:Float, max:Float, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_float4(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function sliderAngle(label:String, vRad:ImGuiFloatPtr, minDegrees:Float = -360, maxDegrees:Float = 360, format:String = "%.0f deg", flags:ImGuiSliderFlags = 0):Bool
+	public static function sliderAngle(label:String, vRad:ImGuiFloatPtr, minDegrees:Float = -360, maxDegrees:Float = 360, format:String = "%.0f deg",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (vRad == null) return false;
+		if (vRad == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_angle(label, vRad.ptr, minDegrees, maxDegrees, format, flags);
 		#end
 		return false;
@@ -1209,7 +1243,8 @@ class ImGui
 	public static function sliderInt(label:String, v:ImGuiIntPtr, min:Int, max:Int, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_int(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1218,7 +1253,8 @@ class ImGui
 	public static function sliderInt2(label:String, v:ImGuiInt2Ptr, min:Int, max:Int, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_int2(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1227,7 +1263,8 @@ class ImGui
 	public static function sliderInt3(label:String, v:ImGuiInt3Ptr, min:Int, max:Int, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_int3(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1236,25 +1273,30 @@ class ImGui
 	public static function sliderInt4(label:String, v:ImGuiInt4Ptr, min:Int, max:Int, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_slider_int4(label, v.ptr, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function verticalSliderFloat(label:String, width:Float, height:Float, v:ImGuiFloatPtr, min:Float, max:Float, format:String = "%.3f", flags:ImGuiSliderFlags = 0):Bool
+	public static function verticalSliderFloat(label:String, width:Float, height:Float, v:ImGuiFloatPtr, min:Float, max:Float, format:String = "%.3f",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_vslider_float(label, width, height, v.ptr, min, max, format, flags);
 		#end
 		return false;
 	}
 
-	public static function verticalSliderInt(label:String, width:Float, height:Float, v:ImGuiIntPtr, min:Int, max:Int, format:String = "%d", flags:ImGuiSliderFlags = 0):Bool
+	public static function verticalSliderInt(label:String, width:Float, height:Float, v:ImGuiIntPtr, min:Int, max:Int, format:String = "%d",
+			flags:ImGuiSliderFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_vslider_int(label, width, height, v.ptr, min, max, format, flags);
 		#end
 		return false;
@@ -1267,34 +1309,41 @@ class ImGui
 	public static function inputText(label:String, str:ImGuiStringPtr, flags:ImGuiInputTextFlags = 0, callback:ImGuiInputTextCallback = null):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (str == null) return false;
+		if (str == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_text(label, str.ptr, flags, callback != null ? callback.ptr : null);
 		#end
 		return false;
 	}
 
-	public static function inputTextMultiline(label:String, str:ImGuiStringPtr, width:Float, height:Float, flags:ImGuiInputTextFlags = 0, callback:ImGuiInputTextCallback = null):Bool
+	public static function inputTextMultiline(label:String, str:ImGuiStringPtr, width:Float, height:Float, flags:ImGuiInputTextFlags = 0,
+			callback:ImGuiInputTextCallback = null):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (str == null) return false;
+		if (str == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_multiline(label, str.ptr, width, height, flags, callback != null ? callback.ptr : null);
 		#end
 		return false;
 	}
 
-	public static function inputTextWithHint(label:String, hint:String, str:ImGuiStringPtr, flags:ImGuiInputTextFlags = 0, callback:ImGuiInputTextCallback = null):Bool
+	public static function inputTextWithHint(label:String, hint:String, str:ImGuiStringPtr, flags:ImGuiInputTextFlags = 0,
+			callback:ImGuiInputTextCallback = null):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (str == null) return false;
+		if (str == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_text_with_hint(label, hint, str.ptr, flags, callback != null ? callback.ptr : null);
 		#end
 		return false;
 	}
 
-	public static function inputFloat(label:String, v:ImGuiFloatPtr, step:Float = 0.0, stepFast:Float = 0.0, format:String = "%.3f", flags:ImGuiInputTextFlags = 0):Bool
+	public static function inputFloat(label:String, v:ImGuiFloatPtr, step:Float = 0.0, stepFast:Float = 0.0, format:String = "%.3f",
+			flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_float(label, v.ptr, step, stepFast, format, flags);
 		#end
 		return false;
@@ -1303,7 +1352,8 @@ class ImGui
 	public static function inputFloat2(label:String, v:ImGuiFloat2Ptr, format:String = "%.3f", flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_float2(label, v.ptr, format, flags);
 		#end
 		return false;
@@ -1312,7 +1362,8 @@ class ImGui
 	public static function inputFloat3(label:String, v:ImGuiFloat3Ptr, format:String = "%.3f", flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_float3(label, v.ptr, format, flags);
 		#end
 		return false;
@@ -1321,7 +1372,8 @@ class ImGui
 	public static function inputFloat4(label:String, v:ImGuiFloat4Ptr, format:String = "%.3f", flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_float4(label, v.ptr, format, flags);
 		#end
 		return false;
@@ -1330,7 +1382,8 @@ class ImGui
 	public static function inputInt(label:String, v:ImGuiIntPtr, step:Int = 1, stepFast:Int = 100, flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_int(label, v.ptr, step, stepFast, flags);
 		#end
 		return false;
@@ -1339,7 +1392,8 @@ class ImGui
 	public static function inputInt2(label:String, v:ImGuiInt2Ptr, flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_int2(label, v.ptr, flags);
 		#end
 		return false;
@@ -1348,7 +1402,8 @@ class ImGui
 	public static function inputInt3(label:String, v:ImGuiInt3Ptr, flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_int3(label, v.ptr, flags);
 		#end
 		return false;
@@ -1357,7 +1412,8 @@ class ImGui
 	public static function inputInt4(label:String, v:ImGuiInt4Ptr, flags:ImGuiInputTextFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_input_int4(label, v.ptr, flags);
 		#end
 		return false;
@@ -1370,7 +1426,8 @@ class ImGui
 	public static function colorEdit3(label:String, v:ImGuiFloat3Ptr, flags:ImGuiColorEditFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_color_edit3(label, v.ptr, flags);
 		#end
 		return false;
@@ -1379,7 +1436,8 @@ class ImGui
 	public static function colorEdit4(label:String, v:ImGuiFloat4Ptr, flags:ImGuiColorEditFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_color_edit4(label, v.ptr, flags);
 		#end
 		return false;
@@ -1388,7 +1446,8 @@ class ImGui
 	public static function colorPicker3(label:String, v:ImGuiFloat3Ptr, flags:ImGuiColorEditFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_color_picker3(label, v.ptr, flags);
 		#end
 		return false;
@@ -1397,7 +1456,8 @@ class ImGui
 	public static function colorPicker4(label:String, v:ImGuiFloat4Ptr, flags:ImGuiColorEditFlags = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (v == null) return false;
+		if (v == null)
+			return false;
 		return NativeCFFI.lime_imgui_color_picker4(label, v.ptr, flags);
 		#end
 		return false;
@@ -1533,7 +1593,8 @@ class ImGui
 	public static function listBox(label:String, current_item:ImGuiIntPtr, items:Array<String>, height_in_items:Int = -1):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (current_item == null) return false;
+		if (current_item == null)
+			return false;
 		return NativeCFFI.lime_imgui_list_box(label, current_item.ptr, items, height_in_items);
 		#end
 		return false;
@@ -1543,14 +1604,16 @@ class ImGui
 	// Data plotting widgets
 	//////////////////////////////////////////////////////////////////////////////////////
 
-	public static function plotLines(label:String, values:Array<Float>, values_count:Int, values_offset:Int = 0, ?overlay_text:String = null, scale_min:Float = ImGui.FLOAT_MAX, scale_max:Float = ImGui.FLOAT_MAX, graph_sizeX:Float = 0, graph_sizeY:Float = 0, stride:Int = 4):Void
+	public static function plotLines(label:String, values:Array<Float>, values_count:Int, values_offset:Int = 0, ?overlay_text:String = null,
+			scale_min:Float = ImGui.FLOAT_MAX, scale_max:Float = ImGui.FLOAT_MAX, graph_sizeX:Float = 0, graph_sizeY:Float = 0, stride:Int = 4):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		NativeCFFI.lime_imgui_plot_lines(label, values, values_count, values_offset, overlay_text, scale_min, scale_max, graph_sizeX, graph_sizeY, stride);
 		#end
 	}
 
-	public static function plotHistogram(label:String, values:Array<Float>, values_count:Int, values_offset:Int = 0, ?overlay_text:String = null, scale_min:Float = ImGui.FLOAT_MAX, scale_max:Float = ImGui.FLOAT_MAX, graph_sizeX:Float = 0, graph_sizeY:Float = 0, stride:Int = 4):Void
+	public static function plotHistogram(label:String, values:Array<Float>, values_count:Int, values_offset:Int = 0, ?overlay_text:String = null,
+			scale_min:Float = ImGui.FLOAT_MAX, scale_max:Float = ImGui.FLOAT_MAX, graph_sizeX:Float = 0, graph_sizeY:Float = 0, stride:Int = 4):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		NativeCFFI.lime_imgui_plot_histogram(label, values, values_count, values_offset, overlay_text, scale_min, scale_max, graph_sizeX, graph_sizeY, stride);
@@ -1617,7 +1680,8 @@ class ImGui
 	public static function menuItemWithToggle(label:String, ?shortcut:String = null, p_selected:ImGuiBoolPtr, enabled:Bool = true):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (p_selected == null) return false;
+		if (p_selected == null)
+			return false;
 		return NativeCFFI.lime_imgui_menu_item_with_toggle(label, shortcut, p_selected.ptr, enabled);
 		#end
 		return false;
@@ -1764,7 +1828,8 @@ class ImGui
 	// Tables
 	//////////////////////////////////////////////////////////////////////////////////////
 
-	public static function beginTable(str_id:String, columns:Int, flags:ImGuiTableFlags = 0, outer_sizeX:Float = 0, outer_sizeY:Float = 0, inner_width:Float = 0):Bool
+	public static function beginTable(str_id:String, columns:Int, flags:ImGuiTableFlags = 0, outer_sizeX:Float = 0, outer_sizeY:Float = 0,
+			inner_width:Float = 0):Bool
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		return NativeCFFI.lime_imgui_begin_table(str_id, columns, flags, outer_sizeX, outer_sizeY, inner_width);
@@ -2044,7 +2109,8 @@ class ImGui
 	public static function dockSpaceOverViewport(dockspace_id:ImGuiID, ?viewport:ImGuiViewport = null, flags:ImGuiDockNodeFlags = 0):ImGuiID
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		return NativeCFFI.lime_imgui_dock_space_over_viewport(dockspace_id, viewport != null && viewport.isValid() ? viewport.handle : 0.0, flags);
+		return NativeCFFI.lime_imgui_dock_space_over_viewport(dockspace_id, viewport != null
+			&& viewport.isValid() ? viewport.handle : 0.0, flags);
 		#end
 		return 0;
 	}
@@ -2075,9 +2141,6 @@ class ImGui
 	//////////////////////////////////////////////////////////////////////////////////////
 	// Logging
 	//////////////////////////////////////////////////////////////////////////////////////
-
-
-
 	//////////////////////////////////////////////////////////////////////////////////////
 	// Drag and drop
 	//////////////////////////////////////////////////////////////////////////////////////
@@ -2117,7 +2180,8 @@ class ImGui
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		var ret = NativeCFFI.lime_imgui_accept_drag_drop_payload(type, flags);
-		if (ret == null || ret == "") return null;
+		if (ret == null || ret == "")
+			return null;
 		var payload = new ImGuiPayload(type, null);
 		payload.deserialize(ret);
 		return payload;
@@ -2136,8 +2200,9 @@ class ImGui
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		var ret = NativeCFFI.lime_imgui_get_drag_drop_payload();
-		if (ret == "") return null;
-		var payload = new ImGuiPayload("", null); //TODO: rework so it returns the type
+		if (ret == "")
+			return null;
+		var payload = new ImGuiPayload("", null); // TODO: rework so it returns the type
 		payload.deserialize(ret);
 		return payload;
 		#end
@@ -2166,7 +2231,8 @@ class ImGui
 	// Clipping
 	//////////////////////////////////////////////////////////////////////////////////////
 
-	public static function pushClipRect(clip_rect_minX:Float, clip_rect_minY:Float, clip_rect_maxX:Float, clip_rect_maxY:Float, intersect_with_current_clip_rect:Bool):Void
+	public static function pushClipRect(clip_rect_minX:Float, clip_rect_minY:Float, clip_rect_maxX:Float, clip_rect_maxY:Float,
+			intersect_with_current_clip_rect:Bool):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		NativeCFFI.lime_imgui_push_clip_rect(clip_rect_minX, clip_rect_minY, clip_rect_maxX, clip_rect_maxY, intersect_with_current_clip_rect);
@@ -2434,7 +2500,8 @@ class ImGui
 	public static function setStateStorage(storage:ImGuiStorage):Void
 	{
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
-		if (!storage.isValid()) return;
+		if (!storage.isValid())
+			return;
 		NativeCFFI.lime_imgui_set_state_storage(storage.handle);
 		#end
 	}
@@ -2463,9 +2530,7 @@ class ImGui
 	//////////////////////////////////////////////////////////////////////////////////////
 	// Color utils
 	//////////////////////////////////////////////////////////////////////////////////////
-
-	//not sure if these are needed?
-
+	// not sure if these are needed?
 	//////////////////////////////////////////////////////////////////////////////////////
 	// Input utils (raw)
 	//////////////////////////////////////////////////////////////////////////////////////

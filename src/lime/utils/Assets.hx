@@ -3,6 +3,7 @@ package lime.utils;
 import haxe.io.Path;
 import haxe.CallStack;
 import haxe.Unserializer;
+
 import lime.app.Application;
 import lime.app.Event;
 import lime.app.Promise;
@@ -12,11 +13,12 @@ import lime.graphics.Image;
 import lime.text.Font;
 import lime.utils.Bytes;
 import lime.utils.Log;
+
 #if !macro
 import haxe.Json;
 #end
-@:access(lime.media.AudioBuffer)
 
+@:access(lime.media.AudioBuffer)
 /**
  * <p>The Assets class provides a cross-platform interface to access
  * embedded images, fonts, sounds and other resource files.</p>
@@ -323,7 +325,8 @@ class Assets
 		#if (tools && !display)
 		if (useCache && cache.enabled)
 		{
-			if (cache.exists(id, type)) return true;
+			if (cache.exists(id, type))
+				return true;
 		}
 
 		var symbol = new LibrarySymbol(id);

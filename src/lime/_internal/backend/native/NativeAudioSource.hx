@@ -100,7 +100,9 @@ class NativeAudioSource
 
 	public static function playSources(sources:Array<AudioSource>):Void
 	{
-		var alSources = [], streams:Array<NativeAudioSource> = [], backend:NativeAudioSource;
+		var alSources = [],
+			streams:Array<NativeAudioSource> = [],
+			backend:NativeAudioSource;
 		for (source in sources)
 		{
 			backend = source.__backend;
@@ -109,7 +111,8 @@ class NativeAudioSource
 				if (!backend.prepared)
 				{
 					backend.prepare(backend.getCurrentTime());
-					if (!backend.prepared) continue;
+					if (!backend.prepared)
+						continue;
 				}
 
 				alSources.push(backend.source);
@@ -119,17 +122,18 @@ class NativeAudioSource
 				backend.prepared = false;
 
 				// We have to resume the stream processing after it plays, or it'll throw away prepared buffers.
-				if (backend.streamed && !backend.streamEnded) streams.push(backend);
+				if (backend.streamed && !backend.streamEnded)
+					streams.push(backend);
 
-				backend.resetTimer((backend.loopPoints[1] - backend.pauseSample)
-					* 1000.0 / source.buffer.sampleRate / backend.getPitch());
+				backend.resetTimer((backend.loopPoints[1] - backend.pauseSample) * 1000.0 / source.buffer.sampleRate / backend.getPitch());
 			}
 		}
 
 		AL.sourcePlayv(alSources);
 
 		var n = streams.length - 1;
-		for (i => backend in streams) backend.resumeStream(false, i == n);
+		for (i => backend in streams)
+			backend.resumeStream(false, i == n);
 	}
 
 	public static function pauseSources(sources:Array<AudioSource>):Void
@@ -141,7 +145,8 @@ class NativeAudioSource
 			if (backend != null && backend.loaded)
 			{
 				backend.stopTimer();
-				if (backend.streamed) backend.stopStream(false);
+				if (backend.streamed)
+					backend.stopStream(false);
 
 				backend.pauseSample = backend.getCurrentSampleOffset();
 				backend.playing = false;
@@ -171,7 +176,8 @@ class NativeAudioSource
 					backend.pauseSample = 0;
 
 					backend.stopTimer();
-					if (backend.streamed) backend.stopStream(false);
+					if (backend.streamed)
+						backend.stopStream(false);
 				}
 			}
 		}
@@ -189,9 +195,29 @@ class NativeAudioSource
 	private static var queueMutex:Mutex = new Mutex();
 
 	// Backward Compatibility Variables
-	var handle(get, set):ALSource; inline function get_handle() return source; inline function set_handle(v) return source = v;
-	var toLoop(get, set):Int; inline function get_toLoop() return streamLoops; inline function set_toLoop(v) return streamLoops = v;
-	var bufferSizes(get, set):Array<Int>; inline function get_bufferSizes() return bufferLens; inline function set_bufferSizes(v) return bufferLens = v;
+	var handle(get, set):ALSource;
+
+	inline function get_handle()
+		return source;
+
+	inline function set_handle(v)
+		return source = v;
+
+	var toLoop(get, set):Int;
+
+	inline function get_toLoop()
+		return streamLoops;
+
+	inline function set_toLoop(v)
+		return streamLoops = v;
+
+	var bufferSizes(get, set):Array<Int>;
+
+	inline function get_bufferSizes()
+		return bufferLens;
+
+	inline function set_bufferSizes(v)
+		return bufferLens = v;
 
 	public var onRefresh = new Event<NativeAudioSource->Void>();
 	public var parent:AudioSource;
@@ -248,20 +274,27 @@ class NativeAudioSource
 
 	private function init():Void
 	{
-		if (source != null) return;
+		if (source != null)
+			return;
 
 		source = AL.createSource();
-		if (source == null) return;
+		if (source == null)
+			return;
 
 		AL.sourcef(source, AL.MAX_GAIN, 10);
 		AL.sourcef(source, AL.MAX_DISTANCE, 1);
 
-		if (loopPoints == null) loopPoints = [0, 0];
-		if (anglesArray == null) anglesArray = [Math.PI / 6, -Math.PI / 6];
+		if (loopPoints == null)
+			loopPoints = [0, 0];
+		if (anglesArray == null)
+			anglesArray = [Math.PI / 6, -Math.PI / 6];
 
-		if (AudioManager.__directChannelsExtSupported) AL.sourcei(source, AL.DIRECT_CHANNELS_SOFT, AL.REMIX_UNMATCHED_SOFT);
-		if (AudioManager.__spatializeSupported) AL.sourcei(source, AL.SOURCE_SPATIALIZE_SOFT, AL.FALSE);
-		if (AudioManager.__stereoAnglesSupported) AL.sourcefv(source, AL.STEREO_ANGLES, anglesArray);
+		if (AudioManager.__directChannelsExtSupported)
+			AL.sourcei(source, AL.DIRECT_CHANNELS_SOFT, AL.REMIX_UNMATCHED_SOFT);
+		if (AudioManager.__spatializeSupported)
+			AL.sourcei(source, AL.SOURCE_SPATIALIZE_SOFT, AL.FALSE);
+		if (AudioManager.__stereoAnglesSupported)
+			AL.sourcefv(source, AL.STEREO_ANGLES, anglesArray);
 
 		onRefresh.dispatch(this);
 	}
@@ -302,23 +335,30 @@ class NativeAudioSource
 
 		if (streamed)
 		{
-			if (mutex == null) mutex = new Mutex();
-			if (seekMutex == null) seekMutex = new Mutex();
+			if (mutex == null)
+				mutex = new Mutex();
+			if (seekMutex == null)
+				seekMutex = new Mutex();
 			mutex.acquire();
 
 			decoder = parent.buffer.decoder.clone();
 			standaloneDecoder = decoder != null;
-			if (!standaloneDecoder) decoder = parent.buffer.decoder;
+			if (!standaloneDecoder)
+				decoder = parent.buffer.decoder;
 
 			samples = Int64.toInt(decoder.total());
 
 			bufferLen = STREAM_BUFFER_SAMPLES * parent.buffer.channels * (parent.buffer.bitsPerSample >> 3);
-			if (bufferLen > STREAM_BUFFER_MAX_LENGTH) bufferLen = STREAM_BUFFER_MAX_LENGTH;
+			if (bufferLen > STREAM_BUFFER_MAX_LENGTH)
+				bufferLen = STREAM_BUFFER_MAX_LENGTH;
 
-			if (buffers == null) buffers = AL.genBuffers(STREAM_FLUSH_BUFFERS);
-			if (bufferCurs == null) (bufferCurs = []).resize(STREAM_MAX_BUFFERS);
-			if (bufferLens == null) (bufferLens = []).resize(STREAM_MAX_BUFFERS);
-			
+			if (buffers == null)
+				buffers = AL.genBuffers(STREAM_FLUSH_BUFFERS);
+			if (bufferCurs == null)
+				(bufferCurs = []).resize(STREAM_MAX_BUFFERS);
+			if (bufferLens == null)
+				(bufferLens = []).resize(STREAM_MAX_BUFFERS);
+
 			(bufferViews = []).resize(STREAM_MAX_BUFFERS);
 
 			var i = bufferViewPool.length, n = 0, data:ArrayBufferView;
@@ -333,7 +373,8 @@ class NativeAudioSource
 
 			while (n < STREAM_MAX_BUFFERS)
 			{
-				if ((data = bufferViewPool.pop()) == null) data = new UInt8Array(bufferLen);
+				if ((data = bufferViewPool.pop()) == null)
+					data = new UInt8Array(bufferLen);
 				else
 				{
 					data.buffer = new ArrayBuffer(bufferLen);
@@ -343,7 +384,8 @@ class NativeAudioSource
 			}
 
 			// Initialize the openal buffers first by allocating, before processing them.
-			for (i in 0...STREAM_FLUSH_BUFFERS) AL.bufferData(buffers[i], format, bufferViews[i], bufferLen, parent.buffer.sampleRate);
+			for (i in 0...STREAM_FLUSH_BUFFERS)
+				AL.bufferData(buffers[i], format, bufferViews[i], bufferLen, parent.buffer.sampleRate);
 
 			nextBuffer = 0;
 
@@ -374,7 +416,8 @@ class NativeAudioSource
 			loaded = buffer != null;
 			streamed = false;
 
-			if (loaded) AL.sourcei(source, AL.BUFFER, buffer);
+			if (loaded)
+				AL.sourcei(source, AL.BUFFER, buffer);
 		}
 		else
 		{
@@ -409,13 +452,16 @@ class NativeAudioSource
 				AL.sourceUnqueueBuffers(source, AL.getSourcei(source, AL.BUFFERS_QUEUED));
 				queuedBuffers = filledBuffers = 0;
 
-				if (standaloneDecoder) decoder.dispose();
+				if (standaloneDecoder)
+					decoder.dispose();
 				standaloneDecoder = false;
 				decoder = null;
 
 				if (bufferViews != null)
 				{
-					for (data in bufferViews) if (bufferViewPool.length < POOL_MAX_BUFFERS) bufferViewPool.push(data);
+					for (data in bufferViews)
+						if (bufferViewPool.length < POOL_MAX_BUFFERS)
+							bufferViewPool.push(data);
 					bufferViews = null;
 				}
 
@@ -425,7 +471,8 @@ class NativeAudioSource
 			{
 				AL.sourcei(source, AL.BUFFER, AL.NONE);
 
-				if (standaloneBuffer) AL.deleteBuffer(buffer);
+				if (standaloneBuffer)
+					AL.deleteBuffer(buffer);
 				standaloneBuffer = false;
 				buffer = null;
 			}
@@ -433,13 +480,15 @@ class NativeAudioSource
 			streamed = loaded = false;
 		}
 
-		if (loopPoints != null) loopPoints[0] = loopPoints[1] = 0;
+		if (loopPoints != null)
+			loopPoints[0] = loopPoints[1] = 0;
 		pauseSample = 0;
 	}
 
 	public function play():Void
 	{
-		if (!loaded || playing) return;
+		if (!loaded || playing)
+			return;
 
 		playing = true;
 		if (prepared)
@@ -451,7 +500,8 @@ class NativeAudioSource
 			queueBuffers();
 			AL.sourcePlay(source);
 
-			if (streamed && !streamEnded) resumeStream(false, true);
+			if (streamed && !streamEnded)
+				resumeStream(false, true);
 		}
 		else
 		{
@@ -461,10 +511,12 @@ class NativeAudioSource
 
 	public function pause():Void
 	{
-		if (!loaded) return;
+		if (!loaded)
+			return;
 
 		stopTimer();
-		if (streamed) stopStream(false);
+		if (streamed)
+			stopStream(false);
 
 		pauseSample = getCurrentSampleOffset();
 		playing = false;
@@ -475,12 +527,15 @@ class NativeAudioSource
 
 	public function prepare(time:Float):Void
 	{
-		if (!loaded) return;
+		if (!loaded)
+			return;
 
 		var sampleOffset = Std.int((time + parent.offset) / 1000 * parent.buffer.sampleRate);
-		if (sampleOffset < 0) sampleOffset = 0;
+		if (sampleOffset < 0)
+			sampleOffset = 0;
 
-		if (prepared && pauseSample == sampleOffset) return;
+		if (prepared && pauseSample == sampleOffset)
+			return;
 
 		playing = false;
 		pauseSample = sampleOffset;
@@ -510,7 +565,8 @@ class NativeAudioSource
 		{
 			pauseSample = 0;
 
-			if (streamed) stopStream(false);
+			if (streamed)
+				stopStream(false);
 			AL.sourceStop(source);
 		}
 	}
@@ -525,7 +581,8 @@ class NativeAudioSource
 			pauseSample = 0;
 
 			stopTimer();
-			if (streamed) stopStream(false);
+			if (streamed)
+				stopStream(false);
 			AL.sourceStop(source);
 		}
 	}
@@ -536,8 +593,10 @@ class NativeAudioSource
 		var idx = playingAudios.indexOf(this);
 		if (idx != -1)
 		{
-			if (playingAudios.length == 1) Application.current.onUpdate.remove(timerHandler);
-			else playingAudios[idx] = playingAudios[playingAudios.length - 1];
+			if (playingAudios.length == 1)
+				Application.current.onUpdate.remove(timerHandler);
+			else
+				playingAudios[idx] = playingAudios[playingAudios.length - 1];
 			playingAudios.pop();
 		}
 	}
@@ -546,7 +605,8 @@ class NativeAudioSource
 	{
 		if (!playingAudios.contains(this))
 		{
-			if (!Application.current.onUpdate.has(timerHandler)) Application.current.onUpdate.add(timerHandler);
+			if (!Application.current.onUpdate.has(timerHandler))
+				Application.current.onUpdate.add(timerHandler);
 			playingAudios.push(this);
 		}
 
@@ -555,19 +615,24 @@ class NativeAudioSource
 
 	private static function timerHandler(_):Void
 	{
-		var timer = AudioManager.getTimer(), i = playingAudios.length, backend:NativeAudioSource;
+		var timer = AudioManager.getTimer(),
+			i = playingAudios.length,
+			backend:NativeAudioSource;
 
 		while (i-- > 0)
 		{
 			if ((backend = playingAudios[i]) == null)
 			{
-				if (playingAudios.length == 1) Application.current.onUpdate.remove(timerHandler);
-				else playingAudios[i] = playingAudios[playingAudios.length - 1];
+				if (playingAudios.length == 1)
+					Application.current.onUpdate.remove(timerHandler);
+				else
+					playingAudios[i] = playingAudios[playingAudios.length - 1];
 				playingAudios.pop();
 
 				continue;
 			}
-			else if (timer < backend.timeEnd) continue;
+			else if (timer < backend.timeEnd)
+				continue;
 
 			if (backend.streamed)
 			{
@@ -629,7 +694,8 @@ class NativeAudioSource
 					fallback();
 				}
 
-				if (--loops == 0) AL.sourcei(source, AL.LOOPING, AL.FALSE);
+				if (--loops == 0)
+					AL.sourcei(source, AL.LOOPING, AL.FALSE);
 			}
 		}
 		else
@@ -638,7 +704,8 @@ class NativeAudioSource
 			playing = false;
 			pauseSample = 0;
 			stopTimer();
-			if (streamed) stopStream(false);
+			if (streamed)
+				stopStream(false);
 		}
 
 		parent.onComplete.dispatch();
@@ -647,8 +714,10 @@ class NativeAudioSource
 	// Get & Set Methods
 	public function getCurrentTime():Float
 	{
-		if (loaded) return (getCurrentSampleOffset() * 1000.0 / parent.buffer.sampleRate) - parent.offset;
-		else return 0;
+		if (loaded)
+			return (getCurrentSampleOffset() * 1000.0 / parent.buffer.sampleRate) - parent.offset;
+		else
+			return 0;
 	}
 
 	private function getCurrentSampleOffset():Int
@@ -673,12 +742,14 @@ class NativeAudioSource
 			if (queuedBuffers == 0)
 			{
 				sampleOffset = pauseSample;
-				if (filledBuffers > 0) sampleOffset += STREAM_BUFFER_SAMPLES;
+				if (filledBuffers > 0)
+					sampleOffset += STREAM_BUFFER_SAMPLES;
 			}
 			else
 			{
 				sampleOffset = AL.getSourcei(source, AL.SAMPLE_OFFSET) + bufferCurs[STREAM_MAX_BUFFERS - queuedBuffers];
-				if (AL.getSourcei(source, AL.SOURCE_STATE) == AL.STOPPED) sampleOffset += STREAM_BUFFER_SAMPLES;
+				if (AL.getSourcei(source, AL.SOURCE_STATE) == AL.STOPPED)
+					sampleOffset += STREAM_BUFFER_SAMPLES;
 			}
 			seekMutex.release();
 		}
@@ -689,15 +760,19 @@ class NativeAudioSource
 
 		if (loops > streamLoops && sampleOffset >= loopPoints[1])
 		{
-			if (loopPoints[0] >= loopPoints[1]) return loopPoints[0];
-			else return ((sampleOffset - loopPoints[0]) % (loopPoints[1] - loopPoints[0])) + loopPoints[0];
+			if (loopPoints[0] >= loopPoints[1])
+				return loopPoints[0];
+			else
+				return ((sampleOffset - loopPoints[0]) % (loopPoints[1] - loopPoints[0])) + loopPoints[0];
 		}
-		else return sampleOffset;
+		else
+			return sampleOffset;
 	}
 
 	public function setCurrentTime(value:Float):Float
 	{
-		if (!loaded) return 0;
+		if (!loaded)
+			return 0;
 
 		setCurrentSampleOffset(Std.int((value + parent.offset) / 1000 * parent.buffer.sampleRate));
 		return value;
@@ -734,8 +809,10 @@ class NativeAudioSource
 
 				AL.sourcePlay(source);
 
-				if (streamEnded) stopStream(true);
-				else resumeStream(true, true);
+				if (streamEnded)
+					stopStream(true);
+				else
+					resumeStream(true, true);
 
 				mutex.release();
 			}
@@ -767,13 +844,16 @@ class NativeAudioSource
 
 	public function getGain():Float
 	{
-		if (source != null) return AL.getSourcef(source, AL.GAIN);
-		else return 1;
+		if (source != null)
+			return AL.getSourcef(source, AL.GAIN);
+		else
+			return 1;
 	}
 
 	public function setGain(value:Float):Float
 	{
-		if (source != null) AL.sourcef(source, AL.GAIN, value);
+		if (source != null)
+			AL.sourcef(source, AL.GAIN, value);
 		return value;
 	}
 
@@ -782,17 +862,20 @@ class NativeAudioSource
 		if (source != null && AudioManager.__latencyExtSupported)
 		{
 			var offsets = AL.getSourcedvSOFT(source, AL.SEC_OFFSET_LATENCY_SOFT, 2);
-			if (offsets != null) return offsets[1] * 1000.0;
+			if (offsets != null)
+				return offsets[1] * 1000.0;
 		}
 		return 0;
 	}
 
 	public function getLength():Float
 	{
-		if (!loaded) return 0;
+		if (!loaded)
+			return 0;
 
 		var length = loopPoints[1] * 1000.0 / parent.buffer.sampleRate;
-		if (length <= parent.offset) return 0;
+		if (length <= parent.offset)
+			return 0;
 		return length - parent.offset;
 	}
 
@@ -801,23 +884,30 @@ class NativeAudioSource
 		if (loaded)
 		{
 			var endSample = Std.int((value + parent.offset) / 1000 * parent.buffer.sampleRate);
-			if (endSample <= 0 || endSample >= samples) loopPoints[1] = samples;
-			else loopPoints[1] = endSample;
+			if (endSample <= 0 || endSample >= samples)
+				loopPoints[1] = samples;
+			else
+				loopPoints[1] = endSample;
 
-			if (loops > streamLoops) updateLoopPoints();
-			else AL.sourcei(source, AL.LOOPING, AL.FALSE);
+			if (loops > streamLoops)
+				updateLoopPoints();
+			else
+				AL.sourcei(source, AL.LOOPING, AL.FALSE);
 
-			if (playing) resetTimer((endSample - getCurrentSampleOffset()) * 1000.0 / parent.buffer.sampleRate / getPitch());
+			if (playing)
+				resetTimer((endSample - getCurrentSampleOffset()) * 1000.0 / parent.buffer.sampleRate / getPitch());
 		}
 		return value;
 	}
 
 	public function getLoopTime():Float
 	{
-		if (!loaded) return 0;
+		if (!loaded)
+			return 0;
 
 		var loopTime = loopPoints[0] * 1000.0 / parent.buffer.sampleRate;
-		if (loopTime <= parent.offset) return 0;
+		if (loopTime <= parent.offset)
+			return 0;
 		return loopTime - parent.offset;
 	}
 
@@ -826,12 +916,17 @@ class NativeAudioSource
 		if (loaded)
 		{
 			var loopSample = Std.int((value + parent.offset) / 1000 * parent.buffer.sampleRate);
-			if (loopSample < 0) loopPoints[0] = 0;
-			else if (loopSample > samples) loopPoints[0] = samples;
-			else loopPoints[0] = loopSample;
+			if (loopSample < 0)
+				loopPoints[0] = 0;
+			else if (loopSample > samples)
+				loopPoints[0] = samples;
+			else
+				loopPoints[0] = loopSample;
 
-			if (loops > streamLoops) updateLoopPoints();
-			else AL.sourcei(source, AL.LOOPING, AL.FALSE);
+			if (loops > streamLoops)
+				updateLoopPoints();
+			else
+				AL.sourcei(source, AL.LOOPING, AL.FALSE);
 		}
 		return value;
 	}
@@ -846,8 +941,10 @@ class NativeAudioSource
 		loops = value;
 		if (loaded)
 		{
-			if (value > streamLoops) updateLoopPoints();
-			else AL.sourcei(source, AL.LOOPING, AL.FALSE);
+			if (value > streamLoops)
+				updateLoopPoints();
+			else
+				AL.sourcei(source, AL.LOOPING, AL.FALSE);
 		}
 		return value;
 	}
@@ -861,13 +958,15 @@ class NativeAudioSource
 		var fixed = sampleOffset >= loopPoints[1];
 		var shouldStop = playing && fixed;
 
-		if (fixed) sampleOffset = loopPoints[0];
+		if (fixed)
+			sampleOffset = loopPoints[0];
 
 		if (streamed)
 		{
 			AL.sourcei(source, AL.LOOPING, AL.FALSE);
 
-			if (shouldStop) stop();
+			if (shouldStop)
+				stop();
 			else if (playing && canLoop && (fixed || streamLoops > 0))
 			{
 				mutex.acquire();
@@ -886,7 +985,8 @@ class NativeAudioSource
 		{
 			if (loopPoints[0] > 0 || loopPoints[1] < samples)
 			{
-				if (!AudioManager.__loopPointsSupported) canLoop = false;
+				if (!AudioManager.__loopPointsSupported)
+					canLoop = false;
 				else
 				{
 					AL.sourceStop(source);
@@ -903,26 +1003,31 @@ class NativeAudioSource
 							canLoop = false;
 						}
 					}
-					if (canLoop) AL.bufferiv(buffer, AL.LOOP_POINTS_SOFT, loopPoints);
+					if (canLoop)
+						AL.bufferiv(buffer, AL.LOOP_POINTS_SOFT, loopPoints);
 					AL.sourcei(source, AL.BUFFER, buffer);
 				}
 			}
 
 			AL.sourcei(source, AL.LOOPING, canLoop ? AL.TRUE : AL.FALSE);
-			if (shouldStop) stop();
-			else setCurrentSampleOffset(sampleOffset);
+			if (shouldStop)
+				stop();
+			else
+				setCurrentSampleOffset(sampleOffset);
 		}
 	}
 
 	public function getPan():Float
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		return position.x;
 	}
 
 	public function setPan(value:Float):Float
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		position.setTo(value, 0, -Math.sqrt(1 - value * value));
 
 		if (source != null)
@@ -964,9 +1069,11 @@ class NativeAudioSource
 	public function setPitch(value:Float):Float
 	{
 		value = Math.max(value, 0);
-		if (source == null || value == AL.getSourcef(source, AL.PITCH)) return value;
+		if (source == null || value == AL.getSourcef(source, AL.PITCH))
+			return value;
 		AL.sourcef(source, AL.PITCH, value);
-		if (playing) resetTimer((loopPoints[1] - getCurrentSampleOffset()) * 1000.0 / parent.buffer.sampleRate / value);
+		if (playing)
+			resetTimer((loopPoints[1] - getCurrentSampleOffset()) * 1000.0 / parent.buffer.sampleRate / value);
 		return value;
 	}
 
@@ -977,13 +1084,15 @@ class NativeAudioSource
 
 	public function getPosition():Vector4
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		return position;
 	}
 
 	public function setPosition(value:Vector4):Vector4
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		position.setTo(value.x, value.y, value.z);
 
 		if (source != null)
@@ -1047,7 +1156,8 @@ class NativeAudioSource
 	{
 		if (decoder.eof || currentPCM >= loopPoints[1])
 		{
-			if (streamEnded = loops <= streamLoops || !decoder.seek(currentPCM = loopPoints[0])) return 0;
+			if (streamEnded = loops <= streamLoops || !decoder.seek(currentPCM = loopPoints[0]))
+				return 0;
 			streamLoops++;
 		}
 
@@ -1087,8 +1197,10 @@ class NativeAudioSource
 			pcm = Int64.toInt(decoder.tell());
 			decoded = readToBufferData(data, pcm);
 
-			if (decoded <= 0) break;
-			else if (filledBuffers < STREAM_MAX_BUFFERS) filledBuffers++;
+			if (decoded <= 0)
+				break;
+			else if (filledBuffers < STREAM_MAX_BUFFERS)
+				filledBuffers++;
 
 			seekMutex.acquire();
 
@@ -1116,12 +1228,15 @@ class NativeAudioSource
 		while (internalQueuedBuffers < STREAM_FLUSH_BUFFERS && internalQueuedBuffers < queuedBuffers)
 		{
 			AL.bufferData(buffers[nextBuffer], format, bufferViews[i], bufferLens[i], parent.buffer.sampleRate);
-			if (AL.getError() != AL.NO_ERROR) break;
+			if (AL.getError() != AL.NO_ERROR)
+				break;
 
 			AL.sourceQueueBuffer(source, buffers[nextBuffer]);
-			if (AL.getError() != AL.NO_ERROR) break;
+			if (AL.getError() != AL.NO_ERROR)
+				break;
 
-			if (++nextBuffer == STREAM_FLUSH_BUFFERS) nextBuffer = 0;
+			if (++nextBuffer == STREAM_FLUSH_BUFFERS)
+				nextBuffer = 0;
 			internalQueuedBuffers++;
 			i++;
 		}
@@ -1140,7 +1255,8 @@ class NativeAudioSource
 			seekMutex.acquire();
 
 			AL.sourceUnqueueBuffers(source, n);
-			if ((queuedBuffers -= n) < 0) queuedBuffers = 0;
+			if ((queuedBuffers -= n) < 0)
+				queuedBuffers = 0;
 
 			seekMutex.release();
 		}
@@ -1152,13 +1268,15 @@ class NativeAudioSource
 		if (!force)
 		{
 			for (i in (STREAM_MAX_BUFFERS - queuedBuffers)...STREAM_MAX_BUFFERS)
-				if (sample >= bufferCurs[i] && sample < bufferCurs[i] + (bufferLens[i] / (parent.buffer.bitsPerSample >> 3) / parent.buffer.channels))
-			{
-				reused = true;
-				queueSampleOffset = sample - bufferCurs[i];
-				skipBuffers(i - STREAM_MAX_BUFFERS + queuedBuffers);
-				if (queuedBuffers >= n) return;
-			}
+				if (sample >= bufferCurs[i]
+					&& sample < bufferCurs[i] + (bufferLens[i] / (parent.buffer.bitsPerSample >> 3) / parent.buffer.channels))
+				{
+					reused = true;
+					queueSampleOffset = sample - bufferCurs[i];
+					skipBuffers(i - STREAM_MAX_BUFFERS + queuedBuffers);
+					if (queuedBuffers >= n)
+						return;
+				}
 		}
 
 		if (!reused)
@@ -1168,8 +1286,10 @@ class NativeAudioSource
 			streamEnded = false;
 			queueSampleOffset = queuedBuffers = filledBuffers = streamLoops = nextBuffer = 0;
 
-			if (sample == 0) decoder.rewind();
-			else decoder.seek(sample);
+			if (sample == 0)
+				decoder.rewind();
+			else
+				decoder.seek(sample);
 		}
 
 		fillBuffers(n);
@@ -1214,7 +1334,8 @@ class NativeAudioSource
 			streamMutex.acquire();
 			i = a;
 
-			if (canProcess = (++processTicks == STREAM_PROCESS_TICKS)) processTicks = 0;
+			if (canProcess = (++processTicks == STREAM_PROCESS_TICKS))
+				processTicks = 0;
 			while (i-- > 0)
 			{
 				backend = streamAudios[i];
@@ -1270,11 +1391,12 @@ class NativeAudioSource
 				if (AL.getSourcei(backend.source, AL.SOURCE_STATE) != AL.PLAYING)
 				{
 					AL.sourcePlay(backend.source);
-					backend.resetTimer((backend.loopPoints[1] - backend.bufferCurs[STREAM_MAX_BUFFERS - backend.queuedBuffers])
-						* 1000.0 / backend.parent.buffer.sampleRate / backend.getPitch());
+					backend.resetTimer((backend.loopPoints[1]
+						- backend.bufferCurs[STREAM_MAX_BUFFERS - backend.queuedBuffers]) * 1000.0 / backend.parent.buffer.sampleRate / backend.getPitch());
 				}
 
-				if (backend.streamEnded && backend.queuedBuffers == AL.getSourcei(backend.source, AL.BUFFERS_QUEUED)) backend.removeStream();
+				if (backend.streamEnded && backend.queuedBuffers == AL.getSourcei(backend.source, AL.BUFFERS_QUEUED))
+					backend.removeStream();
 
 				backend.mutex.release();
 			}
@@ -1296,7 +1418,8 @@ class NativeAudioSource
 	{
 		if (streaming)
 		{
-			if (acquired) pending = true;
+			if (acquired)
+				pending = true;
 			else
 			{
 				mutex.acquire();
@@ -1309,10 +1432,12 @@ class NativeAudioSource
 			if (queueMutex.tryAcquire())
 			{
 				pending = streaming;
-				if (!streaming) queuedStreamAudios.remove(this);
+				if (!streaming)
+					queuedStreamAudios.remove(this);
 				queueMutex.release();
 			}
-			else if (acquired) pending = streaming;
+			else if (acquired)
+				pending = streaming;
 			else
 			{
 				mutex.acquire();
@@ -1338,10 +1463,12 @@ class NativeAudioSource
 			if (queueMutex.tryAcquire())
 			{
 				pending = !streaming;
-				if (pending) queuedStreamAudios.push(this);
+				if (pending)
+					queuedStreamAudios.push(this);
 				queueMutex.release();
 			}
-			else if (acquired) pending = !streaming;
+			else if (acquired)
+				pending = !streaming;
 			else
 			{
 				mutex.acquire();
@@ -1360,13 +1487,16 @@ class NativeAudioSource
 	// Waveform related functions
 	public function getPeaks(offsetMs:Float):Array<Float>
 	{
-		if (peaks == null) peaks = [];
+		if (peaks == null)
+			peaks = [];
 
-		if (loaded && parent.buffer.channels != peaks.length) peaks.resize(parent.buffer.channels);
+		if (loaded && parent.buffer.channels != peaks.length)
+			peaks.resize(parent.buffer.channels);
 
 		if (!playing)
 		{
-			for (i in 0...peaks.length) peaks[i] = 0;
+			for (i in 0...peaks.length)
+				peaks[i] = 0;
 			return peaks;
 		}
 
@@ -1387,17 +1517,22 @@ class NativeAudioSource
 		var samplesToRead = parent.buffer.sampleRate >> 4;
 		readTimeDomainData(function(byte:Int, channel:Int):Void
 		{
-			if (byte > maxs[channel]) maxs[channel] = byte;
-			else if (byte < mins[channel]) mins[channel] = byte;
-		}, samplesToRead, Std.int(offsetMs / 1000 * parent.buffer.sampleRate) - samplesToRead);
+			if (byte > maxs[channel])
+				maxs[channel] = byte;
+			else if (byte < mins[channel])
+				mins[channel] = byte;
+		}, samplesToRead,
+			Std.int(offsetMs / 1000 * parent.buffer.sampleRate) - samplesToRead);
 
-		for (i in 0...parent.buffer.channels) peaks[i] = (maxs[i] - mins[i]) / byteSize;
+		for (i in 0...parent.buffer.channels)
+			peaks[i] = (maxs[i] - mins[i]) / byteSize;
 		return peaks;
 	}
 
 	public function getFloatTimeDomainData(array:Float32Array, size:Int, channel:Int, offset:Int):Int
 	{
-		if (!playing || array == null) return 0;
+		if (!playing || array == null)
+			return 0;
 
 		var valueSize = 1 << (parent.buffer.bitsPerSample - 1);
 		var channelToNext = parent.buffer.channels - 1, i = 0, v = 0, func:Int->Int->Void;
@@ -1408,10 +1543,13 @@ class NativeAudioSource
 			{
 				if (i < array.length)
 				{
-					if (signalChannel == 0) v = idiv(signal, parent.buffer.channels);
-					else v += idiv(signal, parent.buffer.channels);
+					if (signalChannel == 0)
+						v = idiv(signal, parent.buffer.channels);
+					else
+						v += idiv(signal, parent.buffer.channels);
 
-					if (signalChannel == channelToNext) array[i++] = v / valueSize;
+					if (signalChannel == channelToNext)
+						array[i++] = v / valueSize;
 				}
 			}
 		}
@@ -1421,8 +1559,10 @@ class NativeAudioSource
 			{
 				if (i < array.length)
 				{
-					if (signalChannel == channel) v = signal;
-					if (signalChannel == channelToNext) array[i++] = v / valueSize;
+					if (signalChannel == channel)
+						v = signal;
+					if (signalChannel == channelToNext)
+						array[i++] = v / valueSize;
 				}
 			}
 		}
@@ -1433,7 +1573,8 @@ class NativeAudioSource
 
 	public function getByteTimeDomainData(array:UInt8Array, size:Int, channel:Int, offset:Int):Int
 	{
-		if (!playing || array == null) return 0;
+		if (!playing || array == null)
+			return 0;
 
 		var valueDiv = 1 << (parent.buffer.bitsPerSample - 8);
 		var channelToNext = parent.buffer.channels - 1, i = 0, v = 0, func:Int->Int->Void;
@@ -1444,13 +1585,17 @@ class NativeAudioSource
 			{
 				if (i < array.length)
 				{
-					if (signalChannel == 0) v = idiv(signal, parent.buffer.channels);
-					else v += idiv(signal, parent.buffer.channels);
+					if (signalChannel == 0)
+						v = idiv(signal, parent.buffer.channels);
+					else
+						v += idiv(signal, parent.buffer.channels);
 
 					if (signalChannel == channelToNext)
 					{
-						if (v < 0) array[i++] = idiv(v, valueDiv) + 0x100;
-						else array[i++] = idiv(v, valueDiv);
+						if (v < 0)
+							array[i++] = idiv(v, valueDiv) + 0x100;
+						else
+							array[i++] = idiv(v, valueDiv);
 					}
 				}
 			}
@@ -1461,11 +1606,14 @@ class NativeAudioSource
 			{
 				if (i < array.length)
 				{
-					if (signalChannel == channel) v = signal;
+					if (signalChannel == channel)
+						v = signal;
 					if (signalChannel == channelToNext)
 					{
-						if (v < 0) array[i++] = idiv(v, valueDiv) + 0x100;
-						else array[i++] = idiv(v, valueDiv);
+						if (v < 0)
+							array[i++] = idiv(v, valueDiv) + 0x100;
+						else
+							array[i++] = idiv(v, valueDiv);
 					}
 				}
 			}
@@ -1491,7 +1639,8 @@ class NativeAudioSource
 		var i = 0, buffer:ArrayBuffer, bufferLen:Int;
 		if (streamed)
 		{
-			if (filledBuffers == 0) return;
+			if (filledBuffers == 0)
+				return;
 			mutex.acquire();
 
 			i = STREAM_MAX_BUFFERS - queuedBuffers;
@@ -1511,24 +1660,29 @@ class NativeAudioSource
 		{
 			if (size < pos)
 			{
-				if (streamed) mutex.release();
+				if (streamed)
+					mutex.release();
 				return;
 			}
 
 			size -= pos;
-			do {
-				if (i == 0) pos = 0;
+			do
+			{
+				if (i == 0)
+					pos = 0;
 				else
 				{
 					buffer = bufferViews[--i].buffer;
 					bufferLen = bufferLens[i];
 					pos += bufferLen;
 				}
-			} while (pos < 0);
+			}
+			while (pos < 0);
 		}
 		else if (pos >= bufferLen)
 		{
-			if (!streamed) return;
+			if (!streamed)
+				return;
 
 			do
 			{
@@ -1541,7 +1695,8 @@ class NativeAudioSource
 				pos -= bufferLen;
 				buffer = bufferViews[i].buffer;
 				bufferLen = bufferLens[i];
-			} while (pos >= bufferLen);
+			}
+			while (pos >= bufferLen);
 		}
 
 		var c = 0;
@@ -1552,7 +1707,8 @@ class NativeAudioSource
 				case 2: ArrayBufferIO.getInt16(buffer, pos);
 				case 3:
 					// make use of the unused variable from here.
-					if ((offsetSample = ArrayBufferIO.getUint16(buffer, pos) | (buffer.get(pos + 2) << 16)) & 0x800000 != 0) offsetSample -= 0x1000000;
+					if ((offsetSample = ArrayBufferIO.getUint16(buffer, pos) | (buffer.get(pos + 2) << 16)) & 0x800000 != 0)
+						offsetSample -= 0x1000000;
 					offsetSample;
 				case 4: ArrayBufferIO.getInt32(buffer, pos);
 				default: ArrayBufferIO.getInt8(buffer, pos);
@@ -1561,7 +1717,8 @@ class NativeAudioSource
 			pos += byteRate;
 			if (pos >= bufferLen)
 			{
-				if (!streamed || ++i >= bufferLens.length || --size == 0) break;
+				if (!streamed || ++i >= bufferLens.length || --size == 0)
+					break;
 
 				c = pos = 0;
 				buffer = bufferViews[i].buffer;
@@ -1576,7 +1733,8 @@ class NativeAudioSource
 			}
 		}
 
-		if (streamed) mutex.release();
+		if (streamed)
+			mutex.release();
 	}
 
 	// Real-time audio effects
@@ -1588,11 +1746,12 @@ class NativeAudioSource
 	public function updateEffect(index:Int):Void
 	{
 		if (source != null)
-		@:privateAccess
+			@:privateAccess
 		{
 			var effect = parent.__effects[index];
 			AL.source3i(source, AL.AUXILIARY_SEND_FILTER, effect.__alAux, index, effect.__alFilter);
-			if (effect.__alFilter != null) AL.sourcei(source, AL.DIRECT_FILTER, effect.__alFilter);
+			if (effect.__alFilter != null)
+				AL.sourcei(source, AL.DIRECT_FILTER, effect.__alFilter);
 		}
 	}
 
@@ -1600,10 +1759,11 @@ class NativeAudioSource
 	{
 		if (source != null)
 		{
-			//AL.source3i(source, AL.AUXILIARY_SEND_FILTER, AL.EFFECTSLOT_NULL, index, AL.FILTER_NULL);
+			// AL.source3i(source, AL.AUXILIARY_SEND_FILTER, AL.EFFECTSLOT_NULL, index, AL.FILTER_NULL);
 			AL.removeSend(source, index);
 		}
 	}
 
-	static inline function idiv(num:Int, denom:Int):Int return #if (cpp && !cppia) cpp.NativeMath.idiv(num, denom) #else Std.int(num / denom) #end;
+	static inline function idiv(num:Int, denom:Int):Int
+		return #if (cpp && !cppia) cpp.NativeMath.idiv(num, denom) #else Std.int(num / denom) #end;
 }

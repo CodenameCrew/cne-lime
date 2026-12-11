@@ -3,6 +3,7 @@ package lime._internal.backend.native;
 import haxe.io.Bytes;
 import haxe.io.BytesBuffer;
 import haxe.Timer;
+
 import lime.app.Future;
 import lime.app.Promise;
 import lime.net.curl.CURL;
@@ -15,6 +16,7 @@ import lime.net.HTTPRequestHeader;
 import lime.net.HTTPRequestMethod;
 import lime.system.ThreadPool;
 import lime.system.WorkOutput;
+
 #if sys
 import sys.thread.Deque;
 #end
@@ -102,7 +104,8 @@ class NativeHTTPRequest
 		{
 			for (key in parent.formData.keys())
 			{
-				if (query.length > 0) query += "&";
+				if (query.length > 0)
+					query += "&";
 				query += StringTools.urlEncode(key) + "=" + StringTools.urlEncode(Std.string(parent.formData.get(key)));
 			}
 
@@ -127,7 +130,8 @@ class NativeHTTPRequest
 				}
 			}
 
-			if (data != null && data.length == 0) data = null;
+			if (data != null && data.length == 0)
+				data = null;
 		}
 
 		curl.setOption(URL, uri);
@@ -298,7 +302,8 @@ class NativeHTTPRequest
 				multiInstances.set(curl, this);
 
 				#if (cpp || hl)
-				if (multiAddHandle == null) multiAddHandle = new Deque<CURL>();
+				if (multiAddHandle == null)
+					multiAddHandle = new Deque<CURL>();
 				multiAddHandle.add(curl);
 				#end
 
@@ -350,7 +355,8 @@ class NativeHTTPRequest
 		return promise.future;
 	}
 
-	private function buildBuffer()	{
+	private function buildBuffer()
+	{
 		bytes = buffer.getBytes();
 		return bytes;
 	}
@@ -370,10 +376,14 @@ class NativeHTTPRequest
 	{
 		if (upnow > writeBytesLoaded || dlnow > writeBytesLoaded || uptotal > writeBytesTotal || dltotal > writeBytesTotal)
 		{
-			if (upnow > writeBytesLoaded) writeBytesLoaded = Std.int(upnow);
-			if (dlnow > writeBytesLoaded) writeBytesLoaded = Std.int(dlnow);
-			if (uptotal > writeBytesTotal) writeBytesTotal = Std.int(uptotal);
-			if (dltotal > writeBytesTotal) writeBytesTotal = Std.int(dltotal);
+			if (upnow > writeBytesLoaded)
+				writeBytesLoaded = Std.int(upnow);
+			if (dlnow > writeBytesLoaded)
+				writeBytesLoaded = Std.int(dlnow);
+			if (uptotal > writeBytesTotal)
+				writeBytesTotal = Std.int(uptotal);
+			if (dltotal > writeBytesTotal)
+				writeBytesTotal = Std.int(dltotal);
 
 			// Wrong thread
 			// promise.progress (bytesLoaded, bytesTotal);
@@ -412,13 +422,12 @@ class NativeHTTPRequest
 
 		if (instance.bytes != null)
 		{
-			output.sendProgress(
-				{
-					instance: instance,
-					promise: instance.promise,
-					bytesLoaded: instance.bytes.length,
-					bytesTotal: instance.bytes.length
-				});
+			output.sendProgress({
+				instance: instance,
+				promise: instance.promise,
+				bytesLoaded: instance.bytes.length,
+				bytesTotal: instance.bytes.length
+			});
 			output.sendComplete({instance: instance, promise: instance.promise, result: instance.bytes});
 		}
 		else
@@ -430,7 +439,8 @@ class NativeHTTPRequest
 	private static function localThreadPool_onComplete(state:{instance:NativeHTTPRequest, promise:Promise<Bytes>, result:Bytes}):Void
 	{
 		var promise:Promise<Bytes> = state.promise;
-		if (promise.isError) return;
+		if (promise.isError)
+			return;
 		promise.complete(state.result);
 
 		var instance = state.instance;
@@ -471,7 +481,8 @@ class NativeHTTPRequest
 		}):Void
 	{
 		var promise:Promise<Bytes> = state.promise;
-		if (promise.isComplete || promise.isError) return;
+		if (promise.isComplete || promise.isError)
+			return;
 		promise.progress(state.bytesLoaded, state.bytesTotal);
 	}
 
@@ -481,7 +492,8 @@ class NativeHTTPRequest
 		{
 			#if (cpp || hl)
 			var curl = multiAddHandle.pop(false);
-			if (curl != null) multi.addHandle(curl);
+			if (curl != null)
+				multi.addHandle(curl);
 			#end
 
 			var code = multi.wait(1000);

@@ -28,12 +28,14 @@ class DefineMacro
 				if (Context.defined("ios") || Context.defined("android"))
 				{
 					Compiler.define("mobile");
-					if (cffi) Compiler.define("lime-opengles");
+					if (cffi)
+						Compiler.define("lime-opengles");
 				}
 				else
 				{
 					Compiler.define("desktop");
-					if (cffi) Compiler.define("lime-opengl");
+					if (cffi)
+						Compiler.define("lime-opengl");
 				}
 
 				if (cffi)

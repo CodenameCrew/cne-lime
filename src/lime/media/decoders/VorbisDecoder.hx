@@ -3,9 +3,9 @@ package lime.media.decoders;
 #if (!lime_doc_gen || lime_vorbis)
 import haxe.Int64;
 import haxe.io.Bytes;
+
 import lime.utils.ArrayBuffer;
 import lime.media.AudioDecoder;
-
 #if (lime_cffi && lime_vorbis)
 import lime._internal.backend.native.NativeCFFI;
 import lime.media.vorbis.VorbisFile;
@@ -26,7 +26,8 @@ class VorbisDecoder extends AudioDecoder
 	{
 		#if (lime_cffi && lime_vorbis)
 		var handle = NativeCFFI.lime_vorbis_file_from_bytes(bytes);
-		if (handle == null) return null;
+		if (handle == null)
+			return null;
 
 		var decoder = new VorbisDecoder(handle);
 		decoder.__bytes = bytes;
@@ -40,7 +41,8 @@ class VorbisDecoder extends AudioDecoder
 	{
 		#if (lime_cffi && lime_vorbis)
 		var handle = NativeCFFI.lime_vorbis_file_from_file(path);
-		if (handle == null) return null;
+		if (handle == null)
+			return null;
 
 		var decoder = new VorbisDecoder(handle);
 		decoder.__path = path;
@@ -88,7 +90,8 @@ class VorbisDecoder extends AudioDecoder
 	{
 		super.dispose();
 		#if (lime_cffi && lime_vorbis)
-		if (handle != null) NativeCFFI.lime_vorbis_file_clear(handle);
+		if (handle != null)
+			NativeCFFI.lime_vorbis_file_clear(handle);
 		#end
 		handle = null;
 	}
@@ -96,8 +99,10 @@ class VorbisDecoder extends AudioDecoder
 	override function clone():VorbisDecoder
 	{
 		#if (lime_cffi && lime_vorbis)
-		if (__path != null) return VorbisDecoder.fromFile(__path);
-		else if (__bytes != null) return VorbisDecoder.fromBytes(__bytes);
+		if (__path != null)
+			return VorbisDecoder.fromFile(__path);
+		else if (__bytes != null)
+			return VorbisDecoder.fromBytes(__bytes);
 		#end
 		return null;
 	}

@@ -3,6 +3,7 @@ package lime.media;
 import haxe.Int64;
 import haxe.io.Path;
 import haxe.io.Input;
+
 import lime._internal.backend.native.NativeCFFI;
 import lime._internal.format.Base64;
 import lime.app.Future;
@@ -22,9 +23,11 @@ import lime.media.decoders.VorbisDecoder;
 #if lime_howlerjs
 import lime.media.howlerjs.Howl;
 #end
+
 #if (js && html5)
 import js.lib.Promise as JSPromise;
 import js.html.audio.AudioBuffer as JSAudioBuffer;
+
 // import js.html.Audio;
 #end
 #if sys
@@ -39,7 +42,6 @@ import sys.io.FileSeek;
 #if hl
 @:keep
 #end
-
 /**
 	The `AudioBuffer` class represents a buffer of audio data that can be played back using an `AudioSource`.
 	It supports a variety of audio formats and platforms, providing a consistent API for loading and managing audio data.
@@ -96,10 +98,9 @@ class AudioBuffer
 	private static function __init__()
 	{
 		var p = untyped AudioBuffer.prototype;
-		untyped Object.defineProperties(p,
-			{
-				"src": {get: p.get_src, set: p.set_src}
-			});
+		untyped Object.defineProperties(p, {
+			"src": {get: p.get_src, set: p.set_src}
+		});
 	}
 	#end
 
@@ -116,15 +117,18 @@ class AudioBuffer
 		__isDisposed = true;
 
 		#if (lime_cffi && !macro)
-		if (decoder != null) decoder.dispose();
+		if (decoder != null)
+			decoder.dispose();
 		decoder = null;
 		#end
 		#if (js && html5 && lime_howlerjs)
-		if (__srcHowl != null) __srcHowl.unload();
+		if (__srcHowl != null)
+			__srcHowl.unload();
 		__srcHowl = null;
 		#end
 		#if lime_openal
-		if (__srcBuffer != null) AL.deleteBuffer(__srcBuffer);
+		if (__srcBuffer != null)
+			AL.deleteBuffer(__srcBuffer);
 		__srcBuffer = null;
 		#end
 		#if lime_vorbis
@@ -138,10 +142,12 @@ class AudioBuffer
 	public function load()
 	{
 		#if (js && html5 && lime_howlerjs)
-		if (__srcHowl == null || bitsPerSample > 0) return;
+		if (__srcHowl == null || bitsPerSample > 0)
+			return;
 		loadAsync();
 		#elseif (lime_cffi && !macro)
-		if (decoder == null) return;
+		if (decoder == null)
+			return;
 
 		// OpenAL can only play 8 or 16 bits per sample audio.
 		var word = decoder.bitsPerSample > 16 ? 2 : decoder.bitsPerSample >> 3;
@@ -165,19 +171,23 @@ class AudioBuffer
 		#if (js && html5 && lime_howlerjs)
 		if (__srcHowl == null)
 		{
-			if (onError != null) onError("No Howl to load");
-			else if (onLoad != null) onLoad(this);
+			if (onError != null)
+				onError("No Howl to load");
+			else if (onLoad != null)
+				onLoad(this);
 			return;
 		}
 		else if (bitsPerSample > 0)
 		{
-			if (onLoad != null) onLoad(this);
+			if (onLoad != null)
+				onLoad(this);
 			return;
 		}
 
 		inline function triggerOnLoad()
 		{
-			if (untyped __srcHowl._buffer) __srcAudioBuffer = untyped __srcHowl._buffer;
+			if (untyped __srcHowl._buffer)
+				__srcAudioBuffer = untyped __srcHowl._buffer;
 			if (__srcAudioBuffer != null)
 			{
 				channels = __srcAudioBuffer.numberOfChannels;
@@ -185,7 +195,8 @@ class AudioBuffer
 			}
 			bitsPerSample = 32;
 
-			if (onLoad != null) onLoad(this);
+			if (onLoad != null)
+				onLoad(this);
 		}
 
 		if (untyped __srcHowl._state == 'loaded')
@@ -197,14 +208,16 @@ class AudioBuffer
 			__srcHowl.on("load", function() triggerOnLoad());
 			__srcHowl.on("loaderror", function(id, msg)
 			{
-				if (onError != null) onError(msg);
-				else if (onLoad != null) onLoad(this);
+				if (onError != null)
+					onError(msg);
+				else if (onLoad != null)
+					onLoad(this);
 			});
 			__srcHowl.load();
 		}
-
 		#elseif (lime_cffi && !macro)
-		if (decoder == null) return;
+		if (decoder == null)
+			return;
 
 		// OpenAL can only play 8 or 16 bits per sample audio.
 		var word = decoder.bitsPerSample > 16 ? 2 : decoder.bitsPerSample >> 3;
@@ -214,7 +227,8 @@ class AudioBuffer
 		sampleRate = decoder.sampleRate;
 
 		data = new UInt8Array(Int64.toInt(decoder.total() * channels * word));
-		new Future<AudioBuffer>(() -> {
+		new Future<AudioBuffer>(() ->
+		{
 			decoder.decode(data.buffer, 0, data.byteLength, word);
 			return this;
 		}, true).onComplete(onLoad);
@@ -231,7 +245,8 @@ class AudioBuffer
 	**/
 	public static function fromBase64(base64String:String, ?stream:Bool #if (js && html5 && lime_howlerjs), ?howlHtml5 = false #end):AudioBuffer
 	{
-		if (base64String == null) return null;
+		if (base64String == null)
+			return null;
 
 		#if (js && html5 && lime_howlerjs)
 		// if base64String doesn't contain codec data, add it.
@@ -239,14 +254,18 @@ class AudioBuffer
 		{
 			final bytes = Base64.decode(base64String);
 			final codec = __getCodecFromBytes(bytes);
-			if (codec != null) base64String = "data:" + codec.toHTML5() + ";base64," + base64String;
+			if (codec != null)
+				base64String = "data:" + codec.toHTML5() + ";base64," + base64String;
 		}
 
 		var audioBuffer = new AudioBuffer();
 
-		if (howlHtml5) stream = true;
-		else if (stream) howlHtml5 = true;
-		else if (stream == null) stream = false;
+		if (howlHtml5)
+			stream = true;
+		else if (stream)
+			howlHtml5 = true;
+		else if (stream == null)
+			stream = false;
 
 		audioBuffer.__srcHowl = new Howl({src: [base64String], html5: #if force_html5_audio true #else howlHtml5 #end, preload: !stream});
 		audioBuffer.load();
@@ -274,14 +293,18 @@ class AudioBuffer
 	**/
 	public static function fromBytes(bytes:Bytes, ?stream:Bool #if (js && html5 && lime_howlerjs), ?howlHtml5 = false #end):AudioBuffer
 	{
-		if (bytes == null) return null;
+		if (bytes == null)
+			return null;
 
 		#if (js && html5 && lime_howlerjs)
 		var audioBuffer = new AudioBuffer();
 
-		if (howlHtml5) stream = true;
-		else if (stream) howlHtml5 = true;
-		else if (stream == null) stream = false;
+		if (howlHtml5)
+			stream = true;
+		else if (stream)
+			howlHtml5 = true;
+		else if (stream == null)
+			stream = false;
 
 		audioBuffer.__srcHowl = new Howl({src: [bytes.getData()], html5: #if force_html5_audio true #else howlHtml5 #end, preload: !stream});
 		audioBuffer.load();
@@ -364,14 +387,18 @@ class AudioBuffer
 	**/
 	public static function fromFile(path:String, ?stream:Bool #if (js && html5 && lime_howlerjs), ?howlHtml5 = false #end):AudioBuffer
 	{
-		if (path == null) return null;
+		if (path == null)
+			return null;
 
 		#if (js && html5 && lime_howlerjs)
 		var audioBuffer = new AudioBuffer();
 
-		if (howlHtml5) stream = true;
-		else if (stream) howlHtml5 = true;
-		else if (stream == null) stream = false;
+		if (howlHtml5)
+			stream = true;
+		else if (stream)
+			howlHtml5 = true;
+		else if (stream == null)
+			stream = false;
 
 		audioBuffer.__srcHowl = new Howl({src: [path], html5: #if force_html5_audio true #else howlHtml5 #end, preload: !stream});
 		audioBuffer.load();
@@ -414,9 +441,12 @@ class AudioBuffer
 		#if (js && html5 && lime_howlerjs)
 		var audioBuffer = new AudioBuffer();
 
-		if (howlHtml5) stream = true;
-		else if (stream) howlHtml5 = true;
-		else if (stream == null) stream = false;
+		if (howlHtml5)
+			stream = true;
+		else if (stream)
+			howlHtml5 = true;
+		else if (stream == null)
+			stream = false;
 
 		audioBuffer.__srcHowl = new Howl({src: paths, html5: #if force_html5_audio true #else howlHtml5 #end, preload: !stream});
 		audioBuffer.load();
@@ -428,7 +458,8 @@ class AudioBuffer
 		for (path in paths)
 		{
 			buffer = AudioBuffer.fromFile(path, stream);
-			if (buffer != null) break;
+			if (buffer != null)
+				break;
 		}
 
 		return buffer;
@@ -458,7 +489,8 @@ class AudioBuffer
 	#if lime_vorbis
 	public static function fromVorbisFile(vorbisFile:VorbisFile, ?stream:Bool):AudioBuffer
 	{
-		if (vorbisFile == null) return null;
+		if (vorbisFile == null)
+			return null;
 
 		var audioDecoder = VorbisDecoder.fromVorbisFile(vorbisFile);
 		var audioBuffer = AudioBuffer.fromDecoder(audioDecoder, stream);
@@ -673,10 +705,10 @@ class AudioBuffer
 			return __getCodecFromInput(cast resource);
 		}
 		#end
-		else if (resource is Input)
-		{
-			return __getCodecFromInput(cast resource);
-		}
+	else if (resource is Input)
+	{
+		return __getCodecFromInput(cast resource);
+	}
 		return null;
 	}
 
@@ -684,17 +716,27 @@ class AudioBuffer
 	{
 		// 32 bits per sample enums doesnt seem to work...
 		#if (lime_openal && !macro)
-		if (channels > 2 && AudioManager.__moreFormatsSupported) {
-			if (channels == 3) return bitsPerSample == 32 ? AL.FORMAT_REAR32 : (bitsPerSample == 16 ? AL.FORMAT_REAR16 : AL.FORMAT_REAR8);
-			else if (channels == 4) return bitsPerSample == 32 ? AL.FORMAT_QUAD32 : (bitsPerSample == 16 ? AL.FORMAT_QUAD16 : AL.FORMAT_QUAD8);
-			else if (channels == 6) return bitsPerSample == 32 ? AL.FORMAT_51CHN32 : (bitsPerSample == 16 ? AL.FORMAT_51CHN16 : AL.FORMAT_51CHN8);
-			else if (channels == 7) return bitsPerSample == 32 ? AL.FORMAT_61CHN32 : (bitsPerSample == 16 ? AL.FORMAT_61CHN16 : AL.FORMAT_61CHN8);
-			else if (channels == 8) return bitsPerSample == 32 ? AL.FORMAT_71CHN32 : (bitsPerSample == 16 ? AL.FORMAT_71CHN16 : AL.FORMAT_71CHN8);
-			else return 0;
+		if (channels > 2 && AudioManager.__moreFormatsSupported)
+		{
+			if (channels == 3)
+				return bitsPerSample == 32 ? AL.FORMAT_REAR32 : (bitsPerSample == 16 ? AL.FORMAT_REAR16 : AL.FORMAT_REAR8);
+			else if (channels == 4)
+				return bitsPerSample == 32 ? AL.FORMAT_QUAD32 : (bitsPerSample == 16 ? AL.FORMAT_QUAD16 : AL.FORMAT_QUAD8);
+			else if (channels == 6)
+				return bitsPerSample == 32 ? AL.FORMAT_51CHN32 : (bitsPerSample == 16 ? AL.FORMAT_51CHN16 : AL.FORMAT_51CHN8);
+			else if (channels == 7)
+				return bitsPerSample == 32 ? AL.FORMAT_61CHN32 : (bitsPerSample == 16 ? AL.FORMAT_61CHN16 : AL.FORMAT_61CHN8);
+			else if (channels == 8)
+				return bitsPerSample == 32 ? AL.FORMAT_71CHN32 : (bitsPerSample == 16 ? AL.FORMAT_71CHN16 : AL.FORMAT_71CHN8);
+			else
+				return 0;
 		}
-		else if (bitsPerSample == 32) return channels == 2 ? AL.FORMAT_STEREO32 : channels == 1 ? AL.FORMAT_MONO32 : 0;
-		else if (channels == 2) return bitsPerSample == 16 ? AL.FORMAT_STEREO16 : bitsPerSample == 8 ? AL.FORMAT_STEREO8 : 0;
-		else if (channels == 1) return bitsPerSample == 16 ? AL.FORMAT_MONO16 : bitsPerSample == 8 ? AL.FORMAT_MONO8 : 0;
+		else if (bitsPerSample == 32)
+			return channels == 2 ? AL.FORMAT_STEREO32 : channels == 1 ? AL.FORMAT_MONO32 : 0;
+		else if (channels == 2)
+			return bitsPerSample == 16 ? AL.FORMAT_STEREO16 : bitsPerSample == 8 ? AL.FORMAT_STEREO8 : 0;
+		else if (channels == 1)
+			return bitsPerSample == 16 ? AL.FORMAT_MONO16 : bitsPerSample == 8 ? AL.FORMAT_MONO8 : 0;
 		#end
 		return 0;
 	}
@@ -705,19 +747,26 @@ class AudioBuffer
 		{
 			var signature = bytes.getString(0, 4);
 
-			switch (signature.substr(0, 3)) {
-				case "ID3": return MPEG;
+			switch (signature.substr(0, 3))
+			{
+				case "ID3":
+					return MPEG;
 			}
 
-			switch (signature) {
+			switch (signature)
+			{
 				case "OggS":
 					var fmt = bytes.getString(28, 4);
-					if (fmt == "Opus") return OPUS;// OpusHead
-					else return VORBIS;
-				case "fLaC": return FLAC;
+					if (fmt == "Opus")
+						return OPUS; // OpusHead
+					else
+						return VORBIS;
+				case "fLaC":
+					return FLAC;
 				case "RIFF":
 					var fmt = bytes.getString(8, 4);
-					if (fmt == "WAVE") return WAVE;
+					if (fmt == "WAVE")
+						return WAVE;
 			}
 		}
 		catch (e:Dynamic)
@@ -727,9 +776,11 @@ class AudioBuffer
 			// the default switch case below where it tries to detect MPEG.
 		}
 
-		if (bytes.get(0) == 255) {
+		if (bytes.get(0) == 255)
+		{
 			var b = bytes.get(1);
-			if (b == 251 || b == 250 || b == 243) return MPEG;
+			if (b == 251 || b == 250 || b == 243)
+				return MPEG;
 		}
 
 		return null;
@@ -744,29 +795,36 @@ class AudioBuffer
 		{
 			var signature = bytes.getString(0, 4);
 
-			switch (signature.substr(0, 3)) {
-				case "ID3": return MPEG;
+			switch (signature.substr(0, 3))
+			{
+				case "ID3":
+					return MPEG;
 			}
 
-			switch (signature) {
+			switch (signature)
+			{
 				case "OggS":
-					#if sys
-					if (input is FileInput) cast(input, FileInput).seek(24, SeekCur);
-					else
-					#end for (i in 0...24) input.readByte();
+					#if sys if (input is FileInput)
+						cast(input, FileInput).seek(24, SeekCur);
+					else #end for (i in 0...24)
+						input.readByte();
 
 					var fmt = input.readString(4);
-					if (fmt == "Opus") return OPUS;// OpusHead
-					else return VORBIS;
-				case "fLaC": return FLAC;
+					if (fmt == "Opus")
+						return OPUS; // OpusHead
+					else
+						return VORBIS;
+				case "fLaC":
+					return FLAC;
 				case "RIFF":
-					#if sys
-					if (input is FileInput) cast(input, FileInput).seek(4, SeekCur);
-					else
-					#end for (i in 0...4) input.readByte();
+					#if sys if (input is FileInput)
+						cast(input, FileInput).seek(4, SeekCur);
+					else #end for (i in 0...4)
+						input.readByte();
 
 					var fmt = input.readString(4);
-					if (fmt == "WAVE") return WAVE;
+					if (fmt == "WAVE")
+						return WAVE;
 			}
 		}
 		catch (e:Dynamic)
@@ -776,9 +834,11 @@ class AudioBuffer
 			// the default switch case below where it tries to detect MPEG.
 		}
 
-		if (bytes.get(0) == 255) {
+		if (bytes.get(0) == 255)
+		{
 			var b = bytes.get(1);
-			if (b == 251 || b == 250 || b == 243) return MPEG;
+			if (b == 251 || b == 250 || b == 243)
+				return MPEG;
 		}
 
 		return null;

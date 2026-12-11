@@ -2,6 +2,7 @@ package lime.media;
 
 import haxe.Int64;
 import haxe.io.Bytes;
+
 import lime._internal.format.Base64;
 import lime.utils.ArrayBuffer;
 #if (lime_cffi && !macro)
@@ -17,14 +18,12 @@ import lime.media.decoders.MP3Decoder;
 import lime.media.decoders.FLACDecoder;
 #end
 #end
-
 @:access(lime.media.AudioBuffer)
 #if hl
 @:keep
 #end
-
 /**
-	
+
 **/
 class AudioDecoder
 {
@@ -136,7 +135,8 @@ class AudioDecoder
 	**/
 	public static function fromBase64(base64String:String):AudioDecoder
 	{
-		if (base64String == null) return null;
+		if (base64String == null)
+			return null;
 
 		#if (lime_cffi && !macro)
 		var idx = base64String.indexOf(",");
@@ -164,7 +164,8 @@ class AudioDecoder
 	**/
 	public static function fromBytes(bytes:Bytes):AudioDecoder
 	{
-		if (bytes == null) return null;
+		if (bytes == null)
+			return null;
 
 		#if (lime_cffi && !macro)
 		return switch (AudioBuffer.__getCodecFromBytes(bytes))
@@ -195,30 +196,36 @@ class AudioDecoder
 	**/
 	public static function fromFile(path:String):AudioDecoder
 	{
-		if (path == null) return null;
+		if (path == null)
+			return null;
 
 		#if (lime_cffi && !macro)
 		var decoder:AudioDecoder;
 
 		#if lime_opus
 		decoder = OpusDecoder.fromFile(path);
-		if (decoder != null) return decoder;
+		if (decoder != null)
+			return decoder;
 		#end
 
 		#if lime_vorbis
 		decoder = VorbisDecoder.fromFile(path);
-		if (decoder != null) return decoder;
+		if (decoder != null)
+			return decoder;
 		#end
 
 		#if lime_drlibs
 		decoder = WaveDecoder.fromFile(path);
-		if (decoder != null) return decoder;
+		if (decoder != null)
+			return decoder;
 
 		decoder = MP3Decoder.fromFile(path);
-		if (decoder != null) return decoder;
+		if (decoder != null)
+			return decoder;
 
 		decoder = FLACDecoder.fromFile(path);
-		if (decoder != null) return decoder;
+		if (decoder != null)
+			return decoder;
 		#end
 		#end
 

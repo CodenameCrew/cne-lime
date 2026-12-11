@@ -4,6 +4,7 @@ package lime.media.openal;
 import lime._internal.backend.native.NativeCFFI;
 import lime.system.CFFI;
 import lime.system.CFFIPointer;
+
 import haxe.io.Bytes;
 
 @:access(lime._internal.backend.native.NativeCFFI)
@@ -147,7 +148,8 @@ class ALC
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_alc_get_integerv(device, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -175,7 +177,8 @@ class ALC
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_alc_get_string_list(device, param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = CFFI.stringValue(result[i]);
@@ -334,14 +337,15 @@ class ALC
 		NativeCFFI.lime_alc_capture_samples(device, buffer, samples);
 		#end
 	}
-	
+
 	// TODO: getInteger64vSOFT isn't possible for now, so just make it up as of now
 	public static function getDoublevSOFT(device:ALDevice, param:Int, count:Int = 1):Array<Float>
 	{
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_alc_get_doublev_soft(device, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];

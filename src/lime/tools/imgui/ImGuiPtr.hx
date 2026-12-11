@@ -5,7 +5,6 @@ import lime.tools.imgui.ImGuiTypes;
 #if cpp
 import cpp.Pointer;
 #end
-
 #if (cpp && !cppia)
 import cpp.Float32;
 #else
@@ -16,6 +15,7 @@ typedef Float32 = Float;
 class ImGuiBoolPtr
 {
 	public var value:Bool;
+
 	#if cpp
 	@:unreflective
 	private var ptr:Pointer<Bool>;
@@ -34,6 +34,7 @@ class ImGuiBoolPtr
 class ImGuiStringPtr
 {
 	public var value:String;
+
 	#if cpp
 	@:unreflective
 	private var ptr:Pointer<String>;
@@ -51,7 +52,7 @@ class ImGuiStringPtr
 @:allow(lime.tools.imgui.ImGui)
 class ImGuiFloatPtr
 {
-	//has to be float32 because haxe floats are 64 bit
+	// has to be float32 because haxe floats are 64 bit
 	public var value:Float32;
 
 	#if cpp
@@ -226,31 +227,40 @@ class ImGuiInt4Ptr
 @:allow(lime.tools.imgui.ImGui)
 class ImGuiPtrHandle
 {
-	//this is the cpp pointer stored as a float (double)
+	// this is the cpp pointer stored as a float (double)
 	@:unreflective
 	private var handle(default, null):Float = 0.0;
 
-    public function new(handle:Float = 0.0)
-    {
-        this.handle = handle;
-    }
+	public function new(handle:Float = 0.0)
+	{
+		this.handle = handle;
+	}
 
-    public function getHandle() { return handle; }
-	public function isValid() { return handle != 0.0; }
+	public function getHandle()
+	{
+		return handle;
+	}
+
+	public function isValid()
+	{
+		return handle != 0.0;
+	}
 }
 
-//same as ImGuiPtrHandle but for only 1 frame, used for safety
+// same as ImGuiPtrHandle but for only 1 frame, used for safety
 class ImGuiTempPtrHandle extends ImGuiPtrHandle
 {
 	@:unreflective
 	private var frameCount:Int = 0;
-	override public function new (handle:Float = 0.0)
+
+	override public function new(handle:Float = 0.0)
 	{
 		super(handle);
 		frameCount = ImGui.getFrameCount();
 	}
 
-	override public function isValid() {
+	override public function isValid()
+	{
 		return handle != 0.0 && ImGui.getFrameCount() == frameCount;
 	}
 }
@@ -267,7 +277,8 @@ class ImGuiInputTextCallback
 
 	public function new(func:ImGuiInputTextCallbackData->Void)
 	{
-		callback = function(handle:Float) {
+		callback = function(handle:Float)
+		{
 			func(new ImGuiInputTextCallbackData(handle));
 		};
 		#if cpp

@@ -309,8 +309,8 @@ extern class Howl
 
 typedef HowlOptions =
 {
-	src:Array<Dynamic/*String or ArrayBuffer or AudioBuffer*/>,
-	?volume:Float,
+	src:Array
+	<Dynamic/*String or ArrayBuffer or AudioBuffer*/>, ?volume:Float,
 	?html5:Bool,
 	?loop:Bool,
 	?preload:Bool,

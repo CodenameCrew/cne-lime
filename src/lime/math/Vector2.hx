@@ -50,7 +50,8 @@ class Vector2
 	**/
 	public function add(v:Vector2, result:Vector2 = null):Vector2
 	{
-		if (result == null) result = new Vector2();
+		if (result == null)
+			result = new Vector2();
 		result.setTo(v.x + x, v.y + y);
 		return result;
 	}
@@ -97,7 +98,8 @@ class Vector2
 	**/
 	public static function interpolate(pt1:Vector2, pt2:Vector2, f:Float, result:Vector2 = null):Vector2
 	{
-		if (result == null) result = new Vector2();
+		if (result == null)
+			result = new Vector2();
 		result.setTo(pt2.x + f * (pt1.x - pt2.x), pt2.y + f * (pt1.y - pt2.y));
 		return result;
 	}
@@ -140,7 +142,8 @@ class Vector2
 	**/
 	public static function polar(len:Float, angle:Float, result:Vector2 = null):Vector2
 	{
-		if (result == null) result = new Vector2();
+		if (result == null)
+			result = new Vector2();
 		result.setTo(len * Math.cos(angle), len * Math.sin(angle));
 		return result;
 	}
@@ -164,7 +167,8 @@ class Vector2
 	**/
 	public function subtract(v:Vector2, result:Vector2 = null):Vector2
 	{
-		if (result == null) result = new Vector2();
+		if (result == null)
+			result = new Vector2();
 		result.setTo(x - v.x, y - v.y);
 		return result;
 	}

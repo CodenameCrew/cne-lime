@@ -2,13 +2,13 @@ package lime.tools.imgui;
 
 using StringTools;
 
-class ImGuiBindingGen {
-
-    //not perfect but works for what I need
-    //will remove this later
-
-    public static function generateBindings() {
-        var defs = "";
+class ImGuiBindingGen
+{
+	// not perfect but works for what I need
+	// will remove this later
+	public static function generateBindings()
+	{
+		var defs = "";
 
 		var generateGetSet = false;
 		var staticFunc = true;
@@ -23,16 +23,18 @@ class ImGuiBindingGen {
 		var cppFuncInnerBot = "\n\t#endif";
 		var cppCall = "ImGui::";
 
-		if (needsHandle) {
+		if (needsHandle)
+		{
 			hxFuncInnerTop += "\n\tif (!isValid()) return 0;";
-			cppFuncInnerTop += "\n\t" + handleClass + "* "+handleVar+" = ("+handleClass+"*)getPointerFromHandle(handle);";
-			cppCall = handleVar+"->";
+			cppFuncInnerTop += "\n\t" + handleClass + "* " + handleVar + " = (" + handleClass + "*)getPointerFromHandle(handle);";
+			cppCall = handleVar + "->";
 		}
 
 		var hxPrefix = generateGetSet ? "private" : "public";
 		hxPrefix += staticFunc ? " static function" : " function";
 
-		var hxFuncTemplate = hxPrefix + " #hxFunc(#hxArgs):#hxReturnType\n {#funcInnerTop\n\t#returnFuncNativeCFFI.#bindingFunc(#hxArgsInput);#funcInnerBot#returnDefault\n}";		
+		var hxFuncTemplate = hxPrefix
+			+ " #hxFunc(#hxArgs):#hxReturnType\n {#funcInnerTop\n\t#returnFuncNativeCFFI.#bindingFunc(#hxArgsInput);#funcInnerBot#returnDefault\n}";
 		var cffiFuncTemplate = 'private static var #bindingFunc = new cpp.Callable<#cffiArgLink>(cpp.Prime._loadPrime("lime", "#bindingFunc", "#cffiArgIds", false));';
 		var cppFuncTemplate = "#cppReturnType #bindingFunc(#cppArgs){#funcInnerTop\n\t#returnFunc#cppCall#func(#cppArgsInput);#funcInnerBot#returnDefault\n}";
 		var primeTemplate = "DEFINE_PRIME#argCount#isVoid (#bindingFunc);";
@@ -43,8 +45,10 @@ class ImGuiBindingGen {
 		cppFuncTemplate = cppFuncTemplate.replace("#funcInnerBot", cppFuncInnerBot);
 		cppFuncTemplate = cppFuncTemplate.replace("#cppCall", cppCall);
 
-		var hxSetFuncTemplate = hxPrefix + " set_#hxFunc(#hxArgs):#hxReturnType\n {#funcInnerTop\n\t#returnFuncNativeCFFI.#bindingFunc(#hxArgsInput);#funcInnerBot#returnDefault\n}";
-		var hxGetFuncTemplate = hxPrefix + " get_#hxFunc():#hxReturnType\n {#funcInnerTop\n\t#returnFuncNativeCFFI.#bindingFunc(#hxArgsInput);#funcInnerBot#returnDefault\n}";
+		var hxSetFuncTemplate = hxPrefix
+			+ " set_#hxFunc(#hxArgs):#hxReturnType\n {#funcInnerTop\n\t#returnFuncNativeCFFI.#bindingFunc(#hxArgsInput);#funcInnerBot#returnDefault\n}";
+		var hxGetFuncTemplate = hxPrefix
+			+ " get_#hxFunc():#hxReturnType\n {#funcInnerTop\n\t#returnFuncNativeCFFI.#bindingFunc(#hxArgsInput);#funcInnerBot#returnDefault\n}";
 		hxSetFuncTemplate = hxSetFuncTemplate.replace("#funcInnerTop", hxFuncInnerTop);
 		hxSetFuncTemplate = hxSetFuncTemplate.replace("#funcInnerBot", hxFuncInnerBot);
 		hxGetFuncTemplate = hxGetFuncTemplate.replace("#funcInnerTop", hxFuncInnerTop);
@@ -65,18 +69,21 @@ class ImGuiBindingGen {
 		var primeFuncs:String = "";
 		var getSetVarDefs:String = "";
 
-
 		var formattedStr = "";
-		for (i in 0...defs.length) {
+		for (i in 0...defs.length)
+		{
 			var char = defs.charAt(i);
-			if (i > 0) {
-				var lastChar = defs.charAt(i-1);
-				if (char == " " && lastChar == " ") {
-
-				} else {
+			if (i > 0)
+			{
+				var lastChar = defs.charAt(i - 1);
+				if (char == " " && lastChar == " ") {}
+				else
+				{
 					formattedStr += char;
 				}
-			} else {
+			}
+			else
+			{
 				formattedStr += char;
 			}
 		}
@@ -87,11 +94,13 @@ class ImGuiBindingGen {
 
 		var data:Array<Dynamic> = [];
 
-		for (l in lines) {
+		for (l in lines)
+		{
 			var line = l.trim();
-			if (line == "") continue;
-			if (line.contains("//")) continue;
-			
+			if (line == "")
+				continue;
+			if (line.contains("//"))
+				continue;
 
 			var funcData:Dynamic = {
 				funcName: "",
@@ -102,61 +111,76 @@ class ImGuiBindingGen {
 				isVec2: false
 			};
 
-			if (!generateGetSet) {
+			if (!generateGetSet)
+			{
 				var spaceSplit = line.split(" ");
 				funcData.returnType = spaceSplit[1];
 				funcData.funcName = spaceSplit[2].substring(0, spaceSplit[2].indexOf("("));
 
-				var argsStart = line.indexOf("(")+1;
+				var argsStart = line.indexOf("(") + 1;
 				var argsEnd = line.lastIndexOf(")");
 				var argsList = line.substring(argsStart, argsEnd);
-				//clear out default arg values
-				while(true) {
-					if (argsList.indexOf("=") != -1) {
+				// clear out default arg values
+				while (true)
+				{
+					if (argsList.indexOf("=") != -1)
+					{
 						var eIndex = argsList.indexOf("=");
-						if (argsList.indexOf("=", eIndex+1) == -1) {
+						if (argsList.indexOf("=", eIndex + 1) == -1)
+						{
 							argsList = argsList.substring(0, eIndex);
-						} else {
+						}
+						else
+						{
 							var commaIndex = argsList.indexOf(",", eIndex);
 							var bIndex = argsList.indexOf(")");
-							if (bIndex != -1) {
+							if (bIndex != -1)
+							{
 								commaIndex = argsList.indexOf(",", bIndex);
 							}
-							var p1 = argsList.substring(0, eIndex-1);
+							var p1 = argsList.substring(0, eIndex - 1);
 							var p2 = argsList.substr(commaIndex);
 							argsList = p1 + p2;
 						}
-					} else {
+					}
+					else
+					{
 						break;
 					}
 				}
 
 				var args = argsList.split(",");
-				for (arg in args) {
+				for (arg in args)
+				{
 					var trimmed = arg.trim();
-					if (trimmed == "") continue;
+					if (trimmed == "")
+						continue;
 					var split = trimmed.split(" ");
-					var varName = split[split.length-1];
-					var typeName = split[split.length-2];
+					var varName = split[split.length - 1];
+					var typeName = split[split.length - 2];
 					funcData.argTypes.push(typeName);
 					funcData.argNames.push(varName);
 				}
-				
-				if (needsHandle) {
+
+				if (needsHandle)
+				{
 					funcData.argTypes.insert(0, "double");
 					funcData.argNames.insert(0, "handle");
 				}
 
 				trace(funcData.returnType, funcData.funcName, funcData.argTypes, funcData.argNames);
 				data.push(funcData);
-			} else {
+			}
+			else
+			{
 				var spaceSplit = line.split(" ");
 
-				var varName = spaceSplit[spaceSplit.length-1];
-				var typeName = spaceSplit[spaceSplit.length-2];
+				var varName = spaceSplit[spaceSplit.length - 1];
+				var typeName = spaceSplit[spaceSplit.length - 2];
 
 				var isVec2 = typeName == "ImVec2";
-				if (isVec2) {
+				if (isVec2)
+				{
 					typeName = "float";
 					varName += "X";
 				}
@@ -175,14 +199,16 @@ class ImGuiBindingGen {
 					isVec2: false
 				};
 
-				if (needsHandle) {
+				if (needsHandle)
+				{
 					funcData.argTypes.insert(0, "double");
 					funcData.argNames.insert(0, "handle");
 					funcData2.argTypes.insert(0, "double");
 					funcData2.argNames.insert(0, "handle");
 				}
 
-				if (isVec2) {
+				if (isVec2)
+				{
 					funcData.isVec2 = true;
 					funcData2.isVec2 = true;
 				}
@@ -191,8 +217,9 @@ class ImGuiBindingGen {
 				data.push(funcData2);
 				data.push(funcData);
 
-				if (isVec2) {
-					var varNameY = spaceSplit[spaceSplit.length-1] + "Y";
+				if (isVec2)
+				{
+					var varNameY = spaceSplit[spaceSplit.length - 1] + "Y";
 					var funcData3:Dynamic = {
 						funcName: varNameY,
 						returnType: typeName,
@@ -209,7 +236,8 @@ class ImGuiBindingGen {
 						set: false,
 						isVec2: true
 					};
-					if (needsHandle) {
+					if (needsHandle)
+					{
 						funcData3.argTypes.insert(0, "double");
 						funcData3.argNames.insert(0, "handle");
 						funcData4.argTypes.insert(0, "double");
@@ -221,84 +249,143 @@ class ImGuiBindingGen {
 			}
 		}
 
-		function getCppArgType(argType:String) {
-			switch(argType) {
-				case "void": return "void";
-				case "bool": return "bool";
-				case "int": return "int";
-				case "float": return "float";
-				case "double": return "double";
-				case "char*": return "HxString";
-				case "ImVec4" | "ImVec4&": return "int";
-				case "ImTextureRef": return "int";
-				case "ImGuiID" | "ImGuiCond" | "ImWchar" | "ImGuiDir" | "ImGuiKey" | "ImGuiKeyChord" | "ImGuiMouseButton" | "ImGuiMouseCursor": return "int";
-				case "ImFont*" | "ImFontGlyph*" | "ImGuiTableSortSpecs*": return "double";
+		function getCppArgType(argType:String)
+		{
+			switch (argType)
+			{
+				case "void":
+					return "void";
+				case "bool":
+					return "bool";
+				case "int":
+					return "int";
+				case "float":
+					return "float";
+				case "double":
+					return "double";
+				case "char*":
+					return "HxString";
+				case "ImVec4" | "ImVec4&":
+					return "int";
+				case "ImTextureRef":
+					return "int";
+				case "ImGuiID" | "ImGuiCond" | "ImWchar" | "ImGuiDir" | "ImGuiKey" | "ImGuiKeyChord" | "ImGuiMouseButton" | "ImGuiMouseCursor":
+					return "int";
+				case "ImFont*" | "ImFontGlyph*" | "ImGuiTableSortSpecs*":
+					return "double";
 			}
-			if (argType.toLowerCase().contains("flags")) return "int";
+			if (argType.toLowerCase().contains("flags"))
+				return "int";
 			return "value";
 		}
-		function getHxArgType(argType:String) {
-			switch(argType) {
-				case "void": return "Void";
-				case "bool": return "Bool";
-				case "int": return "Int";
-				case "float": return "Float";
-				case "double": return "Float";
-				case "char*": return "String";
-				case "ImVec4" | "ImVec4&" | "ImWchar" | "ImGuiDir": return "Int";
-				case "ImTextureRef": return "ImTextureID";
-				case "bool*": return "ImGuiBoolPtr";
-				case "float*": return "ImGuiFloatPtr";
-				case "int*": return "ImGuiIntPtr";
+		function getHxArgType(argType:String)
+		{
+			switch (argType)
+			{
+				case "void":
+					return "Void";
+				case "bool":
+					return "Bool";
+				case "int":
+					return "Int";
+				case "float":
+					return "Float";
+				case "double":
+					return "Float";
+				case "char*":
+					return "String";
+				case "ImVec4" | "ImVec4&" | "ImWchar" | "ImGuiDir":
+					return "Int";
+				case "ImTextureRef":
+					return "ImTextureID";
+				case "bool*":
+					return "ImGuiBoolPtr";
+				case "float*":
+					return "ImGuiFloatPtr";
+				case "int*":
+					return "ImGuiIntPtr";
 			}
 			return argType;
 		}
-		function getCffiArgType(argType:String, returnType:Bool) {
-			switch(argType) {
-				case "void": return returnType ? "cpp.Void" : "Void";
-				case "bool": return "Bool";
-				case "int": return "Int";
-				case "float": return "Float32";
-				case "double": return "Float";
-				case "char*": return "String";
-				case "ImVec4" | "ImVec4&" | "ImWchar" | "ImGuiDir" | "ImGuiKey" | "ImGuiKeyChord" | "ImGuiMouseButton" | "ImGuiMouseCursor": return "Int";
-				case "ImTextureRef": return "Int";
-				case "ImGuiID" | "ImGuiCond": return "Int";
-				case "ImFont*" | "ImFontGlyph*" | "ImGuiTableSortSpecs*": return "Float";
+		function getCffiArgType(argType:String, returnType:Bool)
+		{
+			switch (argType)
+			{
+				case "void":
+					return returnType ? "cpp.Void" : "Void";
+				case "bool":
+					return "Bool";
+				case "int":
+					return "Int";
+				case "float":
+					return "Float32";
+				case "double":
+					return "Float";
+				case "char*":
+					return "String";
+				case "ImVec4" | "ImVec4&" | "ImWchar" | "ImGuiDir" | "ImGuiKey" | "ImGuiKeyChord" | "ImGuiMouseButton" | "ImGuiMouseCursor":
+					return "Int";
+				case "ImTextureRef":
+					return "Int";
+				case "ImGuiID" | "ImGuiCond":
+					return "Int";
+				case "ImFont*" | "ImFontGlyph*" | "ImGuiTableSortSpecs*":
+					return "Float";
 			}
-			if (argType.toLowerCase().contains("flags")) return "Int";
+			if (argType.toLowerCase().contains("flags"))
+				return "Int";
 			return "cpp.Object";
 		}
-		function getCffiArgID(argType:String, returnType:Bool) {
-			switch(argType) {
-				case "void": return returnType ? "v" : "";
-				case "bool": return "b";
-				case "int": return "i";
-				case "float": return "f";
-				case "double": return "d";
-				case "char*": return "s";
-				case "ImVec4" | "ImVec4&" | "ImWchar" | "ImGuiDir" | "ImGuiKey" | "ImGuiKeyChord" | "ImGuiMouseButton" | "ImGuiMouseCursor": return "i";
-				case "ImTextureRef": return "i";
-				case "ImGuiID" | "ImGuiCond": return "i";
-				case "ImFont*" | "ImFontGlyph*" | "ImGuiTableSortSpecs*": return "d";
+		function getCffiArgID(argType:String, returnType:Bool)
+		{
+			switch (argType)
+			{
+				case "void":
+					return returnType ? "v" : "";
+				case "bool":
+					return "b";
+				case "int":
+					return "i";
+				case "float":
+					return "f";
+				case "double":
+					return "d";
+				case "char*":
+					return "s";
+				case "ImVec4" | "ImVec4&" | "ImWchar" | "ImGuiDir" | "ImGuiKey" | "ImGuiKeyChord" | "ImGuiMouseButton" | "ImGuiMouseCursor":
+					return "i";
+				case "ImTextureRef":
+					return "i";
+				case "ImGuiID" | "ImGuiCond":
+					return "i";
+				case "ImFont*" | "ImFontGlyph*" | "ImGuiTableSortSpecs*":
+					return "d";
 			}
-			if (argType.toLowerCase().contains("flags")) return "i";
+			if (argType.toLowerCase().contains("flags"))
+				return "i";
 			return "o";
 		}
-		
-		//trace("\n" + hxFuncTemplate + "\n" + cffiFuncTemplate + "\n" + cppFuncTemplate);
-		for (func in data) {
+
+		// trace("\n" + hxFuncTemplate + "\n" + cffiFuncTemplate + "\n" + cppFuncTemplate);
+		for (func in data)
+		{
 			var bindingFuncName = bindingPrefix;
-			if (generateGetSet) bindingFuncName += (func.set ? "_set" : "_get");
+			if (generateGetSet)
+				bindingFuncName += (func.set ? "_set" : "_get");
 			var hxFuncName = "";
-			for (i in 0...func.funcName.length) {
+			for (i in 0...func.funcName.length)
+			{
 				var char:String = func.funcName.charAt(i);
-				if (char == char.toUpperCase()) bindingFuncName += "_";
+				if (char == char.toUpperCase())
+					bindingFuncName += "_";
 				bindingFuncName += char.toLowerCase();
 
-				if (i == 0) {
+				if (i == 0)
+				{
 					hxFuncName += char.toLowerCase();
-				} else {
+				}
+				else
+				{
 					hxFuncName += char;
 				}
 			}
@@ -311,57 +398,75 @@ class ImGuiBindingGen {
 			var cffiArgIds = "";
 
 			var argCount = 0;
-			for (i in 0...func.argTypes.length) {
+			for (i in 0...func.argTypes.length)
+			{
 				var t = func.argTypes[i];
 				var n = func.argNames[i];
-				var addComma = i < func.argTypes.length-1;
+				var addComma = i < func.argTypes.length - 1;
 				var isVec2 = t == "ImVec2" || t == "ImVec2&";
-				if (isVec2 && !generateGetSet) {
+				if (isVec2 && !generateGetSet)
+				{
 					t = "float";
 					n += "X";
 				}
 
-				if (!(needsHandle && n == "handle")) {
+				if (!(needsHandle && n == "handle"))
+				{
 					hxArgs += n + ":" + getHxArgType(t);
-					if (isVec2 && !generateGetSet) hxArgs += ", " + func.argNames[i] + "Y" + ":" + getHxArgType(t);
-					if (addComma) hxArgs += ", ";
+					if (isVec2 && !generateGetSet)
+						hxArgs += ", " + func.argNames[i] + "Y" + ":" + getHxArgType(t);
+					if (addComma)
+						hxArgs += ", ";
 				}
 
 				hxArgsInput += n;
-				if (isVec2 && !generateGetSet) hxArgsInput += ", " + func.argNames[i] + "Y";
-				if (addComma) hxArgsInput += ", ";
+				if (isVec2 && !generateGetSet)
+					hxArgsInput += ", " + func.argNames[i] + "Y";
+				if (addComma)
+					hxArgsInput += ", ";
 
-				
 				cppArgs += getCppArgType(t) + " " + n;
-				if (isVec2 && !generateGetSet) cppArgs += ", " + getCppArgType(t) + " " + func.argNames[i] + "Y";
-				if (addComma) cppArgs += ", ";
+				if (isVec2 && !generateGetSet)
+					cppArgs += ", " + getCppArgType(t) + " " + func.argNames[i] + "Y";
+				if (addComma)
+					cppArgs += ", ";
 
-				if (!(needsHandle && n == "handle")) {
-					if (isVec2 && !generateGetSet) {
+				if (!(needsHandle && n == "handle"))
+				{
+					if (isVec2 && !generateGetSet)
+					{
 						cppArgsInput += "ImVec2(" + n + ", " + func.argNames[i] + "Y)";
-					} else {
+					}
+					else
+					{
 						cppArgsInput += n + (t == "char*" ? ".__s" : "");
 					}
-					if (addComma) cppArgsInput += ", ";
+					if (addComma)
+						cppArgsInput += ", ";
 				}
 
 				cffiArgLink += getCffiArgType(t, false) + "->";
-				if (isVec2 && !generateGetSet) cffiArgLink += getCffiArgType(t, false) + "->";
+				if (isVec2 && !generateGetSet)
+					cffiArgLink += getCffiArgType(t, false) + "->";
 
 				cffiArgIds += getCffiArgID(t, false);
-				if (isVec2 && !generateGetSet) cffiArgIds += getCffiArgID(t, false);
+				if (isVec2 && !generateGetSet)
+					cffiArgIds += getCffiArgID(t, false);
 
 				argCount++;
-				if (isVec2 && !generateGetSet) argCount++;
+				if (isVec2 && !generateGetSet)
+					argCount++;
 			}
-			if (argCount == 0) {
+			if (argCount == 0)
+			{
 				cffiArgLink += "Void->";
 			}
 			cffiArgLink += getCffiArgType(func.returnType, true);
 			cffiArgIds += getCffiArgID(func.returnType, true);
-			//trace("\n" + hxArgs + "\n" + hxArgsInput + "\n" + cppArgs + "\n" + cppArgsInput + "\n" + cffiArgLink + "\n" + cffiArgIds);
+			// trace("\n" + hxArgs + "\n" + hxArgsInput + "\n" + cppArgs + "\n" + cppArgsInput + "\n" + cffiArgLink + "\n" + cffiArgIds);
 
-			if (!generateGetSet) {
+			if (!generateGetSet)
+			{
 				var hxFuncFull = hxFuncTemplate;
 				hxFuncFull = hxFuncFull.replace("#hxFunc", hxFuncName);
 				hxFuncFull = hxFuncFull.replace("#hxArgsInput", hxArgsInput);
@@ -369,7 +474,8 @@ class ImGuiBindingGen {
 				hxFuncFull = hxFuncFull.replace("#hxReturnType", getHxArgType(func.returnType));
 				hxFuncFull = hxFuncFull.replace("#bindingFunc", bindingFuncName);
 				hxFuncFull = hxFuncFull.replace("#returnFunc", func.returnType == "void" ? "" : "return ");
-				hxFuncFull = hxFuncFull.replace("#returnDefault", func.returnType == "void" ? "" : "\n\treturn " + (func.returnType == "bool" ? "false;" : "0;"));
+				hxFuncFull = hxFuncFull.replace("#returnDefault",
+					func.returnType == "void" ? "" : "\n\treturn " + (func.returnType == "bool" ? "false;" : "0;"));
 				hxFuncs += hxFuncFull + "\n\n";
 
 				var cffiFuncFull = cffiFuncTemplate.replace("#bindingFunc", bindingFuncName);
@@ -388,17 +494,25 @@ class ImGuiBindingGen {
 				cppFuncFull = cppFuncFull.replace("#cppArgs", cppArgs);
 				cppFuncFull = cppFuncFull.replace("#func", func.funcName);
 				cppFuncFull = cppFuncFull.replace("#returnFunc", func.returnType == "void" ? "" : "return ");
-				cppFuncFull = cppFuncFull.replace("#returnDefault", func.returnType == "void" ? "" : "\n\treturn " + (func.returnType == "bool" ? "false;" : "0;"));
+				cppFuncFull = cppFuncFull.replace("#returnDefault",
+					func.returnType == "void" ? "" : "\n\treturn " + (func.returnType == "bool" ? "false;" : "0;"));
 				cppFuncs += cppFuncFull + "\n";
-			} else {
-				if (!func.set) {
+			}
+			else
+			{
+				if (!func.set)
+				{
 					var prefix = staticFunc ? "public static var " : "public var ";
 					var varName = "";
-					for (i in 0...func.funcName.length) {
+					for (i in 0...func.funcName.length)
+					{
 						var char:String = func.funcName.charAt(i);
-						if (i == 0) {
+						if (i == 0)
+						{
 							varName += char.toLowerCase();
-						} else {
+						}
+						else
+						{
 							varName += char;
 						}
 					}
@@ -426,9 +540,10 @@ class ImGuiBindingGen {
 				primeFuncs += primeFuncFull + "\n";
 
 				var cppFuncName = func.funcName;
-				if (func.isVec2) {
-					var last = cppFuncName.charAt(cppFuncName.length-1);
-					cppFuncName = cppFuncName.substring(0, cppFuncName.length-1) + "." + last.toLowerCase();
+				if (func.isVec2)
+				{
+					var last = cppFuncName.charAt(cppFuncName.length - 1);
+					cppFuncName = cppFuncName.substring(0, cppFuncName.length - 1) + "." + last.toLowerCase();
 				}
 
 				var cppFuncFull = func.set ? cppSetFuncTemplate : cppGetFuncTemplate;
@@ -438,18 +553,21 @@ class ImGuiBindingGen {
 				cppFuncFull = cppFuncFull.replace("#cppArgs", cppArgs);
 				cppFuncFull = cppFuncFull.replace("#func", cppFuncName);
 				cppFuncFull = cppFuncFull.replace("#returnFunc", func.returnType == "void" ? "" : "return ");
-				cppFuncFull = cppFuncFull.replace("#returnDefault", func.returnType == "void" ? "" : "\n\treturn " + (func.returnType == "bool" ? "false;" : "0;"));
+				cppFuncFull = cppFuncFull.replace("#returnDefault",
+					func.returnType == "void" ? "" : "\n\treturn " + (func.returnType == "bool" ? "false;" : "0;"));
 				cppFuncs += cppFuncFull + "\n";
 			}
-
-
 		}
 
-		//trace("\nCPP:\n" + cppFuncs /* + "\nCPP Primes: \n" + primeFuncs + "\nCFFI: \n" + cffiFuncs + "\nHX: \n" + hxFuncs + "\n"*/);
-		if (generateGetSet) {
-			trace("\nCPP:\n" + cppFuncs + "\nCPP Primes: \n" + primeFuncs + "\nCFFI: \n" + cffiFuncs + "\nHX Vars: \n" + getSetVarDefs + "\nHX: \n" + hxFuncs + "\n");
-		} else {
+		// trace("\nCPP:\n" + cppFuncs /* + "\nCPP Primes: \n" + primeFuncs + "\nCFFI: \n" + cffiFuncs + "\nHX: \n" + hxFuncs + "\n"*/);
+		if (generateGetSet)
+		{
+			trace("\nCPP:\n" + cppFuncs + "\nCPP Primes: \n" + primeFuncs + "\nCFFI: \n" + cffiFuncs + "\nHX Vars: \n" + getSetVarDefs + "\nHX: \n"
+				+ hxFuncs + "\n");
+		}
+		else
+		{
 			trace("\nCPP:\n" + cppFuncs + "\nCPP Primes: \n" + primeFuncs + "\nCFFI: \n" + cffiFuncs + "\nHX: \n" + hxFuncs + "\n");
 		}
-    }
+	}
 }

@@ -3,9 +3,9 @@ package lime.media.decoders;
 #if (!lime_doc_gen || lime_drlibs)
 import haxe.Int64;
 import haxe.io.Bytes;
+
 import lime.utils.ArrayBuffer;
 import lime.media.AudioDecoder;
-
 #if (lime_cffi && lime_drlibs)
 import lime._internal.backend.native.NativeCFFI;
 
@@ -24,7 +24,8 @@ class WaveDecoder extends AudioDecoder
 	{
 		#if (lime_cffi && lime_drlibs)
 		var handle = NativeCFFI.lime_drlibs_wav_from_bytes(bytes);
-		if (handle == null) return null;
+		if (handle == null)
+			return null;
 
 		var decoder = new WaveDecoder(handle);
 		decoder.__bytes = bytes;
@@ -38,7 +39,8 @@ class WaveDecoder extends AudioDecoder
 	{
 		#if (lime_cffi && lime_drlibs)
 		var handle = NativeCFFI.lime_drlibs_wav_from_file(path);
-		if (handle == null) return null;
+		if (handle == null)
+			return null;
 
 		var decoder = new WaveDecoder(handle);
 		decoder.__path = path;
@@ -70,7 +72,8 @@ class WaveDecoder extends AudioDecoder
 	{
 		super.dispose();
 		#if (lime_cffi && lime_drlibs)
-		if (handle != null) NativeCFFI.lime_drlibs_wav_uninit(handle);
+		if (handle != null)
+			NativeCFFI.lime_drlibs_wav_uninit(handle);
 		#end
 		handle = null;
 	}
@@ -78,8 +81,10 @@ class WaveDecoder extends AudioDecoder
 	override function clone():WaveDecoder
 	{
 		#if (lime_cffi && lime_drlibs)
-		if (__path != null) return WaveDecoder.fromFile(__path);
-		else if (__bytes != null) return WaveDecoder.fromBytes(__bytes);
+		if (__path != null)
+			return WaveDecoder.fromFile(__path);
+		else if (__bytes != null)
+			return WaveDecoder.fromBytes(__bytes);
 		#end
 		return null;
 	}

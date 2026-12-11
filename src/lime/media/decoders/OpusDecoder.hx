@@ -3,9 +3,9 @@ package lime.media.decoders;
 #if (!lime_doc_gen || lime_opus)
 import haxe.Int64;
 import haxe.io.Bytes;
+
 import lime.utils.ArrayBuffer;
 import lime.media.AudioDecoder;
-
 #if (lime_cffi && lime_opus)
 import lime._internal.backend.native.NativeCFFI;
 
@@ -24,7 +24,8 @@ class OpusDecoder extends AudioDecoder
 	{
 		#if (lime_cffi && lime_opus)
 		var handle = NativeCFFI.lime_opus_file_from_bytes(bytes);
-		if (handle == null) return null;
+		if (handle == null)
+			return null;
 
 		var decoder = new OpusDecoder(handle);
 		decoder.__bytes = bytes;
@@ -38,7 +39,8 @@ class OpusDecoder extends AudioDecoder
 	{
 		#if (lime_cffi && lime_opus)
 		var handle = NativeCFFI.lime_opus_file_from_file(path);
-		if (handle == null) return null;
+		if (handle == null)
+			return null;
 
 		var decoder = new OpusDecoder(handle);
 		decoder.__path = path;
@@ -69,7 +71,8 @@ class OpusDecoder extends AudioDecoder
 	{
 		super.dispose();
 		#if (lime_cffi && lime_opus)
-		if (handle != null) NativeCFFI.lime_opus_file_free(handle);
+		if (handle != null)
+			NativeCFFI.lime_opus_file_free(handle);
 		#end
 		handle = null;
 	}
@@ -77,8 +80,10 @@ class OpusDecoder extends AudioDecoder
 	override function clone():OpusDecoder
 	{
 		#if (lime_cffi && lime_opus)
-		if (__path != null) return OpusDecoder.fromFile(__path);
-		else if (__bytes != null) return OpusDecoder.fromBytes(__bytes);
+		if (__path != null)
+			return OpusDecoder.fromFile(__path);
+		else if (__bytes != null)
+			return OpusDecoder.fromBytes(__bytes);
 		#end
 		return null;
 	}

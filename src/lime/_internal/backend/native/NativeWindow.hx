@@ -1,6 +1,7 @@
 package lime._internal.backend.native;
 
 import haxe.io.Bytes;
+
 import lime._internal.backend.native.NativeCFFI;
 import lime.app.Application;
 import lime.graphics.opengl.GL;
@@ -54,12 +55,17 @@ class NativeWindow
 		var flags = 0;
 
 		var contextAttributes:RenderContextAttributes;
-		inline function fillContextAttributes() {
+		inline function fillContextAttributes()
+		{
 			contextAttributes.hardware = true;
-			if (!Reflect.hasField(contextAttributes, "antialiasing")) contextAttributes.antialiasing = 0;
-			if (!Reflect.hasField(contextAttributes, "depth")) contextAttributes.depth = true;
-			if (!Reflect.hasField(contextAttributes, "stencil")) contextAttributes.stencil = true;
-			if (!Reflect.hasField(contextAttributes, "vsync")) contextAttributes.vsync = false;
+			if (!Reflect.hasField(contextAttributes, "antialiasing"))
+				contextAttributes.antialiasing = 0;
+			if (!Reflect.hasField(contextAttributes, "depth"))
+				contextAttributes.depth = true;
+			if (!Reflect.hasField(contextAttributes, "stencil"))
+				contextAttributes.stencil = true;
+			if (!Reflect.hasField(contextAttributes, "vsync"))
+				contextAttributes.vsync = false;
 
 			if (transparent)
 				contextAttributes.background = null;
@@ -72,33 +78,47 @@ class NativeWindow
 				contextAttributes.colorDepth = 32;
 		}
 
-		if (firstContextAttributes == null) {
-			if (Reflect.hasField(attributes, "context")) {
+		if (firstContextAttributes == null)
+		{
+			if (Reflect.hasField(attributes, "context"))
+			{
 				contextAttributes = attributes.context;
 				fillContextAttributes();
 
 				firstContextAttributes = Reflect.copy(contextAttributes);
 			}
-			else {
+			else
+			{
 				firstContextAttributes = contextAttributes = cast {};
 				fillContextAttributes();
 			}
 		}
-		else if (Reflect.hasField(attributes, "context")) {
+		else if (Reflect.hasField(attributes, "context"))
+		{
 			contextAttributes = attributes.context;
 			fillContextAttributes();
 		}
-		else contextAttributes = firstContextAttributes;
+		else
+			contextAttributes = firstContextAttributes;
 
-		if (Reflect.hasField(attributes, "allowHighDPI") && attributes.allowHighDPI) flags |= cast WindowFlags.WINDOW_FLAG_ALLOW_HIGHDPI;
-		if (Reflect.hasField(attributes, "alwaysOnTop") && attributes.alwaysOnTop) flags |= cast WindowFlags.WINDOW_FLAG_ALWAYS_ON_TOP;
-		if (Reflect.hasField(attributes, "transparent") && attributes.transparent) flags |= cast WindowFlags.WINDOW_FLAG_TRANSPARENT;
-		if (Reflect.hasField(attributes, "borderless") && attributes.borderless) flags |= cast WindowFlags.WINDOW_FLAG_BORDERLESS;
-		if (Reflect.hasField(attributes, "fullscreen") && attributes.fullscreen) flags |= cast WindowFlags.WINDOW_FLAG_FULLSCREEN;
-		if (Reflect.hasField(attributes, "hidden") && attributes.hidden) flags |= cast WindowFlags.WINDOW_FLAG_HIDDEN;
-		if (Reflect.hasField(attributes, "maximized") && attributes.maximized) flags |= cast WindowFlags.WINDOW_FLAG_MAXIMIZED;
-		if (Reflect.hasField(attributes, "minimized") && attributes.minimized) flags |= cast WindowFlags.WINDOW_FLAG_MINIMIZED;
-		if (Reflect.hasField(attributes, "resizable") && attributes.resizable) flags |= cast WindowFlags.WINDOW_FLAG_RESIZABLE;
+		if (Reflect.hasField(attributes, "allowHighDPI") && attributes.allowHighDPI)
+			flags |= cast WindowFlags.WINDOW_FLAG_ALLOW_HIGHDPI;
+		if (Reflect.hasField(attributes, "alwaysOnTop") && attributes.alwaysOnTop)
+			flags |= cast WindowFlags.WINDOW_FLAG_ALWAYS_ON_TOP;
+		if (Reflect.hasField(attributes, "transparent") && attributes.transparent)
+			flags |= cast WindowFlags.WINDOW_FLAG_TRANSPARENT;
+		if (Reflect.hasField(attributes, "borderless") && attributes.borderless)
+			flags |= cast WindowFlags.WINDOW_FLAG_BORDERLESS;
+		if (Reflect.hasField(attributes, "fullscreen") && attributes.fullscreen)
+			flags |= cast WindowFlags.WINDOW_FLAG_FULLSCREEN;
+		if (Reflect.hasField(attributes, "hidden") && attributes.hidden)
+			flags |= cast WindowFlags.WINDOW_FLAG_HIDDEN;
+		if (Reflect.hasField(attributes, "maximized") && attributes.maximized)
+			flags |= cast WindowFlags.WINDOW_FLAG_MAXIMIZED;
+		if (Reflect.hasField(attributes, "minimized") && attributes.minimized)
+			flags |= cast WindowFlags.WINDOW_FLAG_MINIMIZED;
+		if (Reflect.hasField(attributes, "resizable") && attributes.resizable)
+			flags |= cast WindowFlags.WINDOW_FLAG_RESIZABLE;
 
 		if (contextAttributes.antialiasing >= 4)
 		{
@@ -109,10 +129,14 @@ class NativeWindow
 			flags |= cast WindowFlags.WINDOW_FLAG_HW_AA;
 		}
 
-		if (contextAttributes.colorDepth == 32) flags |= cast WindowFlags.WINDOW_FLAG_COLOR_DEPTH_32_BIT;
-		if (contextAttributes.depth) flags |= cast WindowFlags.WINDOW_FLAG_DEPTH_BUFFER;
-		if (contextAttributes.stencil) flags |= cast WindowFlags.WINDOW_FLAG_STENCIL_BUFFER;
-		if (contextAttributes.vsync) flags |= cast WindowFlags.WINDOW_FLAG_VSYNC;
+		if (contextAttributes.colorDepth == 32)
+			flags |= cast WindowFlags.WINDOW_FLAG_COLOR_DEPTH_32_BIT;
+		if (contextAttributes.depth)
+			flags |= cast WindowFlags.WINDOW_FLAG_DEPTH_BUFFER;
+		if (contextAttributes.stencil)
+			flags |= cast WindowFlags.WINDOW_FLAG_STENCIL_BUFFER;
+		if (contextAttributes.vsync)
+			flags |= cast WindowFlags.WINDOW_FLAG_VSYNC;
 
 		var width = Reflect.hasField(attributes, "width") ? attributes.width : #if desktop 800 #else 0 #end;
 		var height = Reflect.hasField(attributes, "height") ? attributes.height : #if desktop 600 #else 0 #end;
@@ -452,7 +476,8 @@ class NativeWindow
 		NativeCFFI.lime_window_context_make_current(handle);
 		#end
 
-		if (parent.application != null) parent.application.currentRenderingWindow = parent;
+		if (parent.application != null)
+			parent.application.currentRenderingWindow = parent;
 	}
 
 	public function resize(width:Int, height:Int):Void

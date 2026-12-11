@@ -467,7 +467,8 @@ class Cairo
 		#if (lime_cffi && lime_cairo && !macro)
 		#if hl
 		var result:hl.NativeArray<Float> = NativeCFFI.lime_cairo_get_dash(handle);
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];

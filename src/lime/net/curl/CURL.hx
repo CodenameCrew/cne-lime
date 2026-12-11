@@ -2,6 +2,7 @@ package lime.net.curl;
 
 #if (!lime_doc_gen || lime_curl)
 import haxe.io.Bytes;
+
 import lime._internal.backend.native.NativeCFFI;
 import lime.system.CFFI;
 import lime.system.CFFIPointer;

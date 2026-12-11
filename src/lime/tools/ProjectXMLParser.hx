@@ -1,6 +1,7 @@
 package lime.tools;
 
 import hxp.*;
+
 import lime.tools.CommandHelper;
 import lime.tools.ModuleHelper;
 import lime.tools.Asset;
@@ -10,8 +11,10 @@ import lime.tools.HXProject;
 #if lime
 import lime.utils.AssetManifest;
 #end
+
 import sys.io.File;
 import sys.FileSystem;
+
 import haxe.xml.Access;
 
 class ProjectXMLParser extends HXProject
@@ -233,7 +236,8 @@ class ProjectXMLParser extends HXProject
 	public static function fromFile(path:String, defines:Map<String, Dynamic> = null, includePaths:Array<String> = null,
 			useExtensionPath:Bool = false):ProjectXMLParser
 	{
-		if (path == null) return null;
+		if (path == null)
+			return null;
 
 		if (FileSystem.exists(path))
 		{
@@ -555,7 +559,8 @@ class ProjectXMLParser extends HXProject
 				{
 					if (filter(file, ["*"], exclude.split("|")))
 					{
-						parseAssetsElementDirectory(path + "/" + file, targetPath + file, include, exclude, type, embed, library, glyphs, true, deliveryPackName);
+						parseAssetsElementDirectory(path + "/" + file, targetPath + file, include, exclude, type, embed, library, glyphs, true,
+							deliveryPackName);
 					}
 				}
 			}
@@ -822,7 +827,8 @@ class ProjectXMLParser extends HXProject
 	{
 		for (element in xml.elements)
 		{
-			if (!isValidElement(element, section)) continue;
+			if (!isValidElement(element, section))
+				continue;
 
 			switch (element.name)
 			{
@@ -885,7 +891,8 @@ class ProjectXMLParser extends HXProject
 					environment.set(name, value);
 					setenv(name, value);
 
-					if (needRerun) return;
+					if (needRerun)
+						return;
 
 				case "error":
 					Log.error(substitute(element.att.value));
@@ -956,7 +963,8 @@ class ProjectXMLParser extends HXProject
 					else if (element.has.path)
 					{
 						var subPath = substitute(element.att.path);
-						if (subPath == "") subPath = element.att.path;
+						if (subPath == "")
+							subPath = element.att.path;
 
 						path = findIncludeFile(Path.combine(extensionPath, subPath));
 					}
@@ -1035,7 +1043,8 @@ class ProjectXMLParser extends HXProject
 					if (element.has.repository)
 					{
 						setenv("HAXELIB_PATH", Path.combine(Sys.getCwd(), element.att.repository));
-						if (needRerun) return;
+						if (needRerun)
+							return;
 						continue;
 					}
 
@@ -1145,8 +1154,10 @@ class ProjectXMLParser extends HXProject
 					if (element.has.type)
 					{
 						var typeString = substitute(element.att.type).toLowerCase();
-						if (typeString == "static") staticLink = true;
-						if (typeString == "dynamic") staticLink = false;
+						if (typeString == "static")
+							staticLink = true;
+						if (typeString == "dynamic")
+							staticLink = false;
 					}
 
 					if (element.has.register)
@@ -1268,7 +1279,8 @@ class ProjectXMLParser extends HXProject
 
 						for (attr in element.x.attributes())
 						{
-							if (attr == "assetsPath") continue;
+							if (attr == "assetsPath")
+								continue;
 
 							var valueType = "String";
 							var valueName = attr;
@@ -1312,7 +1324,8 @@ class ProjectXMLParser extends HXProject
 
 					for (childElement in element.elements)
 					{
-						if (!isValidElement(childElement, "")) continue;
+						if (!isValidElement(childElement, ""))
+							continue;
 
 						if (childElement.name == "imageset")
 						{
@@ -1438,7 +1451,6 @@ class ProjectXMLParser extends HXProject
 					sources.push(path);
 
 				case "extension":
-
 					// deprecated
 
 				case "haxedef":
@@ -1540,7 +1552,6 @@ class ProjectXMLParser extends HXProject
 					parseModuleElement(element, extensionPath);
 
 				case "ssl":
-
 					// if (wantSslCertificate())
 					// parseSsl (element);
 
@@ -1804,7 +1815,8 @@ class ProjectXMLParser extends HXProject
 				case "ios":
 					// deprecated
 
-					if (target != Platform.IOS) continue;
+					if (target != Platform.IOS)
+						continue;
 
 					if (element.has.deployment)
 					{
@@ -1915,7 +1927,8 @@ class ProjectXMLParser extends HXProject
 					}
 					else
 					{
-						if (value.indexOf("0x") == -1) value = "0x" + value;
+						if (value.indexOf("0x") == -1)
+							value = "0x" + value;
 
 						if (value.length == 10 && StringTools.startsWith(value, "0x00"))
 						{

@@ -57,16 +57,16 @@ class AudioEffect
 	**/
 	public function dispose():Void
 	{
-		if (__appliedSources == null) return;
+		if (__appliedSources == null)
+			return;
 
 		if (!bypass)
 		{
-			for (source in __appliedSources) 
+			for (source in __appliedSources)
 			{
 				if (source != null)
 				{
 					source.removeEffect(this);
-			
 				}
 			}
 		}
@@ -119,7 +119,8 @@ class AudioEffect
 
 	@:noCompletion private inline function set_bypass(value:Bool):Bool
 	{
-		if (value == bypass) return value;
+		if (value == bypass)
+			return value;
 
 		if (value)
 		{

@@ -4,14 +4,19 @@ import haxe.io.Eof;
 import haxe.Json;
 import haxe.Serializer;
 import haxe.Unserializer;
+
 import hxp.*;
+
 import lime.tools.Architecture;
 import lime.tools.AssetType;
 import lime.tools.Platform;
+
 import sys.FileSystem;
 import sys.io.File;
 import sys.io.Process;
+
 import haxe.xml.Access;
+
 #if (lime && lime_cffi && !macro)
 import lime.text.Font;
 
@@ -104,7 +109,7 @@ class HXProject extends Script
 		var classRef = Type.resolveClass(inputData.name);
 		if (classRef == null)
 		{
-			Log.error('Unable to find class ${ inputData.name } in ${ inputData.projectFile }');
+			Log.error('Unable to find class ${inputData.name} in ${inputData.projectFile}');
 			return;
 		}
 		var instance = Type.createInstance(classRef, []);
@@ -200,7 +205,7 @@ class HXProject extends Script
 		splashScreens = new Array<SplashScreen>();
 		targetHandlers = new Map<String, String>();
 
-		config.set("android", { manifest:{}, application:{}, activity:{} });
+		config.set("android", {manifest: {}, application: {}, activity: {}});
 		config.get("android.manifest").xmlChildren = [];
 		config.get("android.application").xmlChildren = [];
 		config.get("android.activity").xmlChildren = [];
@@ -396,11 +401,12 @@ class HXProject extends Script
 		var args = [
 			name,
 			#if lime
-			"-lib", "lime",
-			"-lib", "hxp",
+			"-lib", "lime", "-lib", "hxp",
 			#end
-			"-cp", tempDirectory,
-			"-cp", Path.combine(Haxelib.getPath(new Haxelib("hxp")), "src")
+			"-cp",
+			tempDirectory,
+			"-cp",
+			Path.combine(Haxelib.getPath(new Haxelib("hxp")), "src")
 		];
 		var input = File.read(classFile, false);
 		var tag = "@:compiler(";
@@ -427,22 +433,21 @@ class HXProject extends Script
 		var inputFile = Path.combine(tempDirectory, "input.dat");
 		var outputFile = Path.combine(tempDirectory, "output.dat");
 
-		var inputData = Serializer.run(
-			{
-				command: HXProject._command,
-				name: name,
-				target: HXProject._target,
-				debug: HXProject._debug,
-				projectFile: projectFile,
-				targetFlags: HXProject._targetFlags,
-				templatePaths: HXProject._templatePaths,
-				userDefines: HXProject._userDefines,
-				environment: HXProject._environment,
-				logVerbose: Log.verbose,
-				logEnableColor: Log.enableColor,
-				processDryRun: cacheDryRun,
-				haxelibDebug: Haxelib.debug
-			});
+		var inputData = Serializer.run({
+			command: HXProject._command,
+			name: name,
+			target: HXProject._target,
+			debug: HXProject._debug,
+			projectFile: projectFile,
+			targetFlags: HXProject._targetFlags,
+			templatePaths: HXProject._templatePaths,
+			userDefines: HXProject._userDefines,
+			environment: HXProject._environment,
+			logVerbose: Log.verbose,
+			logEnableColor: Log.enableColor,
+			processDryRun: cacheDryRun,
+			haxelibDebug: Haxelib.debug
+		});
 
 		File.saveContent(inputFile, inputData);
 
@@ -675,6 +680,7 @@ class HXProject extends Script
 		@:privateAccess projectXML.parseXML(new Access(Xml.parse(xml).firstElement()), "");
 		merge(projectXML);
 	}
+
 	// #end
 
 	private function initializeDefines():Void
@@ -993,8 +999,10 @@ class HXProject extends Script
 	{
 		var context:Dynamic = {};
 
-		if (app == null) app = {};
-		if (meta == null) meta = {};
+		if (app == null)
+			app = {};
+		if (meta == null)
+			meta = {};
 
 		if (window == null)
 		{
@@ -1061,7 +1069,8 @@ class HXProject extends Script
 				Reflect.setField(context, "WINDOW_ORIENTATION_" + i, "");
 			}
 
-			if (windows[i].title == "") windows[i].title = meta.title;
+			if (windows[i].title == "")
+				windows[i].title = meta.title;
 		}
 
 		for (haxeflag in haxeflags)

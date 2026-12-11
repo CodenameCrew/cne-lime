@@ -15,6 +15,7 @@ import js.html.audio.ChannelSplitterNode;
 import js.html.audio.MediaElementAudioSourceNode;
 import js.html.MediaElement;
 import js.lib.Float32Array as JSFloat32Array;
+
 import lime.media.howlerjs.Howl;
 import lime.media.howlerjs.Howler;
 #end
@@ -24,17 +25,20 @@ class HTML5AudioSource
 {
 	public static function playSources(sources:Array<AudioSource>):Void
 	{
-		for (source in sources) source.play();
+		for (source in sources)
+			source.play();
 	}
 
 	public static function pauseSources(sources:Array<AudioSource>):Void
 	{
-		for (source in sources) source.pause();
+		for (source in sources)
+			source.pause();
 	}
 
 	public static function stopSources(sources:Array<AudioSource>):Void
 	{
-		for (source in sources) source.stop();
+		for (source in sources)
+			source.stop();
 	}
 
 	public var parent:AudioSource;
@@ -48,6 +52,7 @@ class HTML5AudioSource
 	private var peaks:Array<Float>;
 	private var pitch:Float;
 	private var position:Vector4;
+
 	#if lime_howlerjs
 	public var onRefresh = new Event<HTML5AudioSource->Void>();
 	public var id:Int;
@@ -91,7 +96,8 @@ class HTML5AudioSource
 
 		if (analysers != null)
 		{
-			for (analyser in analysers) analyser.disconnect();
+			for (analyser in analysers)
+				analyser.disconnect();
 			analysers = null;
 		}
 
@@ -106,7 +112,8 @@ class HTML5AudioSource
 	public function load():Void
 	{
 		#if lime_howlerjs
-		if (parent.buffer != null) howl = parent.buffer.__srcHowl;
+		if (parent.buffer != null)
+			howl = parent.buffer.__srcHowl;
 		if (howl != null)
 		{
 			// Initialize the panner with default values
@@ -126,7 +133,8 @@ class HTML5AudioSource
 				var backend = this;
 				howl.on("load", function()
 				{
-					if (backend.playing) backend.play();
+					if (backend.playing)
+						backend.play();
 				});
 			}
 		}
@@ -150,12 +158,14 @@ class HTML5AudioSource
 	public function play():Void
 	{
 		#if lime_howlerjs
-		if (howl == null || (id != -1 && howl.playing(id))) return;
+		if (howl == null || (id != -1 && howl.playing(id)))
+			return;
 
 		playing = true;
 		completed = false;
 
-		if (!loadAudio()) return;
+		if (!loadAudio())
+			return;
 
 		inline function setParams():Void
 		{
@@ -198,7 +208,7 @@ class HTML5AudioSource
 		howlSound = untyped howl._soundById(id);
 
 		if (untyped howlSound)
-		@:privateAccess
+			@:privateAccess
 		{
 			var node = untyped howlSound._node;
 
@@ -208,8 +218,10 @@ class HTML5AudioSource
 			}
 			else
 			{
-				if (untyped howlSound._panner) audioNode = untyped howlSound._panner;
-				else audioNode = untyped node;
+				if (untyped howlSound._panner)
+					audioNode = untyped howlSound._panner;
+				else
+					audioNode = untyped node;
 			}
 
 			if (parent.__effects != null && parent.__effects.length > 0)
@@ -239,7 +251,8 @@ class HTML5AudioSource
 	private function loadAudio():Bool
 	{
 		#if lime_howlerjs
-		if (length != 0) return true;
+		if (length != 0)
+			return true;
 
 		length = howl.duration() * 1000;
 		return length != 0;
@@ -282,7 +295,8 @@ class HTML5AudioSource
 	public function prepare(value:Float):Void
 	{
 		pauseTime = value + parent.offset;
-		if (pauseTime < 0 || !Math.isFinite(pauseTime)) pauseTime = 0;
+		if (pauseTime < 0 || !Math.isFinite(pauseTime))
+			pauseTime = 0;
 
 		#if lime_howlerjs
 		if (howl != null && id != -1)
@@ -373,7 +387,8 @@ class HTML5AudioSource
 	public function setCurrentTime(value:Float):Float
 	{
 		pauseTime = value + parent.offset;
-		if (pauseTime < 0 || !Math.isFinite(pauseTime)) pauseTime = 0;
+		if (pauseTime < 0 || !Math.isFinite(pauseTime))
+			pauseTime = 0;
 
 		#if lime_howlerjs
 		if (howl != null && id != -1)
@@ -386,7 +401,8 @@ class HTML5AudioSource
 					completed = true;
 					resetTimer(0);
 				}
-				else resetTimer(Std.int((length - pauseTime - parent.offset) / howl.rate(id)));
+				else
+					resetTimer(Std.int((length - pauseTime - parent.offset) / howl.rate(id)));
 			}
 		}
 		#end
@@ -421,11 +437,13 @@ class HTML5AudioSource
 		if (length == 0)
 		{
 			length = howl.duration() * 1000;
-			if (length == 0) return 0;
+			if (length == 0)
+				return 0;
 		}
 		#end
 
-		if (length <= parent.offset) return 0;
+		if (length <= parent.offset)
+			return 0;
 		return length - parent.offset;
 	}
 
@@ -437,8 +455,10 @@ class HTML5AudioSource
 		if (howl != null)
 		{
 			var duration = howl.duration() * 1000;
-			if (duration != 0 && (length <= 0 || length >= duration)) length = duration;
-			if (id != -1 && howl.playing(id)) resetTimer(Std.int((length - howl.seek(id) * 1000) / howl.rate(id)));
+			if (duration != 0 && (length <= 0 || length >= duration))
+				length = duration;
+			if (id != -1 && howl.playing(id))
+				resetTimer(Std.int((length - howl.seek(id) * 1000) / howl.rate(id)));
 		}
 		#end
 		updateLoop();
@@ -448,7 +468,8 @@ class HTML5AudioSource
 
 	public function getLoopTime():Float
 	{
-		if (loopTime <= parent.offset) return 0;
+		if (loopTime <= parent.offset)
+			return 0;
 		return loopTime - parent.offset;
 	}
 
@@ -459,11 +480,13 @@ class HTML5AudioSource
 		#if lime_howlerjs
 		if (howl != null)
 		{
-			if (loopTime < 0) loopTime = 0;
+			if (loopTime < 0)
+				loopTime = 0;
 			else
 			{
 				var duration = howl.duration() * 1000;
-				if (loopTime >= duration) loopTime = duration;
+				if (loopTime >= duration)
+					loopTime = duration;
 			}
 		}
 		#end
@@ -488,27 +511,31 @@ class HTML5AudioSource
 		#if lime_howlerjs
 		if (howl != null && id != -1)
 		{
-			if (loops > 0) howl.loop(loopTime, length, id);
-			else howl.loop(false, id);
+			if (loops > 0)
+				howl.loop(loopTime, length, id);
+			else
+				howl.loop(false, id);
 		}
 		#end
 	}
 
 	public function getPan():Float
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		return position.x;
 	}
 
 	public function setPan(value:Float):Float
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		position.setTo(value, 0, -Math.sqrt(1 - value * value));
 
 		#if lime_howlerjs
 		if (howl != null && id != -1)
 		{
-			//howl.pos(0, 0, 0, id);
+			// howl.pos(0, 0, 0, id);
 			howl.stereo(value, id);
 		}
 		#end
@@ -549,28 +576,31 @@ class HTML5AudioSource
 	public function getPlaying():Bool
 	{
 		#if lime_howlerjs
-		if (howl != null && id != -1) return playing && howl.playing(id);
+		if (howl != null && id != -1)
+			return playing && howl.playing(id);
 		#end
 		return false;
 	}
 
 	public function getPosition():Vector4
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		return position;
 	}
 
 	public function setPosition(value:Vector4):Vector4
 	{
-		if (position == null) position = new Vector4();
+		if (position == null)
+			position = new Vector4();
 		position.setTo(value.x, value.y, value.z);
 
 		/*#if lime_howlerjs
-		if (howl != null && id != -1)
-		{
-			howl.pos(position.x, position.y, position.z, id);
-		}
-		#end*/
+			if (howl != null && id != -1)
+			{
+				howl.pos(position.x, position.y, position.z, id);
+			}
+			#end */
 
 		return position;
 	}
@@ -578,17 +608,20 @@ class HTML5AudioSource
 	// Waveform related functions
 	public function getPeaks(offsetMs:Float):Array<Float>
 	{
-		if (peaks == null) peaks = [];
+		if (peaks == null)
+			peaks = [];
 
 		#if lime_howlerjs
 		updateAnalyserAudioNode();
 		if (analyserAudioNode == null || !playing)
 		{
-			for (i in 0...(parent.buffer.channels > 0 ? parent.buffer.channels : 2)) peaks[i] = 0;
+			for (i in 0...(parent.buffer.channels > 0 ? parent.buffer.channels : 2))
+				peaks[i] = 0;
 			return peaks;
 		}
 
-		if (timeDomainData == null) timeDomainData = new JSFloat32Array(2048);
+		if (timeDomainData == null)
+			timeDomainData = new JSFloat32Array(2048);
 
 		var min:Float, max:Float;
 		for (i in 0...channelSplitter.numberOfOutputs)
@@ -600,8 +633,10 @@ class HTML5AudioSource
 			analysers[i].getFloatTimeDomainData(timeDomainData);
 			for (v in timeDomainData)
 			{
-				if (v > max) max = v;
-				else if (v < min) min = v;
+				if (v > max)
+					max = v;
+				else if (v < min)
+					min = v;
 			}
 
 			peaks[i] = (max - min) / 2;
@@ -614,10 +649,12 @@ class HTML5AudioSource
 	{
 		#if lime_howlerjs
 		updateAnalyserAudioNode();
-		if (analyserAudioNode == null || !playing) return 0;
+		if (analyserAudioNode == null || !playing)
+			return 0;
 
 		var bits = 0;
-		while ((size >>= 1) > 0) bits++;
+		while ((size >>= 1) > 0)
+			bits++;
 
 		if (channel == -1)
 		{
@@ -641,10 +678,12 @@ class HTML5AudioSource
 	{
 		#if lime_howlerjs
 		updateAnalyserAudioNode();
-		if (analyserAudioNode == null || !playing) return 0;
+		if (analyserAudioNode == null || !playing)
+			return 0;
 
 		var bits = 0;
-		while ((size >>= 1) > 0) bits++;
+		while ((size >>= 1) > 0)
+			bits++;
 
 		if (channel == -1)
 		{
@@ -670,10 +709,13 @@ class HTML5AudioSource
 		var previousAnalyserAudioNode = analyserAudioNode;
 		if (howlSound != null && (untyped howlSound._node))
 		{
-			if (untyped howlSound._node.bufferSource) analyserAudioNode = untyped howlSound._node.bufferSource;
-			else analyserAudioNode = null;
+			if (untyped howlSound._node.bufferSource)
+				analyserAudioNode = untyped howlSound._node.bufferSource;
+			else
+				analyserAudioNode = null;
 		}
-		else analyserAudioNode = null;
+		else
+			analyserAudioNode = null;
 
 		if (previousAnalyserAudioNode != analyserAudioNode)
 		{
@@ -686,12 +728,15 @@ class HTML5AudioSource
 					channelSplitter = new ChannelSplitterNode(context, {numberOfOutputs: channels});
 
 				var analyser:AnalyserNode;
-				if (analysers == null) analysers = [];
+				if (analysers == null)
+					analysers = [];
 				for (i in 0...channels)
 				{
 					analyser = analysers[i];
-					if (analyser == null || analyser.context != context) analysers[i] = analyser = new AnalyserNode(context);
-					else analyser.disconnect();
+					if (analyser == null || analyser.context != context)
+						analysers[i] = analyser = new AnalyserNode(context);
+					else
+						analyser.disconnect();
 
 					analyser.maxDecibels = 0;
 					analyser.minDecibels = -120;
@@ -700,8 +745,10 @@ class HTML5AudioSource
 				}
 
 				analyser = this.analyser;
-				if (analyser == null || analyser.context != context) analyser = this.analyser = new AnalyserNode(context);
-				else analyser.disconnect();
+				if (analyser == null || analyser.context != context)
+					analyser = this.analyser = new AnalyserNode(context);
+				else
+					analyser.disconnect();
 
 				analyser.maxDecibels = 0;
 				analyser.minDecibels = -120;
@@ -718,9 +765,10 @@ class HTML5AudioSource
 	{
 		#if lime_howlerjs
 		if (audioNode != null)
-		@:privateAccess
+			@:privateAccess
 		{
-			if (lastAudioNode == null) lastAudioNode = audioNode;
+			if (lastAudioNode == null)
+				lastAudioNode = audioNode;
 			lastAudioNode.disconnect();
 
 			var effect = parent.__effects[index];
@@ -743,14 +791,15 @@ class HTML5AudioSource
 	{
 		#if lime_howlerjs
 		if (audioNode != null && lastAudioNode != null)
-		@:privateAccess
+			@:privateAccess
 		{
 			lastAudioNode.disconnect();
 			lastAudioNode = audioNode;
 
 			for (i => effect in parent.__effects)
 			{
-				if (i == index) continue;
+				if (i == index)
+					continue;
 
 				for (node in effect.__audioNodes)
 				{

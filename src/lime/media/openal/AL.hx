@@ -478,13 +478,15 @@ class AL
 		#end
 	}
 
-	public static function deleteFilter(filter:ALFilter):Void {
+	public static function deleteFilter(filter:ALFilter):Void
+	{
 		#if (lime_cffi && lime_openal && !macro)
 		NativeCFFI.lime_al_delete_filter(filter);
 		#end
 	}
 
-	public static function deleteAux(aux:ALAuxiliaryEffectSlot):Void {
+	public static function deleteAux(aux:ALAuxiliaryEffectSlot):Void
+	{
 		#if (lime_cffi && lime_openal && !macro)
 		NativeCFFI.lime_al_delete_auxiliary_effect_slot(aux);
 		#end
@@ -579,7 +581,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_gen_sources(n);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -606,7 +609,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_gen_buffers(n);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -633,7 +637,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_booleanv(param, 1);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -651,7 +656,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_buffer3f(buffer, param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -669,7 +675,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_buffer3i(buffer, param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -696,7 +703,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_bufferfv(buffer, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -723,7 +731,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_bufferiv(buffer, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -750,7 +759,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_doublev(param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -817,7 +827,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_floatv(param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -844,7 +855,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_integerv(param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -862,7 +874,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_listener3f(param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -880,7 +893,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_listener3i(param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -907,7 +921,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_listenerfv(param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -934,7 +949,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_listeneriv(param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -967,7 +983,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_source3f(source, param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -994,7 +1011,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_source3i(source, param);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -1012,7 +1030,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_sourcefv(source, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -1030,7 +1049,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_sourcedv_soft(source, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result:Array<Float> = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -1057,7 +1077,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_get_sourceiv(source, param, count);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];
@@ -1386,7 +1407,8 @@ class AL
 		#if (lime_cffi && lime_openal && !macro)
 		var result = NativeCFFI.lime_al_source_unqueue_buffers(source, nb);
 		#if hl
-		if (result == null) return [];
+		if (result == null)
+			return [];
 		var _result = [];
 		for (i in 0...result.length)
 			_result[i] = result[i];

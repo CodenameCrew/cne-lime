@@ -10,15 +10,19 @@ package lime.media;
 
 	public static function fromHTML5(value:String):AudioCodec
 	{
-		if (value == null) return null;
+		if (value == null)
+			return null;
 		value = value.toLowerCase();
 
-		if (value.indexOf("opus") != -1) return OPUS;
-		else if (value.indexOf("vorbis") != -1) return VORBIS;
+		if (value.indexOf("opus") != -1)
+			return OPUS;
+		else if (value.indexOf("vorbis") != -1)
+			return VORBIS;
 
 		value = StringTools.ltrim(value);
 		var idx = value.indexOf(" ");
-		if (idx != -1) value = value.substr(0, idx);
+		if (idx != -1)
+			value = value.substr(0, idx);
 
 		return switch (value)
 		{
@@ -46,7 +50,8 @@ package lime.media;
 
 	public static function fromFormat(value:String):AudioCodec
 	{
-		if (value == null) return null;
+		if (value == null)
+			return null;
 
 		return switch (value.toLowerCase())
 		{

@@ -1,6 +1,7 @@
 package lime._internal.backend.html5;
 
 import haxe.Timer;
+
 import js.html.webgl.RenderingContext;
 import js.html.CanvasElement;
 import js.html.DivElement;
@@ -17,6 +18,7 @@ import js.html.TouchEvent;
 import js.html.URL;
 import js.html.ClipboardEvent;
 import js.Browser;
+
 import lime._internal.graphics.ImageCanvasUtil;
 import lime.app.Application;
 import lime.graphics.opengl.GL;
@@ -90,7 +92,8 @@ class HTML5Window
 		cacheMouseY = 0;
 
 		var attributes = parent.__attributes;
-		if (!Reflect.hasField(attributes, "context")) attributes.context = {};
+		if (!Reflect.hasField(attributes, "context"))
+			attributes.context = {};
 
 		#if dom
 		attributes.context.type = DOM;
@@ -329,16 +332,15 @@ class HTML5Window
 				var transparentBackground = Reflect.hasField(contextAttributes, "background") && contextAttributes.background == null;
 				var colorDepth = Reflect.hasField(contextAttributes, "colorDepth") ? contextAttributes.colorDepth : 16;
 
-				var options =
-					{
-						alpha: (transparentBackground || colorDepth > 16) ? true : false,
-						antialias: Reflect.hasField(contextAttributes, "antialiasing") ? contextAttributes.antialiasing > 0 : false,
-						depth: Reflect.hasField(contextAttributes, "depth") ? contextAttributes.depth : true,
-						premultipliedAlpha: true,
-						stencil: Reflect.hasField(contextAttributes, "stencil") ? contextAttributes.stencil : false,
-						preserveDrawingBuffer: Reflect.hasField(contextAttributes, "preserveDrawingBuffer") ? contextAttributes.preserveDrawingBuffer : false,
-						failIfMajorPerformanceCaveat: false
-					};
+				var options = {
+					alpha: (transparentBackground || colorDepth > 16) ? true : false,
+					antialias: Reflect.hasField(contextAttributes, "antialiasing") ? contextAttributes.antialiasing > 0 : false,
+					depth: Reflect.hasField(contextAttributes, "depth") ? contextAttributes.depth : true,
+					premultipliedAlpha: true,
+					stencil: Reflect.hasField(contextAttributes, "stencil") ? contextAttributes.stencil : false,
+					preserveDrawingBuffer: Reflect.hasField(contextAttributes, "preserveDrawingBuffer") ? contextAttributes.preserveDrawingBuffer : false,
+					failIfMajorPerformanceCaveat: false
+				};
 
 				var glContextType = ["webgl", "experimental-webgl"];
 
@@ -350,8 +352,10 @@ class HTML5Window
 				for (name in glContextType)
 				{
 					webgl = cast canvas.getContext(name, options);
-					if (webgl != null && name == "webgl2") isWebGL2 = true;
-					if (webgl != null) break;
+					if (webgl != null && name == "webgl2")
+						isWebGL2 = true;
+					if (webgl != null)
+						break;
 				}
 			}
 
@@ -370,7 +374,8 @@ class HTML5Window
 
 				#if (js && html5)
 				context.webgl = webgl;
-				if (isWebGL2) context.webgl2 = webgl;
+				if (isWebGL2)
+					context.webgl2 = webgl;
 
 				if (GL.context == null)
 				{
@@ -404,13 +409,15 @@ class HTML5Window
 	private function focusTextInput():Void
 	{
 		// Avoid changing focus multiple times per frame.
-		if (__focusPending) return;
+		if (__focusPending)
+			return;
 		__focusPending = true;
 
 		Timer.delay(function()
 		{
 			__focusPending = false;
-			if (textInputEnabled) textInput.focus();
+			if (textInputEnabled)
+				textInput.focus();
 		}, 20);
 	}
 
@@ -436,7 +443,8 @@ class HTML5Window
 
 	public function getFrameRate():Float
 	{
-		if (parent.application == null) return 0;
+		if (parent.application == null)
+			return 0;
 
 		if (parent.application.__backend.framePeriod < 0)
 		{
@@ -472,7 +480,8 @@ class HTML5Window
 		switch (event.type)
 		{
 			case "webglcontextlost":
-				if (event.cancelable) event.preventDefault();
+				if (event.cancelable)
+					event.preventDefault();
 
 				// #if !display
 				if (GL.context != null)
@@ -510,7 +519,8 @@ class HTML5Window
 			text = "";
 		}
 		event.clipboardData.setData("text/plain", text);
-		if (event.cancelable) event.preventDefault();
+		if (event.cancelable)
+			event.preventDefault();
 	}
 
 	private function handleDragEvent(event:DragEvent):Void
@@ -856,7 +866,8 @@ class HTML5Window
 				parent.onTextInput.dispatch(text);
 			}
 
-			if (event.cancelable) event.preventDefault();
+			if (event.cancelable)
+				event.preventDefault();
 		}
 	}
 
@@ -868,7 +879,8 @@ class HTML5Window
 
 	private function handleTouchEvent(event:TouchEvent):Void
 	{
-		if (event.cancelable) event.preventDefault();
+		if (event.cancelable)
+			event.preventDefault();
 
 		var rect = null;
 
@@ -1018,7 +1030,8 @@ class HTML5Window
 
 	private function isDescendent(node:Node):Bool
 	{
-		if (node == parent.element) return true;
+		if (node == parent.element)
+			return true;
 
 		while (node != null)
 		{
@@ -1150,15 +1163,18 @@ class HTML5Window
 		{
 			if (value >= 60)
 			{
-				if (parent == parent.application.window) parent.application.__backend.framePeriod = -1;
+				if (parent == parent.application.window)
+					parent.application.__backend.framePeriod = -1;
 			}
 			else if (value > 0)
 			{
-				if (parent == parent.application.window) parent.application.__backend.framePeriod = 1000 / value;
+				if (parent == parent.application.window)
+					parent.application.__backend.framePeriod = 1000 / value;
 			}
 			else
 			{
-				if (parent == parent.application.window) parent.application.__backend.framePeriod = 1000;
+				if (parent == parent.application.window)
+					parent.application.__backend.framePeriod = 1000;
 			}
 		}
 
@@ -1208,10 +1224,14 @@ class HTML5Window
 
 			untyped
 			{
-				if (document.exitFullscreen) document.exitFullscreen();
-				else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
-				else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-				else if (document.msExitFullscreen) document.msExitFullscreen();
+				if (document.exitFullscreen)
+					document.exitFullscreen();
+				else if (document.mozCancelFullScreen)
+					document.mozCancelFullScreen();
+				else if (document.webkitExitFullscreen)
+					document.webkitExitFullscreen();
+				else if (document.msExitFullscreen)
+					document.msExitFullscreen();
 			}
 		}
 
@@ -1389,7 +1409,8 @@ class HTML5Window
 
 	private function updateSize():Void
 	{
-		if (!parent.__resizable) return;
+		if (!parent.__resizable)
+			return;
 
 		var elementWidth:Float;
 		var elementHeight:Float;

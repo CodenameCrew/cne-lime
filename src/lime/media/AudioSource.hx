@@ -114,10 +114,12 @@ class AudioSource
 
 		this.buffer = buffer;
 		this.offset = offset;
-		if (length != null && length != 0) this.length = length;
+		if (length != null && length != 0)
+			this.length = length;
 		this.loops = loops;
 
-		if (buffer != null) __backend.load();
+		if (buffer != null)
+			__backend.load();
 	}
 
 	/**
@@ -139,12 +141,14 @@ class AudioSource
 	**/
 	public function addEffect(effect:AudioEffect):Bool
 	{
-		if (__effects == null) __effects = [];
+		if (__effects == null)
+			__effects = [];
 
 		var index = __effects.indexOf(effect);
 		if (index == -1)
 		{
-			if (__effects.length > 6) return false;
+			if (__effects.length > 6)
+				return false;
 
 			index = __effects.indexOf(null);
 			if (index == -1)
@@ -158,7 +162,8 @@ class AudioSource
 			}
 
 			effect.__appliedSources.push(this);
-			if (!effect.bypass) __backend.addEffect(index);
+			if (!effect.bypass)
+				__backend.addEffect(index);
 		}
 		else if (!effect.bypass)
 		{
@@ -180,12 +185,14 @@ class AudioSource
 			var index = __effects.indexOf(effect);
 			if (index != -1)
 			{
-				if (!effect.bypass) __backend.removeEffect(index);
+				if (!effect.bypass)
+					__backend.removeEffect(index);
 				__effects[index] = null;
-				//while (__effects[__effects.length - 1] == null) __effects.pop();
+				// while (__effects[__effects.length - 1] == null) __effects.pop();
 
 				effect.__appliedSources.remove(this);
-				if (effect.autoDispose) effect.dispose();
+				if (effect.autoDispose)
+					effect.dispose();
 			}
 		}
 	}
@@ -201,10 +208,13 @@ class AudioSource
 			while (index-- > 0)
 			{
 				effect = __effects[index];
-				if (effect == null) continue;
+				if (effect == null)
+					continue;
 
-				if (!effect.bypass) __backend.removeEffect(index);
-				if (effect.autoDispose) effect.dispose();
+				if (!effect.bypass)
+					__backend.removeEffect(index);
+				if (effect.autoDispose)
+					effect.dispose();
 			}
 
 			__effects = null;

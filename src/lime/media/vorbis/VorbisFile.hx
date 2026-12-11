@@ -3,6 +3,7 @@ package lime.media.vorbis;
 #if (!lime_doc_gen || lime_vorbis)
 import haxe.Int64;
 import haxe.io.Bytes;
+
 import lime._internal.backend.native.NativeCFFI;
 
 #if hl
@@ -234,7 +235,8 @@ class VorbisFile
 	{
 		#if (lime_cffi && lime_vorbis && !macro)
 		var data = NativeCFFI.lime_vorbis_file_read(handle, buffer, position, length, bigEndianPacking, wordSize, signed);
-		if (data == null) return 0;
+		if (data == null)
+			return 0;
 		bitstream = data.bitstream;
 		return data.returnValue;
 		#else
@@ -247,7 +249,8 @@ class VorbisFile
 	{
 		#if (lime_cffi && lime_vorbis && !macro)
 		var data = NativeCFFI.lime_vorbis_file_read_float(handle, pcmChannels, samples);
-		if (data == null) return 0;
+		if (data == null)
+			return 0;
 		bitstream = data.bitstream;
 		return data.returnValue;
 		#else

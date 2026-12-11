@@ -105,7 +105,8 @@ class AudioManager
 	**/
 	public static function init(context:AudioContext = null)
 	{
-		if (AudioManager.context != null) return;
+		if (AudioManager.context != null)
+			return;
 
 		if (context == null)
 		{
@@ -120,13 +121,15 @@ class AudioManager
 			refresh();
 
 			#if !mobile
-			if (__reopenDeviceSupported) AL.disable(AL.STOP_SOURCES_ON_DISCONNECT_SOFT);
-			if (__systemEventsSupported) {
+			if (__reopenDeviceSupported)
+				AL.disable(AL.STOP_SOURCES_ON_DISCONNECT_SOFT);
+			if (__systemEventsSupported)
+			{
 				ALC.eventControlSOFT([
 					ALC.EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT,
 					ALC.EVENT_TYPE_DEVICE_ADDED_SOFT,
-					ALC.EVENT_TYPE_DEVICE_REMOVED_SOFT],
-				true);
+					ALC.EVENT_TYPE_DEVICE_REMOVED_SOFT
+				], true);
 				ALC.eventCallbackSOFT(__deviceEventCallback);
 			}
 			#end
@@ -144,7 +147,8 @@ class AudioManager
 	public static function refresh(?deviceName:String):Bool
 	{
 		#if (lime_openal && !lime_doc_gen)
-		if (context == null || context.type != OPENAL) return false;
+		if (context == null || context.type != OPENAL)
+			return false;
 
 		var currentContext = ALC.getCurrentContext();
 		var device = currentContext != null ? ALC.getContextsDevice(currentContext) : null;
@@ -169,8 +173,8 @@ class AudioManager
 			device = null;
 		}
 
-		if ((device = ALC.openDevice()) == null || (currentContext = ALC.createContext(device)) == null
-			|| !ALC.makeContextCurrent(currentContext))
+		if ((device = ALC.openDevice()) == null
+			|| (currentContext = ALC.createContext(device)) == null || !ALC.makeContextCurrent(currentContext))
 		{
 			return false;
 		}
@@ -211,10 +215,12 @@ class AudioManager
 	public static function getCaptureDeviceNames():Array<String>
 	{
 		#if (lime_openal && !lime_doc_gen)
-		if (context == null || context.type != OPENAL || !__captureExtSupported) return [];
+		if (context == null || context.type != OPENAL || !__captureExtSupported)
+			return [];
 
 		final arr = ALC.getStringList(null, ALC.CAPTURE_DEVICE_SPECIFIER);
-		for (i in 0...arr.length) arr[i] = __formatDeviceName(arr[i]);
+		for (i in 0...arr.length)
+			arr[i] = __formatDeviceName(arr[i]);
 
 		// A bug with using SDL3 backend to wasapi
 		arr.remove("Default Device");
@@ -243,8 +249,10 @@ class AudioManager
 				var device = ALC.getContextsDevice(currentContext);
 				if (device != null)
 				{
-					if (__enumerateAllSupported) return __formatDeviceName(ALC.getString(device, ALC.ALL_DEVICES_SPECIFIER));
-					else return __formatDeviceName(ALC.getString(device, ALC.DEVICE_SPECIFIER));
+					if (__enumerateAllSupported)
+						return __formatDeviceName(ALC.getString(device, ALC.ALL_DEVICES_SPECIFIER));
+					else
+						return __formatDeviceName(ALC.getString(device, ALC.DEVICE_SPECIFIER));
 				}
 			}
 		}
@@ -264,8 +272,10 @@ class AudioManager
 		#if (lime_openal && !lime_doc_gen)
 		if (context != null && context.type == OPENAL)
 		{
-			if (__enumerateAllSupported) return __formatDeviceName(ALC.getString(null, ALC.DEFAULT_ALL_DEVICES_SPECIFIER));
-			else return __formatDeviceName(ALC.getString(null, ALC.DEFAULT_DEVICE_SPECIFIER));
+			if (__enumerateAllSupported)
+				return __formatDeviceName(ALC.getString(null, ALC.DEFAULT_ALL_DEVICES_SPECIFIER));
+			else
+				return __formatDeviceName(ALC.getString(null, ALC.DEFAULT_DEVICE_SPECIFIER));
 		}
 		#end
 		return '';
@@ -281,11 +291,14 @@ class AudioManager
 	public static function getPlaybackDeviceNames():Array<String>
 	{
 		#if (lime_openal && !lime_doc_gen)
-		if (context == null || context.type != OPENAL) return [];
-		else if (!__enumerateAllSupported) return [__formatDeviceName(ALC.getString(null, ALC.DEVICE_SPECIFIER))];
+		if (context == null || context.type != OPENAL)
+			return [];
+		else if (!__enumerateAllSupported)
+			return [__formatDeviceName(ALC.getString(null, ALC.DEVICE_SPECIFIER))];
 
 		final arr = ALC.getStringList(null, ALC.ALL_DEVICES_SPECIFIER);
-		for (i in 0...arr.length) arr[i] = __formatDeviceName(arr[i]);
+		for (i in 0...arr.length)
+			arr[i] = __formatDeviceName(arr[i]);
 
 		// A bug with using SDL3 backend to wasapi
 		arr.remove("Default Device");
@@ -367,7 +380,8 @@ class AudioManager
 			if (currentContext != null)
 			{
 				var device = ALC.getContextsDevice(currentContext);
-				if (device != null) ALC.resumeDevice(device);
+				if (device != null)
+					ALC.resumeDevice(device);
 
 				ALC.processContext(currentContext);
 			}
@@ -397,7 +411,8 @@ class AudioManager
 				ALC.destroyContext(currentContext);
 
 				var device = ALC.getContextsDevice(currentContext);
-				if (device != null) ALC.closeDevice(device);
+				if (device != null)
+					ALC.closeDevice(device);
 			}
 		}
 		#elseif (js && html5)
@@ -430,7 +445,8 @@ class AudioManager
 				ALC.suspendContext(currentContext);
 
 				var device = ALC.getContextsDevice(currentContext);
-				if (device != null) ALC.pauseDevice(device);
+				if (device != null)
+					ALC.pauseDevice(device);
 			}
 		}
 		#elseif (js && html5)
@@ -449,19 +465,23 @@ class AudioManager
 	@:noCompletion private static inline function set_muted(value:Bool):Bool
 	{
 		__muted = value;
-		if (context == null) return __muted;
+		if (context == null)
+			return __muted;
 
 		#if !lime_doc_gen
 		#if lime_openal
-		if (context.type == OPENAL) AL.listenerf(AL.GAIN, value ? 0 : __gain);
+		if (context.type == OPENAL)
+			AL.listenerf(AL.GAIN, value ? 0 : __gain);
 		#elseif (js && html5)
 		#if lime_howlerjs
-		if (context.type == HTML5 || context.type == WEB) Howler.mute(value);
+		if (context.type == HTML5 || context.type == WEB)
+			Howler.mute(value);
 		#end
 		#elseif flash
 		if (context.type == FLASH)
 		{
-			if (__flashSoundTransform == null) __flashSoundTransform = new SoundTransform();
+			if (__flashSoundTransform == null)
+				__flashSoundTransform = new SoundTransform();
 			__flashSoundTransform.gain = value ? 0 : __gain;
 			SoundMixer.soundTransform = __flashSoundTransform;
 		}
@@ -478,19 +498,23 @@ class AudioManager
 	@:noCompletion private static inline function set_gain(value:Float):Float
 	{
 		__gain = value;
-		if (context == null) return __gain;
+		if (context == null)
+			return __gain;
 
 		#if !lime_doc_gen
 		#if lime_openal
-		if (context.type == OPENAL) AL.listenerf(AL.GAIN, __muted ? 0 : value);
+		if (context.type == OPENAL)
+			AL.listenerf(AL.GAIN, __muted ? 0 : value);
 		#elseif (js && html5)
 		#if lime_howlerjs
-		if (context.type == HTML5 || context.type == WEB) Howler.volume(value);
+		if (context.type == HTML5 || context.type == WEB)
+			Howler.volume(value);
 		#end
 		#elseif flash
 		if (context.type == FLASH)
 		{
-			if (__flashSoundTransform == null) __flashSoundTransform = new SoundTransform();
+			if (__flashSoundTransform == null)
+				__flashSoundTransform = new SoundTransform();
 			__flashSoundTransform.volume = __muted ? 0 : value;
 			SoundMixer.soundTransform = __flashSoundTransform;
 		}
@@ -505,7 +529,7 @@ class AudioManager
 	// and in ALC.EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT, deviceName is the device GUID
 	#if !mobile
 	@:noCompletion private static function __deviceEventCallback(eventType:Int, deviceType:Int, handle:CFFIPointer,
-		#if hl _message:hl.Bytes #else message:String #end)
+			#if hl _message:hl.Bytes #else message:String #end)
 	{
 		#if hl var message:String = CFFI.stringValue(_message); #end
 		var device:ALDevice = handle != null ? new ALDevice(handle) : null;
@@ -513,20 +537,26 @@ class AudioManager
 
 		var currentContext = ALC.getCurrentContext();
 		var currentDevice = currentContext != null ? ALC.getContextsDevice(currentContext) : null;
-		if (deviceType == ALC.PLAYBACK_DEVICE_SOFT) {
-			switch (eventType) {
+		if (deviceType == ALC.PLAYBACK_DEVICE_SOFT)
+		{
+			switch (eventType)
+			{
 				case ALC.EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT:
-					if (automaticDefaultPlaybackDevice) refresh();
+					if (automaticDefaultPlaybackDevice)
+						refresh();
 					onDefaultPlaybackDeviceChanged.dispatch(getPlaybackDefaultDeviceName());
 				case ALC.EVENT_TYPE_DEVICE_ADDED_SOFT:
 					onPlaybackDeviceAdded.dispatch(__formatDeviceName(deviceName));
 				case ALC.EVENT_TYPE_DEVICE_REMOVED_SOFT:
-					if (__disconnectExtSupported && ALC.getIntegerv(currentDevice, ALC.CONNECTED, 1)[0] != 1) refresh();
+					if (__disconnectExtSupported && ALC.getIntegerv(currentDevice, ALC.CONNECTED, 1)[0] != 1)
+						refresh();
 					onPlaybackDeviceRemoved.dispatch(__formatDeviceName(deviceName));
 			}
 		}
-		else if (deviceType == ALC.CAPTURE_DEVICE_SOFT) {
-			switch (eventType) {
+		else if (deviceType == ALC.CAPTURE_DEVICE_SOFT)
+		{
+			switch (eventType)
+			{
 				case ALC.EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT:
 					onDefaultCaptureDeviceChanged.dispatch(getCaptureDefaultDeviceName());
 				case ALC.EVENT_TYPE_DEVICE_ADDED_SOFT:
@@ -540,13 +570,16 @@ class AudioManager
 
 	@:noCompletion private static function __refresh():Void
 	{
-		if (context == null || context.type != OPENAL) return;
+		if (context == null || context.type != OPENAL)
+			return;
 
 		var currentContext = ALC.getCurrentContext();
-		if (currentContext == null) return;
+		if (currentContext == null)
+			return;
 
 		var device = ALC.getContextsDevice(currentContext);
-		if (device == null) return;
+		if (device == null)
+			return;
 
 		__effectExtSupported = ALC.isExtensionPresent(null, "ALC_EXT_EFX");
 		__captureExtSupported = ALC.isExtensionPresent(null, 'ALC_EXT_CAPTURE');
@@ -557,7 +590,8 @@ class AudioManager
 		__enumerateAllSupported = ALC.isExtensionPresent(null, 'ALC_ENUMERATE_ALL_EXT');
 
 		__latencyExtSupported = AL.isExtensionPresent('AL_SOFT_source_latency');
-		__directChannelsExtSupported = AL.isExtensionPresent('AL_SOFT_direct_channels') && AL.isExtensionPresent('AL_SOFT_direct_channels_remix');
+		__directChannelsExtSupported = AL.isExtensionPresent('AL_SOFT_direct_channels')
+			&& AL.isExtensionPresent('AL_SOFT_direct_channels_remix');
 		__loopPointsSupported = AL.isExtensionPresent('AL_SOFT_loop_points');
 		__moreFormatsSupported = AL.isExtensionPresent('AL_EXT_MCFORMATS');
 		__spatializeSupported = AL.isExtensionPresent('AL_SOFT_source_spatialize');
@@ -569,18 +603,25 @@ class AudioManager
 
 	@:noCompletion private static function __formatDeviceName(deviceName:String)
 	{
-		if (StringTools.startsWith(deviceName, 'OpenAL Soft on ')) return deviceName.substr(15);
-		else if (StringTools.startsWith(deviceName, 'OpenAL on ')) return deviceName.substr(10);
-		else if (StringTools.startsWith(deviceName, 'Generic Software on ')) return deviceName.substr(20);
-		else return deviceName;
+		if (StringTools.startsWith(deviceName, 'OpenAL Soft on '))
+			return deviceName.substr(15);
+		else if (StringTools.startsWith(deviceName, 'OpenAL on '))
+			return deviceName.substr(10);
+		else if (StringTools.startsWith(deviceName, 'Generic Software on '))
+			return deviceName.substr(20);
+		else
+			return deviceName;
 	}
 
 	// permanent band-aid fix whatever
 	@:noCompletion private static function __getDeviceNameFromMessage(message:String):Null<String>
 	{
-		if (StringTools.startsWith(message, 'Device removed: ')) return message.substr(16);
-		else if (StringTools.startsWith(message, 'Device added: ')) return message.substr(14);
-		else return null;
+		if (StringTools.startsWith(message, 'Device removed: '))
+			return message.substr(16);
+		else if (StringTools.startsWith(message, 'Device added: '))
+			return message.substr(14);
+		else
+			return null;
 	}
 	#end
 }
