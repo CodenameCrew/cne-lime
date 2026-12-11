@@ -3,6 +3,15 @@
 namespace lime
 {
 
+	Image::Image()
+	{
+		width = 0;
+		height = 0;
+		buffer = new ImageBuffer();
+		offsetX = 0;
+		offsetY = 0;
+	}
+
 	Image::Image(value image)
 	{
 		width = val_int(val_field(image, val_id("width")));

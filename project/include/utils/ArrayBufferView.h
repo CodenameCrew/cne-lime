@@ -15,6 +15,7 @@ namespace lime
 		int length;
 		int bytesPerElement;
 
+		ArrayBufferView();
 		ArrayBufferView(value arrayBufferView);
 		~ArrayBufferView();
 

@@ -22,6 +22,7 @@ namespace lime
 		double x;
 		double y;
 
+		Image();
 		Image(value image);
 		~Image();
 	};

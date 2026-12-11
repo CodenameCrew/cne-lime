@@ -18,6 +18,7 @@ namespace lime
 		bool transparent;
 		int width;
 
+		ImageBuffer();
 		ImageBuffer(value imageBuffer);
 		~ImageBuffer();
 

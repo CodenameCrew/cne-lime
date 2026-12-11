@@ -176,6 +176,10 @@ class NativeCFFI
 
 	@:cffi private static function lime_image_load_file(path:Dynamic, buffer:Dynamic):Dynamic;
 
+	@:cffi private static function lime_texture_load_bytes(data:Dynamic, format:Int, alphaData:Dynamic, internalFormat:Int, textureFormat:Int):Dynamic;
+
+	@:cffi private static function lime_texture_load_file(path:Dynamic, format:Int, alphaData:Dynamic, internalFormat:Int, textureFormat:Int):Dynamic;
+
 	@:cffi private static function lime_image_data_util_color_transform(image:Dynamic, rect:Dynamic, colorMatrix:Dynamic):Void;
 
 	@:cffi private static function lime_image_data_util_copy_channel(image:Dynamic, sourceImage:Dynamic, sourceRect:Dynamic, destPoint:Dynamic,
@@ -499,6 +503,10 @@ class NativeCFFI
 		"ooo", false));
 	private static var lime_image_load_file = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_image_load_file", "ooo",
 		false));
+	private static var lime_texture_load_bytes = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_texture_load_bytes",
+		"oioiio", false));
+	private static var lime_texture_load_file = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_texture_load_file",
+		"oioiio", false));
 	private static var lime_image_data_util_color_transform = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_image_data_util_color_transform", "ooov", false));
 	private static var lime_image_data_util_copy_channel = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->cpp.Object->Int->Int->
@@ -748,6 +756,8 @@ class NativeCFFI
 	private static var lime_image_encode = CFFI.load("lime", "lime_image_encode", 4);
 	private static var lime_image_load_bytes = CFFI.load("lime", "lime_image_load_bytes", 2);
 	private static var lime_image_load_file = CFFI.load("lime", "lime_image_load_file", 2);
+	private static var lime_texture_load_bytes = CFFI.load("lime", "lime_texture_load_bytes", 5);
+	private static var lime_texture_load_file = CFFI.load("lime", "lime_texture_load_file", 5);
 	private static var lime_image_data_util_color_transform = CFFI.load("lime", "lime_image_data_util_color_transform", 3);
 	private static var lime_image_data_util_copy_channel = CFFI.load("lime", "lime_image_data_util_copy_channel", -1);
 	private static var lime_image_data_util_copy_pixels = CFFI.load("lime", "lime_image_data_util_copy_pixels", -1);
@@ -1108,6 +1118,18 @@ class NativeCFFI
 	}
 
 	@:hlNative("lime", "hl_image_load_file") private static function lime_image_load_file(path:String, buffer:ImageBuffer):ImageBuffer
+	{
+		return null;
+	}:Int
+
+	@:hlNative("lime", "hl_texture_load_bytes") private static function lime_texture_load_bytes(data:Bytes, format:Int, alphaData:Bytes,
+			internalFormat:Int, textureFormat:Int):Dynamic
+	{
+		return null;
+	}
+
+	@:hlNative("lime", "hl_texture_load_file") private static function lime_texture_load_file(path:String, format:Int, alphaData:Bytes,
+			internalFormat:Int, textureFormat:Int):Dynamic
 	{
 		return null;
 	}

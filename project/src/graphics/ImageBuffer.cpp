@@ -3,6 +3,17 @@
 namespace lime
 {
 
+	ImageBuffer::ImageBuffer()
+	{
+		width = 0;
+		height = 0;
+		bitsPerPixel = 32;
+		format = RGBA32;
+		data = new ArrayBufferView();
+		premultiplied = false;
+		transparent = false;
+	}
+
 	ImageBuffer::ImageBuffer(value imageBuffer)
 	{
 		if (!val_is_null(imageBuffer))

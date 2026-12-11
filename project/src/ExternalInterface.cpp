@@ -7,6 +7,7 @@
 #endif
 
 #include <app/Application.h>
+#include <bindings/opengl/OpenGLBindings.h>
 #include <events/ApplicationEvent.h>
 #include <events/ClipboardEvent.h>
 #include <events/DropEvent.h>
@@ -170,6 +171,77 @@ namespace lime
 		vbyte *const bytes = hl_alloc_bytes(utf8.size() + 1);
 		std::memcpy(bytes, utf8.c_str(), utf8.size() + 1);
 		return bytes;
+	}
+
+	static bool image_decode(Resource *resource, ImageBuffer *buffer)
+	{
+		return PNG::Decode(resource, buffer)
+			|| JPEG::Decode(resource, buffer)
+			|| BMP::Decode(resource, buffer)
+			|| SVG::Decode(resource, buffer);
+	}
+
+	static bool upload_texture(Resource *resource, PixelFormat preferedFormat, Bytes *alphaBytes, int internalFormat, int textureFormat,
+			unsigned int &texture, int &width, int &height)
+	{
+		Image image;
+
+		if (!image_decode(resource, image.buffer))
+		{
+			return false;
+		}
+
+		width = image.width = image.buffer->width;
+		height = image.height = image.buffer->height;
+
+		ImageDataUtil::SetFormat(&image, preferedFormat);
+
+		if (alphaBytes->length > 0)
+		{
+			unsigned char *data = image.buffer->data->buffer->b;
+			unsigned char *alpha = alphaBytes->b;
+
+			int count = width * height;
+			if (count > alphaBytes->length) count = alphaBytes->length;
+
+			for (int i = 0; i < count; i++)
+			{
+				data[i * 4 + 3] = alpha[i];
+			}
+		}
+
+		ImageDataUtil::MultiplyAlpha(&image);
+
+		GLint previous = 0;
+		glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
+
+		GLuint id = 0;
+		glGenTextures(1, &id);
+
+		if (id == 0)
+		{
+			return false;
+		}
+
+		glGetError();
+
+		glBindTexture(GL_TEXTURE_2D, id);
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, image.width, image.height, 0, textureFormat, GL_UNSIGNED_BYTE, image.buffer->data->buffer->b);
+
+		GLenum error = glGetError();
+
+		glBindTexture(GL_TEXTURE_2D, (GLuint)previous);
+
+		if (error != GL_NO_ERROR)
+		{
+			glDeleteTextures(1, &id);
+			return false;
+		}
+
+		texture = id;
+
+		return true;
 	}
 
 	value lime_application_create()
@@ -1345,22 +1417,7 @@ namespace lime
 		ImageBuffer imageBuffer = ImageBuffer(buffer);
 		Resource resource = Resource(&bytes);
 
-		if (PNG::Decode(&resource, &imageBuffer))
-		{
-			return imageBuffer.Value(buffer);
-		}
-
-		if (JPEG::Decode(&resource, &imageBuffer))
-		{
-			return imageBuffer.Value(buffer);
-		}
-
-		if (BMP::Decode(&resource, &imageBuffer))
-		{
-			return imageBuffer.Value(buffer);
-		}
-
-		if (SVG::Decode(&resource, &imageBuffer))
+		if (image_decode(&resource, &imageBuffer))
 		{
 			return imageBuffer.Value(buffer);
 		}
@@ -1372,22 +1429,7 @@ namespace lime
 	{
 		Resource resource = Resource(data);
 
-		if (PNG::Decode(&resource, buffer))
-		{
-			return buffer;
-		}
-
-		if (JPEG::Decode(&resource, buffer))
-		{
-			return buffer;
-		}
-
-		if (BMP::Decode(&resource, buffer))
-		{
-			return buffer;
-		}
-
-		if (SVG::Decode(&resource, buffer))
+		if (image_decode(&resource, buffer))
 		{
 			return buffer;
 		}
@@ -1401,22 +1443,7 @@ namespace lime
 
 		ImageBuffer imageBuffer = ImageBuffer(buffer);
 
-		if (PNG::Decode(&resource, &imageBuffer))
-		{
-			return imageBuffer.Value(buffer);
-		}
-
-		if (JPEG::Decode(&resource, &imageBuffer))
-		{
-			return imageBuffer.Value(buffer);
-		}
-
-		if (BMP::Decode(&resource, &imageBuffer))
-		{
-			return imageBuffer.Value(buffer);
-		}
-
-		if (SVG::Decode(&resource, &imageBuffer))
+		if (image_decode(&resource, &imageBuffer))
 		{
 			return imageBuffer.Value(buffer);
 		}
@@ -1428,24 +1455,100 @@ namespace lime
 	{
 		Resource resource = Resource(data);
 
-		if (PNG::Decode(&resource, buffer))
+		if (image_decode(&resource, buffer))
 		{
 			return buffer;
 		}
 
-		if (JPEG::Decode(&resource, buffer))
+		return 0;
+	}
+
+	value lime_texture_load_bytes(value data, int format, value alphaData, int internalFormat, int textureFormat)
+	{
+		Bytes bytes(data);
+		Resource resource(&bytes);
+
+		Bytes alphaBytes(alphaData);
+
+		unsigned int texture;
+		int width, height;
+
+		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat,
+				texture, width, height))
 		{
-			return buffer;
+			value o = alloc_empty_object();
+
+			alloc_field(o, val_id("texture"), alloc_int((int)texture));
+			alloc_field(o, val_id("width"), alloc_int(width));
+			alloc_field(o, val_id("height"), alloc_int(height));
+
+			return o;
 		}
 
-		if (BMP::Decode(&resource, buffer))
+		return alloc_null();
+	}
+
+	HL_PRIM vdynamic *HL_NAME(hl_texture_load_bytes)(Bytes *data, PixelFormat format, Bytes *alphaData, int internalFormat, int textureFormat)
+	{
+		Resource resource(data);
+
+		unsigned int texture;
+		int width, height;
+
+		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, texture, width, height))
 		{
-			return buffer;
+			vdynamic *o = (vdynamic *)hl_alloc_dynobj();
+
+			hl_dyn_seti(o, hl_hash_utf8("texture"), &hlt_i32, (int)texture);
+			hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
+			hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
+
+			return o;
 		}
 
-		if (SVG::Decode(&resource, buffer))
+		return 0;
+	}
+
+	value lime_texture_load_file(value data, int format, value alphaData, int internalFormat, int textureFormat)
+	{
+		Resource resource(val_string(data));
+
+		Bytes alphaBytes(alphaData);
+
+		unsigned int texture;
+		int width, height;
+
+		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat,
+				texture, width, height))
 		{
-			return buffer;
+			value o = alloc_empty_object();
+
+			alloc_field(o, val_id("texture"), alloc_int((int)texture));
+			alloc_field(o, val_id("width"), alloc_int(width));
+			alloc_field(o, val_id("height"), alloc_int(height));
+
+			return o;
+		}
+
+		return alloc_null();
+	}
+
+	HL_PRIM vdynamic *HL_NAME(hl_texture_load_file)(hl_vstring *data, PixelFormat format, Bytes *alphaData, int internalFormat, int textureFormat)
+	{
+		Resource resource = Resource(data);
+
+		unsigned int texture;
+		int width, height;
+
+		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, texture, width, height))
+		{
+			vdynamic *o = (vdynamic *)hl_alloc_dynobj();
+
+			hl_dyn_seti(o, hl_hash_utf8("texture"), &hlt_i32, (int)texture);
+			hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
+			hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
+
+			return o;
 		}
 
 		return 0;
@@ -3312,6 +3415,8 @@ namespace lime
 	DEFINE_PRIME4(lime_image_encode);
 	DEFINE_PRIME2(lime_image_load_bytes);
 	DEFINE_PRIME2(lime_image_load_file);
+	DEFINE_PRIME5(lime_texture_load_bytes);
+	DEFINE_PRIME5(lime_texture_load_file);
 	DEFINE_PRIME0(lime_jni_getenv);
 	DEFINE_PRIME2v(lime_joystick_event_manager_register);
 	DEFINE_PRIME1(lime_joystick_get_device_guid);
@@ -3518,6 +3623,8 @@ namespace lime
 	DEFINE_HL_PRIM(_TBYTES, hl_image_encode, _TIMAGEBUFFER _I32 _I32 _TBYTES);
 	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_image_load_bytes, _TBYTES _TIMAGEBUFFER);
 	DEFINE_HL_PRIM(_TIMAGEBUFFER, hl_image_load_file, _STRING _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_DYN, hl_texture_load_bytes, _TBYTES _I32 _TBYTES _I32 _I32);
+	DEFINE_HL_PRIM(_DYN, hl_texture_load_file, _STRING _I32 _TBYTES _I32 _I32);
 	DEFINE_HL_PRIM(_F64, hl_jni_getenv, _NO_ARG);
 	DEFINE_HL_PRIM(_VOID, hl_joystick_event_manager_register, _FUN(_VOID, _NO_ARG) _TJOYSTICK_EVENT);
 	DEFINE_HL_PRIM(_BYTES, hl_joystick_get_device_guid, _I32);

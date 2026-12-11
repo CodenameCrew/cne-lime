@@ -3,6 +3,13 @@
 namespace lime
 {
 
+	ArrayBufferView::ArrayBufferView()
+	{
+		buffer = new Bytes();
+		byteLength = 0;
+		length = 0;
+	}
+
 	ArrayBufferView::ArrayBufferView(value arrayBufferView)
 	{
 		if (!val_is_null(arrayBufferView))
