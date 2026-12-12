@@ -1,10 +1,16 @@
 <xml>
 
+    <!-- OpenAL Soft 1.25.2. Its sources need C++20, which hxcpp applies
+         through the cxx_standard attribute (hxcpp 4.3.135 or later). The
+         generated headers that its CMake build would write are kept in
+         custom/openal/build, and the SIMD mixers are compiled through the
+         wrappers in custom/openal/simd. -->
+
     <section if="android LIME_OPENALSOFT">
         <error value="NDK version 20 or higher is required." unless="NDKV20+" />
     </section>
 
-    <files id="native-toolkit-openal">
+    <files id="native-toolkit-openal" cxx_standard="20">
 
         <section>
 
@@ -25,64 +31,85 @@
 
             </section>
 
-            <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/fmt-11.2.0/include" />
-
-            <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/gsl/include" />
-
-            <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/sdl/include" />
-
         </section>
 
-        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal" />
-        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/alc" />
-        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/common" />
-        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/core" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/openal/include/" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/common/" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/include/" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/gsl/include/" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/fmt-11.2.0/include/" />
 
-        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/openal/include" />
-        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/openal/include" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/custom/sdl/include" />
+        <compilerflag value="-I${NATIVE_TOOLKIT_PATH}/sdl/include" />
 
         <section>
 
             <compilerflag value="-DAL_ALEXT_PROTOTYPES" />
 
             <compilerflag value="-DAL_LIBTYPE_STATIC" />
+            <!--<compilerflag value="-DAL_BUILD_LIBRARY" />-->
 
         </section>
 
         <section>
 
-            <section if="isMsvc">
+            <!-- OpenAL Soft's default STL hardening level ("Performance") -->
+            <compilerflag value="-D_MSVC_STL_HARDENING=1" if="isMsvc" />
+            <compilerflag value="-D_GLIBCXX_ASSERTIONS=1" unless="isMsvc" />
+            <compilerflag value="-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST" unless="isMsvc" />
 
-                <compilerflag value="-DNOMINMAX" />
+            <compilerflag value="/wd4267" if="isMsvc" />
+            <compilerflag value="/EHs" if="isMsvc" />
 
-                <compilerflag value="/utf-8" />
+            <compilerflag value="-mmmx" if="linux || mac || mingw" unless="rpi || HXCPP_ARM64" />
+            <compilerflag value="-msse" if="linux || mac || mingw" unless="rpi || HXCPP_ARM64" />
+            <compilerflag value="-msse2" if="linux || mac || mingw" unless="rpi || HXCPP_ARM64" />
+            <compilerflag value="-msse3" if="linux || mac || mingw" unless="rpi || HXCPP_ARM64" />
+            <compilerflag value="-mssse3" if="linux || mac || mingw" unless="rpi || HXCPP_ARM64" />
 
-                <compilerflag value="/wd4267" />
+            <!-- Before macOS 10.13 the system has no aligned operator new, so
+                 common/almalloc.cpp supplies one, and Clang only uses it with this -->
+            <compilerflag value="-faligned-allocation" if="mac" />
 
-                <compilerflag value="/EHs" />
+            <section if="linux">
 
-            </section>
-
-            <section unless="isMsvc">
-
-                <compilerflag value="-Wno-switch" if="android" />
-
-                <section if="linux || mingw">
-
-                    <compilerflag value="-Wno-stringop-overflow" />
-                    <compilerflag value="-Wno-interference-size" />
-
-                </section>
-
-                <compilerflag value="-Wno-deprecated-anon-enum-enum-conversion" if="apple" />
+                <compilerflag value="-mfpu=neon" if="rpi" unless="HXCPP_ARM64" />
 
             </section>
-
-        </section>
-
-        <section>
 
             <section if="windows">
+
+                <compilerflag value="-DNOMINMAX" />
+                <compilerflag value="-DWIN32_LEAN_AND_MEAN" />
+                <compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="isMsvc" />
+                <compilerflag value="-D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR" if="isMsvc" />
+                <compilerflag value="-D__USE_MINGW_ANSI_STDIO" if="mingw" />
+                <compilerflag value="-utf-8" if="isMsvc" />
+
+            </section>
+
+            <section unless="windows">
+
+                <compilerflag value="-fPIC" />
+                <compilerflag value="-fvisibility=hidden" />
+                <compilerflag value="-fno-math-errno" />
+                <compilerflag value="-pthread" />
+
+            </section>
+
+            <section if="android">
+
+                <compilerflag value="-fsigned-char" />
+                <compilerflag value="-D__BIONIC_NO_PAGE_SIZE_MACRO" />
+
+            </section>
+
+        </section>
+
+        <section>
+
+            <!--<section if="windows">
 
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/al/eax/api.cpp" />
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/al/eax/call.cpp" />
@@ -91,7 +118,7 @@
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/al/eax/fx_slots.cpp" />
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/al/eax/utils.cpp" />
 
-            </section>
+            </section>-->
 
             <section>
 
@@ -113,22 +140,18 @@
 
             </section>
 
-            <section>
-
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/auxeffectslot.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/buffer.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/debug.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/eax.cpp" if="windows" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/effect.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/error.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/event.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/extension.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/filter.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/listener.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/source.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/al/state.cpp" />
-
-            </section>
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/auxeffectslot.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/buffer.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/debug.cpp" />
+            <!--<file name="${NATIVE_TOOLKIT_PATH}/openal/al/eax.cpp" if="windows" />-->
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/effect.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/error.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/event.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/extension.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/filter.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/listener.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/source.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/al/state.cpp" />
 
         </section>
 
@@ -139,11 +162,10 @@
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/base.cpp" />
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/loopback.cpp" />
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/null.cpp" />
+                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/coreaudio.cpp" if="apple" />
+                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/sdl3.cpp" unless="apple" />
 
             </section>
-
-            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/coreaudio.cpp" if="apple" />
-            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/backends/sdl3.cpp" unless="apple" />
 
             <section>
 
@@ -163,27 +185,25 @@
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/effects/vmorpher.cpp" />
 
             </section>
-
-            <section>
-
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/alc.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/alc/alconfig.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/alu.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/context.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/device.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/events.cpp" />
-                <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/panning.cpp" />
-
-            </section>
+            
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/alc.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/alc/alconfig.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/alu.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/context.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/device.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/events.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/alc/panning.cpp" />
 
         </section>
 
         <section>
 
             <file name="${NATIVE_TOOLKIT_PATH}/openal/common/alcomplex.cpp" />
-            <file name="${NATIVE_TOOLKIT_PATH}/openal/common/almalloc.cpp" />
+            <!-- Lime's copy, which gives posix_memalign an alignment it takes on macOS before 10.13 -->
+            <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/common/almalloc.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/common/alstring.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/common/althrd_setname.cpp" />
+            <file name="${NATIVE_TOOLKIT_PATH}/openal/common/altypes.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/common/dynload.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/common/filesystem.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/common/pffft.cpp" />
@@ -206,16 +226,11 @@
 
                 <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer/mixer_c.cpp" />
 
-                <section if="HXCPP_ARM64">
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer/mixer_neon.cpp" />
-                </section>
-
-                <section unless="HXCPP_ARM64 || HXCPP_ARMV7">
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer/mixer_sse.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer/mixer_sse2.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer/mixer_sse3.cpp" />
-                    <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer/mixer_sse41.cpp" />
-                </section>
+                <!-- Each wrapper compiles its mixer only if config_simd.h enables it -->
+                <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/simd/mixer_neon.cpp" />
+                <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/simd/mixer_sse.cpp" />
+                <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/simd/mixer_sse2.cpp" />
+                <file name="${NATIVE_TOOLKIT_PATH}/custom/openal/simd/mixer_sse41.cpp" />
 
             </section>
 
@@ -240,7 +255,6 @@
             <file name="${NATIVE_TOOLKIT_PATH}/openal/core/logging.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mastering.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/core/mixer.cpp" />
-            <file name="${NATIVE_TOOLKIT_PATH}/openal/core/rtkit.cpp" if="linux" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/core/storage_formats.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/core/tsmefilter.cpp" />
             <file name="${NATIVE_TOOLKIT_PATH}/openal/core/uhjfilter.cpp" />

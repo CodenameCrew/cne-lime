@@ -37,7 +37,7 @@ public domain. For details, see [project/lib/lzma/](project/lib).
 This product bundles mbedTLS 2.6.0, which is available under an
 "Apache 2.0" license. For details, see [project/lib/mbedtls/](project/lib).
 
-This product bundles OpenAL-Soft 1.25.1, which is available under an
+This product bundles OpenAL-Soft 1.25.2, which is available under an
 "LGPLv2" license. For details, see [project/lib/openal/](project/lib).
 
 This product bundles opus, which is available under a
