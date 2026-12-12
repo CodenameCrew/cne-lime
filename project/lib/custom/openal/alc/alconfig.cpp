@@ -20,7 +20,7 @@
 
 #include "config.h"
 
-#include "alconfig.h"
+#include "alc/alconfig.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -221,8 +221,6 @@ auto GetConfigValue(const std::string_view devName, const std::string_view block
     return GetConfigValue({}, blockName, keyName);
 }
 
-} // namespace
-
 void SetConfigValue(const std::string_view key, const std::string_view value)
 {
     /* Check if we already have this option set */
@@ -378,10 +376,12 @@ void LoadConfigFromFile(std::istream &f)
 
         TRACE(" setting '{}' = '{}'", fullKey, valpart);
 
-        SetConfigValue (fullKey, valpart);
+        SetConfigValue(fullKey, valpart);
     }
     ConfOpts.shrink_to_fit();
 }
+
+} // namespace
 
 void FunkinALConfigDefault()
 {
@@ -410,15 +410,14 @@ void FunkinALConfigDefault()
     ConfOpts.shrink_to_fit();
 }
 
+#ifdef _WIN32
 void ReadALConfig()
 {
     FunkinALConfigDefault();
 
-    #ifdef _WIN32
-
     auto path = fs::path{};
 
-    path = fs::path(al::char_as_u8(GetProcBinary().path));
+    path = GetProcBinary().path;
     if(!path.empty())
     {
         path /= L"alsoft.ini";
@@ -434,10 +433,98 @@ void ReadALConfig()
         if(auto f = fs::ifstream{path}; f.is_open())
             LoadConfigFromFile(f);
     }
+}
 
-    #else
+#else
+
+void ReadALConfig()
+{
+    FunkinALConfigDefault();
 
     auto path = fs::path{"/etc/openal/alsoft.conf"};
+
+    TRACE("Loading config {}...", al::u8_as_char(path.u8string()));
+    if(auto f = fs::ifstream{path}; f.is_open())
+        LoadConfigFromFile(f);
+
+    auto confpaths = al::getenv("XDG_CONFIG_DIRS").value_or("/etc/xdg");
+    /* Go through the list in reverse, since "the order of base directories
+     * denotes their importance; the first directory listed is the most
+     * important". Ergo, we need to load the settings from the later dirs
+     * first so that the settings in the earlier dirs override them.
+     */
+    while(!confpaths.empty())
+    {
+        auto next = confpaths.rfind(':');
+        if(next < confpaths.length())
+        {
+            path = fs::path{std::string_view{confpaths}.substr(next+1)}.lexically_normal();
+            confpaths.erase(next);
+        }
+        else
+        {
+            path = fs::path{confpaths}.lexically_normal();
+            confpaths.clear();
+        }
+
+        if(!path.is_absolute())
+            WARN("Ignoring XDG config dir: {}", al::u8_as_char(path.u8string()));
+        else
+        {
+            path /= "alsoft.conf";
+
+            TRACE("Loading config {}...", al::u8_as_char(path.u8string()));
+            if(auto f = fs::ifstream{path}; f.is_open())
+                LoadConfigFromFile(f);
+        }
+    }
+
+#ifdef __APPLE__
+    auto mainBundle = CFBundleRef{CFBundleGetMainBundle()};
+    if(mainBundle)
+    {
+        auto configURL = CFURLRef{CFBundleCopyResourceURL(mainBundle, CFSTR(".alsoftrc"),
+            CFSTR(""), nullptr)};
+
+        auto fileName = std::array<unsigned char,PATH_MAX>{};
+        if(configURL && CFURLGetFileSystemRepresentation(configURL, true, fileName.data(), fileName.size()))
+        {
+            if(auto f = std::ifstream{reinterpret_cast<char*>(fileName.data())}; f.is_open())
+                LoadConfigFromFile(f);
+        }
+    }
+#endif
+
+    if(auto homedir = al::getenv("HOME"))
+    {
+        path = *homedir;
+        path /= ".alsoftrc";
+
+        TRACE("Loading config {}...", al::u8_as_char(path.u8string()));
+        if(auto f = std::ifstream{path}; f.is_open())
+            LoadConfigFromFile(f);
+    }
+
+    if(auto configdir = al::getenv("XDG_CONFIG_HOME"))
+    {
+        path = *configdir;
+        path /= "alsoft.conf";
+    }
+    else
+    {
+        path.clear();
+        if(auto homedir = al::getenv("HOME"))
+        {
+            path = *homedir;
+            path /= ".config/alsoft.conf";
+        }
+    }
+    if(!path.empty())
+    {
+        TRACE("Loading config {}...", al::u8_as_char(path.u8string()));
+        if(auto f = std::ifstream{path}; f.is_open())
+            LoadConfigFromFile(f);
+    }
 
     path = GetProcBinary().path;
     if(!path.empty())
@@ -455,9 +542,8 @@ void ReadALConfig()
         if(auto f = std::ifstream{*confname}; f.is_open())
             LoadConfigFromFile(f);
     }
-
-    #endif
 }
+#endif
 
 auto ConfigValueStr(const std::string_view devName, const std::string_view blockName,
     const std::string_view keyName) -> std::optional<std::string>
@@ -518,7 +604,7 @@ auto ConfigValueBool(std::string_view const devName, std::string_view const bloc
 {
     if(auto&& val = GetConfigValue(devName, blockName, keyName); !val.empty()) try {
         return al::case_compare(val, "on"sv) == 0 || al::case_compare(val, "yes"sv) == 0
-            || al::case_compare(val, "true"sv) == 0 || std::stoll(val) != 0;
+            || al::case_compare(val, "true"sv) == 0 or std::stoll(val) != 0;
     }
     catch(std::out_of_range&) {
         /* If out of range, the value is some non-0 (true) value and it doesn't

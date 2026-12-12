@@ -36,10 +36,14 @@
 
 #define HAVE_WAVE 0
 
-#if !(defined(__APPLE__) || defined(__MACH__))
-#define HAVE_SDL3 1
-#else
+#if defined(__APPLE__) || defined(__MACH__)
+
 #define HAVE_SDL3 0
+
+#else
+
+#define HAVE_SDL3 1
+
 #endif
 
 #define HAVE_SDL2 0
