@@ -3277,14 +3277,17 @@ namespace lime
 		int count = val_array_size(buffers);
 		ImageBuffer **imageBuffers = new ImageBuffer *[count];
 
-		for (int i = 0; i < count; i++)
+		for (int i = 0; i < count; ++i)
 		{
-			ImageBuffer imageBuffer = ImageBuffer(val_array_i(buffers, i));
-			imageBuffers[i] = &imageBuffer;
+			imageBuffers[i] = new ImageBuffer(val_array_i(buffers, i));
 		}
 
 		targetWindow->SetIcons(count, imageBuffers);
 
+		for (int i = 0; i < count; ++i)
+		{
+			delete imageBuffers[i];
+		}
 		delete[] imageBuffers;
 	}
 
