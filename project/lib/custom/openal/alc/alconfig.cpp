@@ -389,6 +389,7 @@ void FunkinALConfigDefault()
     SetConfigValue("sample-type", "float32");
     SetConfigValue("stereo-mode", "speakers");
     SetConfigValue("stereo-encoding", "basic");
+    SetConfigValue("hrtf", "false");
     SetConfigValue("cf_level", "0");
     SetConfigValue("resampler", "fast_bsinc24");
     SetConfigValue("output-limiter", "false");

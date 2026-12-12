@@ -270,6 +270,8 @@ class AL
 	public static inline var SEC_OFFSET_CLOCK_SOFT:Int = 0x1203;
 	/* AL_SOFT_hold_on_disconnect */
 	public static inline var STOP_SOURCES_ON_DISCONNECT_SOFT:Int = 0x19AB;
+	/* AL_SOFT_gain_clamp_ex */
+	public static inline var GAIN_LIMIT_SOFT:Int = 0x200E;
 
 	public static function removeDirectFilter(source:ALSource)
 	{
