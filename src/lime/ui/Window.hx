@@ -298,12 +298,17 @@ class Window
 
 	public function setIcon(image:Image):Void
 	{
-		if (image == null)
+		__backend.setIcon(image);
+	}
+
+	public function setIcons(images:Array<Image>):Void
+	{
+		if (images == null)
 		{
 			return;
 		}
 
-		__backend.setIcon(image);
+		__backend.setIcons(images);
 	}
 
 	public function toString():String

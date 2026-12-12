@@ -44,7 +44,7 @@ namespace lime
 		virtual void SetCursor(SystemCursor cursor);
 		virtual void SetDisplayMode(DisplayMode *displayMode);
 		virtual bool SetFullscreen(bool fullscreen);
-		virtual void SetIcon(ImageBuffer *imageBuffer);
+		virtual void SetIcons(unsigned int n, ImageBuffer **imageBuffers);
 		virtual bool SetMaximized(bool maximized);
 		virtual bool SetMinimized(bool minimized);
 		virtual void SetMouseLock(bool mouseLock);

@@ -3270,17 +3270,31 @@ namespace lime
 		return targetWindow->SetFullscreen(fullscreen);
 	}
 
-	void lime_window_set_icon(value window, value buffer)
+	void lime_window_set_icons(value window, value buffers)
 	{
 		Window *targetWindow = (Window *)val_data(window);
-		ImageBuffer imageBuffer = ImageBuffer(buffer);
-		targetWindow->SetIcon(&imageBuffer);
+
+		int count = val_array_size(buffers);
+		ImageBuffer **imageBuffers = new ImageBuffer *[count];
+
+		for (int i = 0; i < count; i++)
+		{
+			ImageBuffer imageBuffer = ImageBuffer(val_array_i(buffers, i));
+			imageBuffers[i] = &imageBuffer;
+		}
+
+		targetWindow->SetIcons(count, imageBuffers);
+
+		delete[] imageBuffers;
 	}
 
-	HL_PRIM void HL_NAME(hl_window_set_icon)(HL_CFFIPointer *window, ImageBuffer *buffer)
+	HL_PRIM void HL_NAME(hl_window_set_icons)(HL_CFFIPointer *window, hl_varray *buffer)
 	{
 		Window *targetWindow = (Window *)window->ptr;
-		targetWindow->SetIcon(buffer);
+
+		ImageBuffer **imageBuffers = hl_aptr(buffer, ImageBuffer *);
+
+		targetWindow->SetIcons(buffer->size, imageBuffers);
 	}
 
 	bool lime_window_set_maximized(value window, bool maximized)
@@ -3780,7 +3794,7 @@ namespace lime
 	DEFINE_PRIME2v(lime_window_set_cursor);
 	DEFINE_PRIME2(lime_window_set_display_mode);
 	DEFINE_PRIME2(lime_window_set_fullscreen);
-	DEFINE_PRIME2v(lime_window_set_icon);
+	DEFINE_PRIME2v(lime_window_set_icons);
 	DEFINE_PRIME2(lime_window_set_maximized);
 	DEFINE_PRIME2(lime_window_set_minimized);
 	DEFINE_PRIME2v(lime_window_set_mouse_lock);
@@ -3997,7 +4011,7 @@ namespace lime
 	DEFINE_HL_PRIM(_VOID, hl_window_set_cursor, _TCFFIPOINTER _I32);
 	DEFINE_HL_PRIM(_VOID, hl_window_set_display_mode, _TCFFIPOINTER _TDISPLAYMODE _TDISPLAYMODE);
 	DEFINE_HL_PRIM(_BOOL, hl_window_set_fullscreen, _TCFFIPOINTER _BOOL);
-	DEFINE_HL_PRIM(_VOID, hl_window_set_icon, _TCFFIPOINTER _TIMAGEBUFFER);
+	DEFINE_HL_PRIM(_VOID, hl_window_set_icons, _TCFFIPOINTER _ARR);
 	DEFINE_HL_PRIM(_BOOL, hl_window_set_maximized, _TCFFIPOINTER _BOOL);
 	DEFINE_HL_PRIM(_BOOL, hl_window_set_minimized, _TCFFIPOINTER _BOOL);
 	DEFINE_HL_PRIM(_VOID, hl_window_set_mouse_lock, _TCFFIPOINTER _BOOL);

@@ -40,6 +40,24 @@ namespace lime
 	// static std::vector<SharedGLContext> sharedContexts;
 	static bool firstWindow = true;
 
+	SDL_PixelFormat getSDLPixelFormat(PixelFormat pixelFormat)
+	{
+		switch (pixelFormat)
+		{
+			case ARGB32:
+
+				return SDL_PIXELFORMAT_ARGB32;
+
+			case BGRA32:
+
+				return SDL_PIXELFORMAT_BGRA32;
+
+			default:
+
+				return SDL_PIXELFORMAT_RGBA32;
+		}
+	}
+
 	void applyContextFlags(int flags)
 	{
 		if (flags & WINDOW_FLAG_DEPTH_BUFFER)
@@ -593,13 +611,13 @@ namespace lime
 
 		switch (mode->format)
 		{
-			case SDL_PIXELFORMAT_ARGB8888:
+			case SDL_PIXELFORMAT_ARGB32:
 
 				displayMode->pixelFormat = ARGB32;
 				break;
 
-			case SDL_PIXELFORMAT_BGRA8888:
-			case SDL_PIXELFORMAT_BGRX8888:
+			case SDL_PIXELFORMAT_BGRA32:
+			case SDL_PIXELFORMAT_BGRX32:
 
 				displayMode->pixelFormat = BGRA32;
 				break;
@@ -751,24 +769,7 @@ namespace lime
 
 	void SDLWindow::SetDisplayMode(DisplayMode *displayMode)
 	{
-		SDL_PixelFormat pixelFormat;
-
-		switch (displayMode->pixelFormat)
-		{
-			case ARGB32:
-
-				pixelFormat = SDL_PIXELFORMAT_ARGB8888;
-				break;
-
-			case BGRA32:
-
-				pixelFormat = SDL_PIXELFORMAT_BGRA8888;
-				break;
-
-			default:
-
-				pixelFormat = SDL_PIXELFORMAT_RGBA8888;
-		}
+		SDL_PixelFormat pixelFormat = getSDLPixelFormat(displayMode->pixelFormat);
 
 		SDL_DisplayMode mode = {static_cast<SDL_DisplayID>(GetDisplay()), pixelFormat, displayMode->width, displayMode->height, (float)(SDL_GetDesktopDisplayMode(1)->pixel_density), (float)(displayMode->refreshRate), 0, 0};
 
@@ -787,15 +788,50 @@ namespace lime
 		return fullscreen;
 	}
 
-	void SDLWindow::SetIcon(ImageBuffer *imageBuffer)
+	void SDLWindow::SetIcons(unsigned int n, ImageBuffer **imageBuffers)
 	{
-		SDL_PixelFormat format = SDL_GetPixelFormatForMasks(imageBuffer->bitsPerPixel, 0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000);
-
-		SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, format, imageBuffer->data->buffer->b, imageBuffer->Stride());
-
-		if (surface)
+		if (n == 0)
 		{
-			SDL_SetWindowIcon(sdlWindow, surface);
+			SDL_SetWindowIcon(sdlWindow, NULL);
+			return;
+		}
+
+		std::vector<SDL_Surface *> surfaces;
+		SDL_Surface *mainSurface = 0;
+		surfaces.reserve(n);
+
+		for (unsigned int i = 0; i < n; ++i)
+		{
+			ImageBuffer *imageBuffer = imageBuffers[i];
+
+			SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, getSDLPixelFormat(imageBuffer->format),
+				imageBuffer->data->buffer->b, imageBuffer->Stride());
+
+			if (surface)
+			{
+				surfaces.push_back(surface);
+
+				if (!mainSurface || (surface->w > surface->h ? surface->w : surface->h) > (mainSurface->w > mainSurface->h ? mainSurface->w : mainSurface->h))
+				{
+					mainSurface = surface;
+				}
+			}
+		}
+
+		if (!mainSurface)
+		{
+			return;
+		}
+
+		for (SDL_Surface *surface : surfaces)
+		{
+			if (surface != mainSurface) SDL_AddSurfaceAlternateImage(mainSurface, surface);
+		}
+
+		SDL_SetWindowIcon(sdlWindow, mainSurface);
+
+		for (SDL_Surface *surface : surfaces)
+		{
 			SDL_DestroySurface(surface);
 		}
 	}

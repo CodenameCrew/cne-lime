@@ -660,7 +660,41 @@ class NativeWindow
 		if (handle != null)
 		{
 			#if (!macro && lime_cffi)
-			NativeCFFI.lime_window_set_icon(handle, image.buffer);
+			if (image == null)
+			{
+				#if hl
+				NativeCFFI.lime_window_set_icons(handle, new hl.NativeArray<ImageBuffer>(0));
+				#else
+				NativeCFFI.lime_window_set_icons(handle, []);
+				#end
+			}
+			else
+			{
+				#if hl
+				var _image = new hl.NativeArray<ImageBuffer>(1);
+				_image[0] = image.buffer;
+				NativeCFFI.lime_window_set_icons(handle, _image);
+				#else
+				NativeCFFI.lime_window_set_icons(handle, [image.buffer]);
+				#end
+			}
+			#end
+		}
+	}
+
+	public function setIcons(images:Array<Image>):Void
+	{
+		if (handle != null)
+		{
+			#if (!macro && lime_cffi)
+			#if hl
+			var imageBuffers = new hl.NativeArray<ImageBuffer>(images.length);
+			for (i in 0...images.length) imageBuffers[i] = images[i].buffers;
+			#else
+			var imageBuffers:Array<ImageBuffer> = [];
+			for (image in images) imageBuffers.push(image.buffer);
+			#end
+			NativeCFFI.lime_window_set_icons(handle, imageBuffers);
 			#end
 		}
 	}
