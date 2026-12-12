@@ -24,6 +24,11 @@ namespace lime
 		}
 	}
 
+	bool Mutex::TryLock() const
+	{
+		return mutex ? SDL_TryLockMutex((SDL_Mutex *)mutex) : false;
+	}
+
 	void Mutex::Unlock() const
 	{
 		if (mutex)

@@ -32,6 +32,7 @@
 #include <graphics/Image.h>
 #include <graphics/ImageBuffer.h>
 #include <graphics/utils/ImageDataUtil.h>
+#include <math/color/RGBA.h>
 #include <system/CFFIPointer.h>
 #include <system/Clipboard.h>
 #include <system/Endian.h>
@@ -224,8 +225,8 @@ namespace lime
 			|| WEBP::Decode(resource, buffer);
 	}
 
-	static bool upload_texture(Resource *resource, PixelFormat preferedFormat, Bytes *alphaBytes, int internalFormat, int textureFormat,
-			unsigned int &texture, int &width, int &height)
+	static bool upload_texture(Resource *resource, PixelFormat preferedFormat, Bytes *alphaBytes, int internalFormat,
+			int textureFormat, int &width, int &height)
 	{
 		Image image;
 
@@ -237,52 +238,33 @@ namespace lime
 		width = image.width = image.buffer->width;
 		height = image.height = image.buffer->height;
 
-		ImageDataUtil::SetFormat(&image, preferedFormat);
+		PixelFormat originalFormat = image.buffer->format;
+		unsigned char *data = image.buffer->data->buffer->b;
+		unsigned int count = width * height;
+		RGBA pixel;
 
-		if (alphaBytes->length > 0)
+		if (alphaBytes && alphaBytes->length > 0)
 		{
-			unsigned char *data = image.buffer->data->buffer->b;
+			unsigned int alphaLength = (unsigned int)alphaBytes->length;
 			unsigned char *alpha = alphaBytes->b;
-
-			int count = width * height;
-			if (count > alphaBytes->length) count = alphaBytes->length;
 
 			for (int i = 0; i < count; i++)
 			{
-				data[i * 4 + 3] = alpha[i];
+				pixel.ReadUInt8(data, i * 4, originalFormat, false, LIME_BIG_ENDIAN);
+				if (i < alphaLength) pixel.a = alpha[i];
+				pixel.WriteUInt8(data, i * 4, preferedFormat, true);
+			}
+		}
+		else
+		{
+			for (int i = 0; i < count; i++)
+			{
+				pixel.ReadUInt8(data, i * 4, originalFormat, false, LIME_BIG_ENDIAN);
+				pixel.WriteUInt8(data, i * 4, preferedFormat, true);
 			}
 		}
 
-		ImageDataUtil::MultiplyAlpha(&image);
-
-		GLint previous = 0;
-		glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
-
-		GLuint id = 0;
-		glGenTextures(1, &id);
-
-		if (id == 0)
-		{
-			return false;
-		}
-
-		glGetError();
-
-		glBindTexture(GL_TEXTURE_2D, id);
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, image.width, image.height, 0, textureFormat, GL_UNSIGNED_BYTE, image.buffer->data->buffer->b);
-
-		GLenum error = glGetError();
-
-		glBindTexture(GL_TEXTURE_2D, (GLuint)previous);
-
-		if (error != GL_NO_ERROR)
-		{
-			glDeleteTextures(1, &id);
-			return false;
-		}
-
-		texture = id;
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, image.width, image.height, 0, textureFormat, GL_UNSIGNED_BYTE, data);
 
 		return true;
 	}
@@ -1545,15 +1527,11 @@ namespace lime
 
 		Bytes alphaBytes(alphaData);
 
-		unsigned int texture;
 		int width, height;
-
-		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat,
-				texture, width, height))
+		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat, width, height))
 		{
 			value o = alloc_empty_object();
 
-			alloc_field(o, val_id("texture"), alloc_int((int)texture));
 			alloc_field(o, val_id("width"), alloc_int(width));
 			alloc_field(o, val_id("height"), alloc_int(height));
 
@@ -1567,14 +1545,11 @@ namespace lime
 	{
 		Resource resource(data);
 
-		unsigned int texture;
 		int width, height;
-
-		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, texture, width, height))
+		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, width, height))
 		{
 			vdynamic *o = (vdynamic *)hl_alloc_dynobj();
 
-			hl_dyn_seti(o, hl_hash_utf8("texture"), &hlt_i32, (int)texture);
 			hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
 			hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
 
@@ -1590,15 +1565,11 @@ namespace lime
 
 		Bytes alphaBytes(alphaData);
 
-		unsigned int texture;
 		int width, height;
-
-		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat,
-				texture, width, height))
+		if (upload_texture(&resource, (PixelFormat)format, &alphaBytes, internalFormat, textureFormat, width, height))
 		{
 			value o = alloc_empty_object();
 
-			alloc_field(o, val_id("texture"), alloc_int((int)texture));
 			alloc_field(o, val_id("width"), alloc_int(width));
 			alloc_field(o, val_id("height"), alloc_int(height));
 
@@ -1612,14 +1583,11 @@ namespace lime
 	{
 		Resource resource = Resource(data);
 
-		unsigned int texture;
 		int width, height;
-
-		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, texture, width, height))
+		if (upload_texture(&resource, (PixelFormat)format, alphaData, internalFormat, textureFormat, width, height))
 		{
 			vdynamic *o = (vdynamic *)hl_alloc_dynobj();
 
-			hl_dyn_seti(o, hl_hash_utf8("texture"), &hlt_i32, (int)texture);
 			hl_dyn_seti(o, hl_hash_utf8("width"), &hlt_i32, width);
 			hl_dyn_seti(o, hl_hash_utf8("height"), &hlt_i32, height);
 

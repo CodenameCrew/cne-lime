@@ -12,6 +12,7 @@ namespace lime
 		~Mutex();
 
 		void Lock() const;
+		bool TryLock() const;
 		void Unlock() const;
 
 	  private:
