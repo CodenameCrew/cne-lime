@@ -202,13 +202,13 @@ namespace lime
 	{
 		ALuint id = (ALuint)(uintptr_t)val_data(buffer);
 		ArrayBufferView bufferView(data);
-		alBufferData(id, format, bufferView.buffer->b, size, freq);
+		alBufferData(id, format, bufferView.buffer->Data(), size, freq);
 	}
 
 	HL_PRIM void HL_NAME(hl_al_buffer_data)(HL_CFFIPointer *buffer, int format, ArrayBufferView *data, int size, int freq)
 	{
 		ALuint id = (ALuint)(uintptr_t)buffer->ptr;
-		alBufferData(id, format, data->buffer->b, size, freq);
+		alBufferData(id, format, data->buffer->Data(), size, freq);
 	}
 
 	void lime_al_buffer3f(value buffer, int param, float value1, float value2, float value3)
@@ -2934,13 +2934,13 @@ namespace lime
 	{
 		ALCdevice *alcDevice = (ALCdevice *)val_data(device);
 		Bytes bytes(buffer);
-		alcCaptureSamples(alcDevice, bytes.b, samples);
+		alcCaptureSamples(alcDevice, bytes.Data(), samples);
 	}
 
 	HL_PRIM void HL_NAME(hl_alc_capture_samples)(HL_CFFIPointer *device, Bytes *buffer, int samples)
 	{
 		ALCdevice *alcDevice = (ALCdevice *)device->ptr;
-		alcCaptureSamples(alcDevice, buffer->b, samples);
+		alcCaptureSamples(alcDevice, buffer->Data(), samples);
 	}
 
 	value lime_alc_get_doublev_soft(value device, int param, int count)

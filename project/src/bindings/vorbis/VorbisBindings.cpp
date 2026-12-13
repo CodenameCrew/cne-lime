@@ -437,7 +437,7 @@ namespace lime
 		int bitstream;
 
 		OggVorbis_File *file = (OggVorbis_File *)(uintptr_t)val_data(vorbisFile);
-		long result = ov_read(file, (char *)bytes.b + position, length, bigendianp, word, sgned, &bitstream);
+		long result = ov_read(file, (char *)bytes.Data() + position, length, bigendianp, word, sgned, &bitstream);
 
 		_initializeVorbis();
 
@@ -457,7 +457,7 @@ namespace lime
 		int bitstream;
 
 		OggVorbis_File *file = (OggVorbis_File *)(uintptr_t)vorbisFile->ptr;
-		long result = ov_read(file, (char *)buffer->b + position, length, bigendianp, word, sgned, &bitstream);
+		long result = ov_read(file, (char *)buffer->Data() + position, length, bigendianp, word, sgned, &bitstream);
 
 		_hl_initializeVorbis();
 
@@ -478,7 +478,7 @@ namespace lime
 
 		Bytes bytes(buffer);
 
-		char *data = (char *)(bytes.b + position);
+		char *data = (char *)(bytes.Data() + position);
 		int size = 0;
 		int result;
 
@@ -516,7 +516,7 @@ namespace lime
 
 		OggVorbis_File *file = (OggVorbis_File *)(uintptr_t)vorbisFile->ptr;
 
-		char *data = (char *)(buffer->b + position);
+		char *data = (char *)(buffer->Data() + position);
 		int size = 0;
 		int result;
 

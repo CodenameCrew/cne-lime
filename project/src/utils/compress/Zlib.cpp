@@ -6,7 +6,7 @@ namespace lime
 
 	bool Zlib::Compress(ZlibType type, Bytes *data, Bytes *result)
 	{
-		if (data == NULL || data->b == NULL || data->length <= 0)
+		if (data == NULL || data->Data() == NULL || data->Size() <= 0)
 		{
 			result->Resize(0);
 
@@ -36,13 +36,13 @@ namespace lime
 			return false;
 		}
 
-		int maxBufferSize = deflateBound(&stream, data->length);
+		int maxBufferSize = deflateBound(&stream, data->Size());
 
 		result->Resize(maxBufferSize);
 
-		stream.next_in = (Bytef *)data->b;
-		stream.avail_in = data->length;
-		stream.next_out = (Bytef *)result->b;
+		stream.next_in = (Bytef *)data->Data();
+		stream.avail_in = data->Size();
+		stream.next_out = (Bytef *)result->Data();
 		stream.avail_out = maxBufferSize;
 
 		int ret = deflate(&stream, Z_FINISH);
@@ -63,7 +63,7 @@ namespace lime
 
 	bool Zlib::Decompress(ZlibType type, Bytes *data, Bytes *result)
 	{
-		if (data == NULL || data->b == NULL || data->length <= 0)
+		if (data == NULL || data->Data() == NULL || data->Size() <= 0)
 		{
 			result->Resize(0);
 
@@ -93,10 +93,10 @@ namespace lime
 			return false;
 		}
 
-		stream.next_in = (Bytef *)data->b;
-		stream.avail_in = data->length;
+		stream.next_in = (Bytef *)data->Data();
+		stream.avail_in = data->Size();
 
-		int capacity = data->length > 16384 ? data->length * 4 : 65536;
+		int capacity = data->Size() > 16384 ? data->Size() * 4 : 65536;
 
 		result->Resize(capacity);
 
@@ -110,7 +110,7 @@ namespace lime
 				result->Resize(capacity);
 			}
 
-			stream.next_out = (Bytef *)(result->b + stream.total_out);
+			stream.next_out = (Bytef *)(result->Data() + stream.total_out);
 			stream.avail_out = capacity - stream.total_out;
 
 			status = inflate(&stream, Z_NO_FLUSH);

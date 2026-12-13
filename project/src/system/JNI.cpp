@@ -948,7 +948,7 @@ namespace lime
 					out.z = (bool)val_number(inValue);
 					return true;
 				case jniByte:
-					out.b = (int)val_number(inValue);
+					out.Data() = (int)val_number(inValue);
 					return true;
 				case jniChar:
 					out.c = (int)val_number(inValue);
@@ -1092,7 +1092,7 @@ namespace lime
 						env->SetStaticBooleanField(mClass, mField, setValue.z);
 						break;
 					case jniByte:
-						env->SetStaticByteField(mClass, mField, setValue.b);
+						env->SetStaticByteField(mClass, mField, setValue.Data());
 						break;
 					case jniChar:
 						env->SetStaticCharField(mClass, mField, setValue.c);
@@ -1189,7 +1189,7 @@ namespace lime
 						env->SetBooleanField(inObject, mField, setValue.z);
 						break;
 					case jniByte:
-						env->SetByteField(inObject, mField, setValue.b);
+						env->SetByteField(inObject, mField, setValue.Data());
 						break;
 					case jniChar:
 						env->SetCharField(inObject, mField, setValue.c);

@@ -49,7 +49,7 @@ namespace lime
 	{
 		ownedMemory = NULL;
 
-		if (!bytes || !bytes->b || bytes->length == 0)
+		if (!bytes || !bytes->Data() || bytes->Size() == 0)
 		{
 			handle = NULL;
 			return;
@@ -57,15 +57,15 @@ namespace lime
 
 		if (copy)
 		{
-			ownedMemory = SDL_malloc(bytes->length);
+			ownedMemory = SDL_malloc(bytes->Size());
 
-			SDL_memcpy(ownedMemory, bytes->b, bytes->length);
+			SDL_memcpy(ownedMemory, bytes->Data(), bytes->Size());
 
-			handle = SDL_IOFromMem(ownedMemory, bytes->length);
+			handle = SDL_IOFromMem(ownedMemory, bytes->Size());
 		}
 		else
 		{
-			handle = SDL_IOFromConstMem(bytes->b, bytes->length);
+			handle = SDL_IOFromConstMem(bytes->Data(), bytes->Size());
 		}
 	}
 

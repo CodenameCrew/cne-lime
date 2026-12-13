@@ -4,7 +4,6 @@
 
 namespace lime
 {
-
 	struct Bytes
 	{
 		hl_type *t;
@@ -17,7 +16,19 @@ namespace lime
 		~Bytes();
 
 		void Resize(int size);
-		void Commit();
+		void Refresh();
+
+		unsigned char *Data();
+		int Size();
+
+	private:
+		void Load();
+		void Release();
+		void AttachRoot();
+		void DetachRoot();
+		value Current() const;
+
+		void *root;
 	};
 
 } // namespace lime

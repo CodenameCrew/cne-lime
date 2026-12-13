@@ -406,12 +406,12 @@ namespace lime
 				// We calculate the size needed for the glyph image, including metadata and 24-bit RGB color data
 				uint32_t size = sizeof(GlyphImage) + (width * height * 4);
 
-				if (bytes->length < size + offset)
+				if (bytes->Size() < size + offset)
 				{
 					bytes->Resize(size + offset);
 				}
 
-				GlyphImage *data = (GlyphImage *)(bytes->b + offset);
+				GlyphImage *data = (GlyphImage *)(bytes->Data() + offset);
 
 				// We should initialize the GlyphImage struct here with zero to avoid uninitialized values
 				memset(data, 0, sizeof(GlyphImage));
@@ -471,7 +471,7 @@ namespace lime
 
 		if (count > 0)
 		{
-			*(uint32_t *)(bytes->b) = count;
+			*(uint32_t *)(bytes->Data()) = count;
 		}
 
 		return totalOffset;

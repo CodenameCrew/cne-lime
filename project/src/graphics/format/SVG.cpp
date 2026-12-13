@@ -42,7 +42,7 @@ namespace lime
 
 		imageBuffer->Resize(surface->w, surface->h, 32);
 
-		memcpy(imageBuffer->data->buffer->b, surface->pixels, surface->h * surface->pitch);
+		memcpy(imageBuffer->data->buffer->Data(), surface->pixels, surface->h * surface->pitch);
 
 		SDL_DestroySurface(surface);
 
@@ -82,7 +82,7 @@ namespace lime
 
 		imageBuffer->Resize(surface->w, surface->h, 32);
 
-		memcpy(imageBuffer->data->buffer->b, surface->pixels, surface->h * surface->pitch);
+		memcpy(imageBuffer->data->buffer->Data(), surface->pixels, surface->h * surface->pitch);
 
 		SDL_DestroySurface(surface);
 

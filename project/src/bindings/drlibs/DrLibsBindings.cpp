@@ -186,11 +186,11 @@ namespace lime
 
 		if (word == 4)
 		{
-			return drflac_read_pcm_frames_s32(pFlac, (int)(length / pFlac->channels / 4), (drflac_int32 *)(bytes.b + position)) * 4 * pFlac->channels;
+			return drflac_read_pcm_frames_s32(pFlac, (int)(length / pFlac->channels / 4), (drflac_int32 *)(bytes.Data() + position)) * 4 * pFlac->channels;
 		}
 		else if (word == 2)
 		{
-			return drflac_read_pcm_frames_s16(pFlac, (int)(length / pFlac->channels / 2), (drflac_int16 *)(bytes.b + position)) * 2 * pFlac->channels;
+			return drflac_read_pcm_frames_s16(pFlac, (int)(length / pFlac->channels / 2), (drflac_int16 *)(bytes.Data() + position)) * 2 * pFlac->channels;
 		}
 		else
 		{
@@ -209,11 +209,11 @@ namespace lime
 
 		if (word == 4)
 		{
-			return drflac_read_pcm_frames_s32(pFlac, (int)(length / pFlac->channels / 4), (drflac_int32 *)(buffer->b + position)) * 4 * pFlac->channels;
+			return drflac_read_pcm_frames_s32(pFlac, (int)(length / pFlac->channels / 4), (drflac_int32 *)(buffer->Data() + position)) * 4 * pFlac->channels;
 		}
 		else if (word == 2)
 		{
-			return drflac_read_pcm_frames_s16(pFlac, (int)(length / pFlac->channels / 2), (drflac_int16 *)(buffer->b + position)) * 2 * pFlac->channels;
+			return drflac_read_pcm_frames_s16(pFlac, (int)(length / pFlac->channels / 2), (drflac_int16 *)(buffer->Data() + position)) * 2 * pFlac->channels;
 		}
 		else
 		{
@@ -347,7 +347,7 @@ namespace lime
 
 		Bytes bytes(buffer);
 
-		return drmp3_read_pcm_frames_s16(pMp3, (int)(length / pMp3->channels / 2), (drmp3_int16 *)(bytes.b + position)) * 2 * pMp3->channels;
+		return drmp3_read_pcm_frames_s16(pMp3, (int)(length / pMp3->channels / 2), (drmp3_int16 *)(bytes.Data() + position)) * 2 * pMp3->channels;
 	}
 
 	HL_PRIM int HL_NAME(hl_drlibs_mp3_decode)(HL_CFFIPointer *mp3, Bytes *buffer, int position, int length)
@@ -359,7 +359,7 @@ namespace lime
 
 		drmp3 *pMp3 = (drmp3 *)(uintptr_t)mp3->ptr;
 
-		return drmp3_read_pcm_frames_s16(pMp3, (int)(length / pMp3->channels / 2), (drmp3_int16 *)(buffer->b + position)) * 2 * pMp3->channels;
+		return drmp3_read_pcm_frames_s16(pMp3, (int)(length / pMp3->channels / 2), (drmp3_int16 *)(buffer->Data() + position)) * 2 * pMp3->channels;
 	}
 
 	value lime_drlibs_mp3_from_bytes(value data)
@@ -510,11 +510,11 @@ namespace lime
 
 		if (word == 4)
 		{
-			return drwav_read_pcm_frames_s32(pWav, (int)(length / pWav->channels / 4), (drwav_int32 *)(bytes.b + position)) * 4 * pWav->channels;
+			return drwav_read_pcm_frames_s32(pWav, (int)(length / pWav->channels / 4), (drwav_int32 *)(bytes.Data() + position)) * 4 * pWav->channels;
 		}
 		else if (word == 2)
 		{
-			return drwav_read_pcm_frames_s16(pWav, (int)(length / pWav->channels / 2), (drwav_int16 *)(bytes.b + position)) * 2 * pWav->channels;
+			return drwav_read_pcm_frames_s16(pWav, (int)(length / pWav->channels / 2), (drwav_int16 *)(bytes.Data() + position)) * 2 * pWav->channels;
 		}
 		else
 		{
@@ -533,11 +533,11 @@ namespace lime
 
 		if (word == 4)
 		{
-			return drwav_read_pcm_frames_s32(pWav, (int)(length / pWav->channels / 4), (drwav_int32 *)(buffer->b + position)) * 4 * pWav->channels;
+			return drwav_read_pcm_frames_s32(pWav, (int)(length / pWav->channels / 4), (drwav_int32 *)(buffer->Data() + position)) * 4 * pWav->channels;
 		}
 		else if (word == 2)
 		{
-			return drwav_read_pcm_frames_s16(pWav, (int)(length / pWav->channels / 2), (drwav_int16 *)(buffer->b + position)) * 2 * pWav->channels;
+			return drwav_read_pcm_frames_s16(pWav, (int)(length / pWav->channels / 2), (drwav_int16 *)(buffer->Data() + position)) * 2 * pWav->channels;
 		}
 		else
 		{

@@ -546,9 +546,9 @@ namespace lime
 					ValuePointer *bytesRoot = writeBytesRoot[easy_handle];
 
 					Bytes *bytes = writeBytes[easy_handle];
-					if (bytes->length < position)
+					if (bytes->Size() < position)
 						bytes->Resize(position);
-					memcpy((char *)bytes->b, buffer, position);
+					memcpy((char *)bytes->Data(), buffer, position);
 					// free (buffer);
 					// writeBuffers[easy_handle] = NULL;
 					// writeBufferSize[easy_handle] = 0;
@@ -642,9 +642,9 @@ namespace lime
 					ValuePointer *writeCallback = writeCallbacks[easy_handle];
 
 					Bytes *bytes = writeBytes[easy_handle];
-					if (bytes->length < position)
+					if (bytes->Size() < position)
 						bytes->Resize(position);
-					memcpy((char *)bytes->b, buffer, position);
+					memcpy((char *)bytes->Data(), buffer, position);
 					// free (buffer);
 					// writeBuffers[easy_handle] = NULL;
 					// writeBufferSize[easy_handle] = 0;
@@ -1198,15 +1198,15 @@ namespace lime
 		int position = readBytesPosition[userp];
 		int length = size * nmemb;
 
-		if (bytes->length < position + length)
+		if (bytes->Size() < position + length)
 		{
-			length = bytes->length - position;
+			length = bytes->Size() - position;
 		}
 
 		if (length <= 0)
 			return 0;
 
-		memcpy(buffer, bytes->b + position, length);
+		memcpy(buffer, bytes->Data() + position, length);
 		readBytesPosition[userp] = position + length;
 
 		return length;

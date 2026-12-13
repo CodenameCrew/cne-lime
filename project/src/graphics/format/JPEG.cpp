@@ -43,7 +43,7 @@ namespace lime
 
 		imageBuffer->Resize(surface->w, surface->h, 32);
 
-		memcpy(imageBuffer->data->buffer->b, surface->pixels, surface->h * surface->pitch);
+		memcpy(imageBuffer->data->buffer->Data(), surface->pixels, surface->h * surface->pitch);
 
 		SDL_DestroySurface(surface);
 
@@ -52,7 +52,7 @@ namespace lime
 
 	bool JPEG::Encode(ImageBuffer *imageBuffer, Bytes *bytes, int quality)
 	{
-		SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, SDL_PIXELFORMAT_RGBA32, imageBuffer->data->buffer->b, imageBuffer->Stride());
+		SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, SDL_PIXELFORMAT_RGBA32, imageBuffer->data->buffer->Data(), imageBuffer->Stride());
 
 		if (!surface)
 		{
@@ -95,7 +95,7 @@ namespace lime
 				{
 					SDL_SeekIO(dst, 0, SDL_IO_SEEK_SET);
 					bytes->Resize((int)size);
-					SDL_ReadIO(dst, bytes->b, (size_t)size);
+					SDL_ReadIO(dst, bytes->Data(), (size_t)size);
 				}
 			}
 		}

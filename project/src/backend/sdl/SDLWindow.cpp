@@ -805,7 +805,7 @@ namespace lime
 			ImageBuffer *imageBuffer = imageBuffers[i];
 
 			SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, getSDLPixelFormat(imageBuffer->format),
-				imageBuffer->data->buffer->b, imageBuffer->Stride());
+				imageBuffer->data->buffer->Data(), imageBuffer->Stride());
 
 			if (surface)
 			{

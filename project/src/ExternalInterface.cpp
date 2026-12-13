@@ -242,14 +242,14 @@ namespace lime
 		height = image.height = image.buffer->height;
 
 		PixelFormat originalFormat = image.buffer->format;
-		unsigned char *data = image.buffer->data->buffer->b;
+		unsigned char *data = image.buffer->data->buffer->Data();
 		unsigned int count = width * height;
 		RGBA pixel;
 
-		if (alphaBytes && alphaBytes->length > 0)
+		if (alphaBytes && alphaBytes->Size() > 0)
 		{
-			unsigned int alphaLength = (unsigned int)alphaBytes->length;
-			unsigned char *alpha = alphaBytes->b;
+			unsigned int alphaLength = (unsigned int)alphaBytes->Size();
+			unsigned char *alpha = alphaBytes->Data();
 
 			for (int i = 0; i < count; i++)
 			{
@@ -377,7 +377,7 @@ namespace lime
 
 		if (ptr)
 		{
-			memcpy(bytes->b, (const void *)ptr, length);
+			memcpy(bytes->Data(), (const void *)ptr, length);
 		}
 
 		return bytes;
@@ -394,7 +394,7 @@ namespace lime
 
 	HL_PRIM double HL_NAME(hl_bytes_get_data_pointer)(Bytes *bytes)
 	{
-		return bytes ? (uintptr_t)bytes->b : 0;
+		return bytes ? (uintptr_t)bytes->Data() : 0;
 	}
 
 	double lime_bytes_get_data_pointer_offset(value bytes, int offset)
@@ -410,7 +410,7 @@ namespace lime
 	{
 		if (!bytes)
 			return 0;
-		return (uintptr_t)bytes->b + offset;
+		return (uintptr_t)bytes->Data() + offset;
 	}
 
 	int lime_bytes_read_file(HxString path, value bytes)
@@ -475,7 +475,7 @@ namespace lime
 
 		bytes->Resize(size);
 
-		int bytesRead = (int)file.Read(bytes->b, size);
+		int bytesRead = (int)file.Read(bytes->Data(), size);
 
 		file.Close();
 
@@ -509,9 +509,9 @@ namespace lime
 
 			if (file.handle)
 			{
-				if (bytes->length > 0)
+				if (bytes->Size() > 0)
 				{
-					file.Write(bytes->b, bytes->length);
+					file.Write(bytes->Data(), bytes->Size());
 
 					file.Flush();
 				}

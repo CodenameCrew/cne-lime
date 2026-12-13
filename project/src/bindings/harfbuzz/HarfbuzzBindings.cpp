@@ -343,7 +343,7 @@ namespace lime
 
 			data.Resize(length * sizeof(HBGlyphInfo));
 
-			HBGlyphInfo *glyphInfo = (HBGlyphInfo *)data.b;
+			HBGlyphInfo *glyphInfo = (HBGlyphInfo *)data.Data();
 
 			for (int i = 0; i < length; i++, info++, glyphInfo++)
 			{
@@ -368,7 +368,7 @@ namespace lime
 		{
 			bytes->Resize(length * sizeof(HBGlyphInfo));
 
-			HBGlyphInfo *glyphInfo = (HBGlyphInfo *)bytes->b;
+			HBGlyphInfo *glyphInfo = (HBGlyphInfo *)bytes->Data();
 
 			for (int i = 0; i < length; i++, info++, glyphInfo++)
 			{
@@ -395,7 +395,7 @@ namespace lime
 
 			data.Resize(length * sizeof(HBGlyphInfo));
 
-			HBGlyphPosition *glyphPosition = (HBGlyphPosition *)data.b;
+			HBGlyphPosition *glyphPosition = (HBGlyphPosition *)data.Data();
 
 			for (int i = 0; i < length; i++, positions++, glyphPosition++)
 			{
@@ -421,7 +421,7 @@ namespace lime
 		{
 			bytes->Resize(length * sizeof(HBGlyphPosition));
 
-			HBGlyphPosition *glyphPosition = (HBGlyphPosition *)bytes->b;
+			HBGlyphPosition *glyphPosition = (HBGlyphPosition *)bytes->Data();
 
 			for (int i = 0; i < length; i++, positions++, glyphPosition++)
 			{

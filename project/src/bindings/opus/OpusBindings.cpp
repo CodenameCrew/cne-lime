@@ -108,7 +108,7 @@ namespace lime
 
 		length >>= 1;
 
-		opus_int16 *data = (opus_int16 *)(bytes.b + position);
+		opus_int16 *data = (opus_int16 *)(bytes.Data() + position);
 		int read = 0;
 
 		while (read < length)
@@ -146,7 +146,7 @@ namespace lime
 
 		OggOpusFile *of = (OggOpusFile *)(uintptr_t)opusFile->ptr;
 
-		opus_int16 *data = (opus_int16 *)(buffer->b + offset);
+		opus_int16 *data = (opus_int16 *)(buffer->Data() + offset);
 		int read = 0;
 
 		while (read < samples)

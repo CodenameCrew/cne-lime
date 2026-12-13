@@ -22,7 +22,7 @@ namespace lime
 	ColorMatrix::ColorMatrix(value colorMatrix)
 	{
 		Bytes bytes(val_field(colorMatrix, val_id("buffer")));
-		float *src = (float *)bytes.b;
+		float *src = (float *)bytes.Data();
 
 		for (int i = 0; i < 20; i++)
 		{
@@ -32,7 +32,7 @@ namespace lime
 
 	ColorMatrix::ColorMatrix(ArrayBufferView *colorMatrix)
 	{
-		float *src = (float *)colorMatrix->buffer->b;
+		float *src = (float *)colorMatrix->buffer->Data();
 
 		for (int i = 0; i < 20; i++)
 		{

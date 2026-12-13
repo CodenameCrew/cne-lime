@@ -29,18 +29,18 @@ namespace lime
 
 	bool LZMA::Compress(Bytes *data, Bytes *result)
 	{
-		if (data == NULL || data->b == NULL || data->length <= 0)
+		if (data == NULL || data->Data() == NULL || data->Size() <= 0)
 		{
 			result->Resize(0);
 
 			return false;
 		}
 
-		SizeT inputBufferSize = data->length;
+		SizeT inputBufferSize = data->Size();
 		SizeT maxOutputSize = inputBufferSize + inputBufferSize / 5 + (1 << 16);
 		result->Resize(LZMA_PROPS_SIZE + sizeof(UInt64) + maxOutputSize);
 
-		Byte *outPtr = result->b;
+		Byte *outPtr = result->Data();
 		CLzmaEncProps props = {0};
 		LzmaEncProps_Init(&props);
 		props.dictSize = (1 << 20);
@@ -55,7 +55,7 @@ namespace lime
 		SizeT actualCompressedSize = maxOutputSize;
 		ICompressProgress progress = {LZMA_progress};
 		ISzAlloc alloc = {LZMA_alloc, LZMA_free};
-		SRes res = LzmaEncode(compressedDataPtr, &actualCompressedSize, data->b, inputBufferSize, &props, outPtr, &propsSize, props.writeEndMark, &progress, &alloc, &alloc);
+		SRes res = LzmaEncode(compressedDataPtr, &actualCompressedSize, data->Data(), inputBufferSize, &props, outPtr, &propsSize, props.writeEndMark, &progress, &alloc, &alloc);
 
 		if (res == SZ_OK)
 		{
@@ -71,25 +71,25 @@ namespace lime
 
 	bool LZMA::Decompress(Bytes *data, Bytes *result)
 	{
-		if (data == NULL || data->b == NULL || data->length < (LZMA_PROPS_SIZE + sizeof(UInt64)))
+		if (data == NULL || data->Data() == NULL || data->Size() < (LZMA_PROPS_SIZE + sizeof(UInt64)))
 		{
 			result->Resize(0);
 
 			return false;
 		}
 
-		Byte *inPtr = data->b;
+		Byte *inPtr = data->Data();
 		UInt64 uncompressedLength = 0;
 		memcpy(&uncompressedLength, inPtr + LZMA_PROPS_SIZE, sizeof(UInt64));
 
 		result->Resize((int)uncompressedLength);
 
 		SizeT outSize = (SizeT)uncompressedLength;
-		SizeT inSize = data->length - LZMA_PROPS_SIZE - sizeof(UInt64);
+		SizeT inSize = data->Size() - LZMA_PROPS_SIZE - sizeof(UInt64);
 		Byte *compressedDataPtr = inPtr + LZMA_PROPS_SIZE + sizeof(UInt64);
 		ELzmaStatus status = LZMA_STATUS_NOT_SPECIFIED;
 		ISzAlloc alloc = {LZMA_alloc, LZMA_free};
-		SRes res = LzmaDecode(result->b, &outSize, compressedDataPtr, &inSize, inPtr, LZMA_PROPS_SIZE, LZMA_FINISH_ANY, &status, &alloc);
+		SRes res = LzmaDecode(result->Data(), &outSize, compressedDataPtr, &inSize, inPtr, LZMA_PROPS_SIZE, LZMA_FINISH_ANY, &status, &alloc);
 
 		if (res != SZ_OK)
 		{

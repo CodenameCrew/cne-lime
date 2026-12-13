@@ -78,7 +78,7 @@ namespace lime
 
 		imageBuffer->Resize(frame->w, frame->h, 32);
 
-		memcpy(imageBuffer->data->buffer->b, frame->pixels, frame->h * frame->pitch);
+		memcpy(imageBuffer->data->buffer->Data(), frame->pixels, frame->h * frame->pitch);
 
 		if (duration)
 		{

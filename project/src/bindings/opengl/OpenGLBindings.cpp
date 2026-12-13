@@ -2147,7 +2147,7 @@ namespace lime
 
 			data.Resize(size);
 
-			glGetProgramBinary(program, size, &size, (GLenum *)&binaryFormat, data.b);
+			glGetProgramBinary(program, size, &size, (GLenum *)&binaryFormat, data.Data());
 		}
 	}
 
@@ -2160,7 +2160,7 @@ namespace lime
 		{
 			bytes->Resize(size);
 
-			glGetProgramBinary(program, size, &size, (GLenum *)&binaryFormat, bytes->b);
+			glGetProgramBinary(program, size, &size, (GLenum *)&binaryFormat, bytes->Data());
 		}
 	}
 
