@@ -1603,26 +1603,40 @@ class GL
 	{
 		return context.getTexParameterf(target, pname);
 	}
-	#end
 
-	#if (lime_opengl || lime_opengles)
 	public static inline function getTexParameterfv(target:Int, pname:Int, params:DataPointer):Void
 	{
 		context.getTexParameterfv(target, pname, params);
 	}
-	#end
 
-	#if (lime_opengl || lime_opengles)
 	public static inline function getTexParameteri(target:Int, pname:Int):Int
 	{
 		return context.getTexParameteri(target, pname);
 	}
-	#end
 
-	#if (lime_opengl || lime_opengles)
 	public static inline function getTexParameteriv(target:Int, pname:Int, params:DataPointer):Void
 	{
 		context.getTexParameteriv(target, pname, params);
+	}
+
+	public static inline function getTexLevelParameterf(target:Int, level:Int, pname:Int):Float
+	{
+		return context.getTexLevelParameterf(target, level, pname);
+	}
+
+	public static inline function getTexLevelParameterfv(target:Int, level:Int, pname:Int, params:DataPointer):Void
+	{
+		context.getTexLevelParameterfv(target, level, pname, params);
+	}
+
+	public static inline function getTexLevelParameteri(target:Int, level:Int, pname:Int):Int
+	{
+		return context.getTexLevelParameteri(target, level, pname);
+	}
+
+	public static inline function getTexLevelParameteriv(target:Int, level:Int, pname:Int, params:DataPointer):Void
+	{
+		context.getTexLevelParameteriv(target, level, pname, params);
 	}
 	#end
 

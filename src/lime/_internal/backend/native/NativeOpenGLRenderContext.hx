@@ -2225,6 +2225,38 @@ class NativeOpenGLRenderContext
 		#end
 	}
 
+	public function getTexLevelParameterf(target:Int, level:Int, pname:Int):Float
+	{
+		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)
+		return NativeCFFI.lime_gl_get_tex_level_parameterf(target, level, pname);
+		#else
+		return 0;
+		#end
+	}
+
+	public function getTexLevelParameterfv(target:Int, level:Int, pname:Int, params:DataPointer):Void
+	{
+		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)
+		NativeCFFI.lime_gl_get_tex_level_parameterfv(target, level, pname, params);
+		#end
+	}
+
+	public function getTexLevelParameteri(target:Int, level:Int, pname:Int):Int
+	{
+		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)
+		return NativeCFFI.lime_gl_get_tex_level_parameteri(target, level, pname);
+		#else
+		return 0;
+		#end
+	}
+
+	public function getTexLevelParameteriv(target:Int, level:Int, pname:Int, params:DataPointer):Void
+	{
+		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)
+		NativeCFFI.lime_gl_get_tex_level_parameteriv(target, level, pname, params);
+		#end
+	}
+
 	public function getTransformFeedbackVarying(program:GLProgram, index:Int):GLActiveInfo
 	{
 		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)

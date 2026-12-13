@@ -2676,6 +2676,54 @@ namespace lime
 		glGetTexParameteriv(target, pname, (GLint *)(uintptr_t)params);
 	}
 
+	float lime_gl_get_tex_level_parameterf(int target, int level, int pname)
+	{
+		GLfloat params = 0;
+		glGetTexLevelParameterfv(target, level, pname, &params);
+		return params;
+	}
+
+	HL_PRIM float HL_NAME(hl_gl_get_tex_level_parameterf)(int target, int level, int pname)
+	{
+		GLfloat params = 0;
+		glGetTexLevelParameterfv(target, level, pname, &params);
+		return params;
+	}
+
+	void lime_gl_get_tex_level_parameterfv(int target, int level, int pname, double params)
+	{
+		glGetTexLevelParameterfv(target, level, pname, (GLfloat *)(uintptr_t)params);
+	}
+
+	HL_PRIM void HL_NAME(hl_gl_get_tex_level_parameterfv)(int target, int level, int pname, double params)
+	{
+		glGetTexLevelParameterfv(target, level, pname, (GLfloat *)(uintptr_t)params);
+	}
+
+	int lime_gl_get_tex_level_parameteri(int target, int level, int pname)
+	{
+		GLint params = 0;
+		glGetTexLevelParameteriv(target, level, pname, &params);
+		return params;
+	}
+
+	HL_PRIM int HL_NAME(hl_gl_get_tex_level_parameteri)(int target, int level, int pname)
+	{
+		GLint params = 0;
+		glGetTexLevelParameteriv(target, level, pname, &params);
+		return params;
+	}
+
+	void lime_gl_get_tex_level_parameteriv(int target, int level, int pname, double params)
+	{
+		glGetTexLevelParameteriv(target, level, pname, (GLint *)(uintptr_t)params);
+	}
+
+	HL_PRIM void HL_NAME(hl_gl_get_tex_level_parameteriv)(int target, int level, int pname, double params)
+	{
+		glGetTexLevelParameteriv(target, level, pname, (GLint *)(uintptr_t)params);
+	}
+
 	value lime_gl_get_transform_feedback_varying(int program, int index)
 	{
 		value result = alloc_empty_object();
@@ -4383,6 +4431,10 @@ namespace lime
 	DEFINE_PRIME3v(lime_gl_get_tex_parameterfv);
 	DEFINE_PRIME2(lime_gl_get_tex_parameteri);
 	DEFINE_PRIME3v(lime_gl_get_tex_parameteriv);
+	DEFINE_PRIME3(lime_gl_get_tex_level_parameterf);
+	DEFINE_PRIME4v(lime_gl_get_tex_level_parameterfv);
+	DEFINE_PRIME3(lime_gl_get_tex_level_parameteri);
+	DEFINE_PRIME4v(lime_gl_get_tex_level_parameteriv);
 	DEFINE_PRIME2(lime_gl_get_transform_feedback_varying);
 	DEFINE_PRIME2(lime_gl_get_uniformf);
 	DEFINE_PRIME3v(lime_gl_get_uniformfv);
@@ -4659,6 +4711,10 @@ namespace lime
 	DEFINE_HL_PRIM(_VOID, hl_gl_get_tex_parameterfv, _I32 _I32 _F64);
 	DEFINE_HL_PRIM(_I32, hl_gl_get_tex_parameteri, _I32 _I32);
 	DEFINE_HL_PRIM(_VOID, hl_gl_get_tex_parameteriv, _I32 _I32 _F64);
+	DEFINE_HL_PRIM(_F32, hl_gl_get_tex_level_parameterf, _I32 _I32 _I32);
+	DEFINE_HL_PRIM(_VOID, hl_gl_get_tex_level_parameterfv, _I32 _I32 _I32 _F64);
+	DEFINE_HL_PRIM(_I32, hl_gl_get_tex_level_parameteri, _I32 _I32 _I32);
+	DEFINE_HL_PRIM(_VOID, hl_gl_get_tex_level_parameteriv, _I32 _I32 _I32 _F64);
 	DEFINE_HL_PRIM(_DYN, hl_gl_get_transform_feedback_varying, _I32 _I32);
 	DEFINE_HL_PRIM(_F32, hl_gl_get_uniformf, _I32 _I32);
 	DEFINE_HL_PRIM(_VOID, hl_gl_get_uniformfv, _I32 _I32 _F64);
