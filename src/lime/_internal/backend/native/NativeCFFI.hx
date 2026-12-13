@@ -4237,6 +4237,14 @@ class NativeCFFI
 
 	@:cffi private static function lime_gl_get_tex_parameteriv(target:Int, pname:Int, params:DataPointer):Void;
 
+	@:cffi private static function lime_gl_get_tex_level_parameterf(target:Int, level:Int, pname:Int):Float32;
+
+	@:cffi private static function lime_gl_get_tex_level_parameterfv(target:Int, level:Int, pname:Int, params:DataPointer):Void;
+
+	@:cffi private static function lime_gl_get_tex_level_parameteri(target:Int, level:Int, pname:Int):Int;
+
+	@:cffi private static function lime_gl_get_tex_level_parameteriv(target:Int, level:Int, pname:Int, params:DataPointer):Void;
+
 	@:cffi private static function lime_gl_get_transform_feedback_varying(program:Int, index:Int):Dynamic;
 
 	@:cffi private static function lime_gl_get_uniformf(program:Int, location:Int):Float32;
@@ -4721,6 +4729,14 @@ class NativeCFFI
 	private static var lime_gl_get_tex_parameteri = new cpp.Callable<Int->Int->Int>(cpp.Prime._loadPrime("lime", "lime_gl_get_tex_parameteri", "iii", false));
 	private static var lime_gl_get_tex_parameteriv = new cpp.Callable<Int->Int->lime.utils.DataPointer->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_gl_get_tex_parameteriv", "iidv", false));
+	private static var lime_gl_get_tex_level_parameterf = new cpp.Callable<Int->Int->Int->cpp.Float32>(cpp.Prime._loadPrime("lime",
+		"lime_gl_get_tex_level_parameterf", "iiif", false));
+	private static var lime_gl_get_tex_level_parameterfv = new cpp.Callable<Int->Int->Int->lime.utils.DataPointer->cpp.Void>(cpp.Prime._loadPrime("lime",
+		"lime_gl_get_tex_level_parameterfv", "iiidv", false));
+	private static var lime_gl_get_tex_level_parameteri = new cpp.Callable<Int->Int->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_gl_get_tex_level_parameteri", "iiii", false));
+	private static var lime_gl_get_tex_level_parameteriv = new cpp.Callable<Int->Int->Int->lime.utils.DataPointer->cpp.Void>(cpp.Prime._loadPrime("lime",
+		"lime_gl_get_tex_level_parameteriv", "iiidv", false));
 	private static var lime_gl_get_transform_feedback_varying = new cpp.Callable<Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime",
 		"lime_gl_get_transform_feedback_varying", "iio", false));
 	private static var lime_gl_get_uniformf = new cpp.Callable<Int->Int->cpp.Float32>(cpp.Prime._loadPrime("lime", "lime_gl_get_uniformf", "iif", false));
@@ -5081,6 +5097,10 @@ class NativeCFFI
 	private static var lime_gl_get_tex_parameterfv = CFFI.load("lime", "lime_gl_get_tex_parameterfv", 3);
 	private static var lime_gl_get_tex_parameteri = CFFI.load("lime", "lime_gl_get_tex_parameteri", 2);
 	private static var lime_gl_get_tex_parameteriv = CFFI.load("lime", "lime_gl_get_tex_parameteriv", 3);
+	private static var lime_gl_get_tex_level_parameterf = CFFI.load("lime", "lime_gl_get_tex_level_parameterf", 3);
+	private static var lime_gl_get_tex_level_parameterfv = CFFI.load("lime", "lime_gl_get_tex_level_parameterfv", 4);
+	private static var lime_gl_get_tex_level_parameteri = CFFI.load("lime", "lime_gl_get_tex_level_parameteri", 3);
+	private static var lime_gl_get_tex_level_parameteriv = CFFI.load("lime", "lime_gl_get_tex_level_parameteriv", 4);
 	private static var lime_gl_get_transform_feedback_varying = CFFI.load("lime", "lime_gl_get_transform_feedback_varying", 2);
 	private static var lime_gl_get_uniformf = CFFI.load("lime", "lime_gl_get_uniformf", 2);
 	private static var lime_gl_get_uniformfv = CFFI.load("lime", "lime_gl_get_uniformfv", 3);
@@ -5666,6 +5686,22 @@ class NativeCFFI
 	}
 
 	@:hlNative("lime", "hl_gl_get_tex_parameteriv") private static function lime_gl_get_tex_parameteriv(target:Int, pname:Int, params:DataPointer):Void {}
+
+	@:hlNative("lime", "hl_gl_get_tex_level_parameterf") private static function lime_gl_get_tex_level_parameterf(target:Int, level:Int, pname:Int):hl.F32
+	{
+		return 0;
+	}
+
+	@:hlNative("lime", "hl_gl_get_tex_level_parameterfv") private static function lime_gl_get_tex_level_parameterfv(target:Int, level:Int, pname:Int,
+		params:DataPointer):Void {}
+
+	@:hlNative("lime", "hl_gl_get_tex_level_parameteri") private static function lime_gl_get_tex_level_parameteri(target:Int, level:Int, pname:Int):Int
+	{
+		return 0;
+	}
+
+	@:hlNative("lime", "hl_gl_get_tex_level_parameteriv") private static function lime_gl_get_tex_level_parameteriv(target:Int, level:Int, pname:Int,
+		params:DataPointer):Void {}
 
 	@:hlNative("lime", "hl_gl_get_transform_feedback_varying") private static function lime_gl_get_transform_feedback_varying(program:Int, index:Int):Dynamic
 	{
