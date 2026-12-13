@@ -689,10 +689,12 @@ class NativeWindow
 			#if (!macro && lime_cffi)
 			#if hl
 			var imageBuffers = new hl.NativeArray<ImageBuffer>(images.length);
-			for (i in 0...images.length) imageBuffers[i] = images[i].buffers;
+			for (i in 0...images.length)
+				imageBuffers[i] = images[i].buffers;
 			#else
 			var imageBuffers:Array<ImageBuffer> = [];
-			for (image in images) imageBuffers.push(image.buffer);
+			for (image in images)
+				imageBuffers.push(image.buffer);
 			#end
 			NativeCFFI.lime_window_set_icons(handle, imageBuffers);
 			#end

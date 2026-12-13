@@ -1,10 +1,13 @@
 package;
 
 import haxe.Serializer;
+
 import hxp.*;
+
 import lime.system.CFFI;
 import lime.tools.*;
 import lime.tools.HXProject;
+
 import sys.FileSystem;
 import sys.io.File;
 import sys.io.Process;
@@ -357,8 +360,7 @@ class CommandLineTools
 				}
 
 			case "installer", "copy-if-newer":
-
-			// deprecated?
+				// deprecated?
 
 			default:
 				Log.error("'" + command + "' is not a valid command");
@@ -443,7 +445,7 @@ class CommandLineTools
 			case LINUX:
 				var arguments = Sys.args();
 
-				if (System.hostArchitecture == ARMV7 )
+				if (System.hostArchitecture == ARMV7)
 				{
 					untyped $loader.path = $array(path + "LinuxArm/", $loader.path);
 				}
@@ -492,9 +494,12 @@ class CommandLineTools
 
 			var args = [command, temporaryFile];
 
-			if (Log.verbose) args.push("-verbose");
-			if (!Log.enableColor) args.push("-nocolor");
-			if (!traceEnabled) args.push("-notrace");
+			if (Log.verbose)
+				args.push("-verbose");
+			if (!Log.enableColor)
+				args.push("-nocolor");
+			if (!traceEnabled)
+				args.push("-notrace");
 
 			if (additionalArguments.length > 0)
 			{
@@ -681,14 +686,22 @@ class CommandLineTools
 	{
 		var commands = [
 
-			         "config" => "Display or set command-line configuration values",    "create" => "Create a new project or extension using templates",
-			                    "clean" => "Clean the specified project and target",     "update" => "Copy assets for the specified project and target",
-			  "build" => "Compile and package for the specified project and target",    "run" => "Install and run for the specified project and target",
-			                       "test" => "Update, build and run in one command",                                  "help" => "Show this information",
-			          "trace" => "Trace output for the specifed project and target",                            "deploy" => "Archive and upload builds",
-			"display" => "Display information for the specified project and target",             "rebuild" => "Recompile native binaries for libraries",
-			       "install" => "Install a library from haxelib, plus dependencies",                        "remove" => "Remove a library from haxelib",
-			                          "upgrade" => "Upgrade a library from haxelib", "setup" => "Setup " + defaultLibraryName + " or a specific platform"
+			"config" => "Display or set command-line configuration values",
+			"create" => "Create a new project or extension using templates",
+			"clean" => "Clean the specified project and target",
+			"update" => "Copy assets for the specified project and target",
+			"build" => "Compile and package for the specified project and target",
+			"run" => "Install and run for the specified project and target",
+			"test" => "Update, build and run in one command",
+			"help" => "Show this information",
+			"trace" => "Trace output for the specifed project and target",
+			"deploy" => "Archive and upload builds",
+			"display" => "Display information for the specified project and target",
+			"rebuild" => "Recompile native binaries for libraries",
+			"install" => "Install a library from haxelib, plus dependencies",
+			"remove" => "Remove a library from haxelib",
+			"upgrade" => "Upgrade a library from haxelib",
+			"setup" => "Setup " + defaultLibraryName + " or a specific platform"
 
 		];
 
@@ -1209,7 +1222,8 @@ class CommandLineTools
 
 	private function getToolsVersion(version:String = null):String
 	{
-		if (version == null) version = this.version;
+		if (version == null)
+			version = this.version;
 
 		if (targetFlags.exists("openfl"))
 		{
@@ -1591,7 +1605,9 @@ class CommandLineTools
 
 					var projectDirectory = Path.directory(projectFile);
 					var localRepository = Path.combine(projectDirectory, ".haxelib");
-					if (FileSystem.exists(localRepository) && FileSystem.isDirectory(localRepository) && StringTools.startsWith(path, localRepository))
+					if (FileSystem.exists(localRepository)
+						&& FileSystem.isDirectory(localRepository)
+						&& StringTools.startsWith(path, localRepository))
 					{
 						args.push("-nolocalrepocheck");
 					}
@@ -1729,7 +1745,8 @@ class CommandLineTools
 			for (i in 0...arguments.length)
 			{
 				lastArgument = arguments.pop();
-				if (lastArgument.length > 0) break;
+				if (lastArgument.length > 0)
+					break;
 			}
 
 			lastArgument = new Path(lastArgument).toString();
@@ -1883,7 +1900,8 @@ class CommandLineTools
 
 						field = StringTools.replace(field, "certificate-", "");
 
-						if (field == "alias-password") field = "aliasPassword";
+						if (field == "alias-password")
+							field = "aliasPassword";
 
 						if (Reflect.hasField(overrides.keystore, field))
 						{
@@ -1913,9 +1931,12 @@ class CommandLineTools
 							property += split[i].substr(0, 1).toUpperCase() + split[i].substr(1, split[i].length - 1);
 						}
 
-						if (field == "window-allow-high-dpi") property = "allowHighDPI";
-						if (field == "window-color-depth") property = "colorDepth";
-						if (field == "meta-build-number") property = "buildNumber";
+						if (field == "window-allow-high-dpi")
+							property = "allowHighDPI";
+						if (field == "window-color-depth")
+							property = "colorDepth";
+						if (field == "meta-build-number")
+							property = "buildNumber";
 
 						var fieldReference = Reflect.field(overrides, fieldName);
 						var typeValue:Dynamic = switch (fieldName)
