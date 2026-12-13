@@ -1,12 +1,14 @@
 package;
 
 import lime.tools.HashlinkHelper;
+
 import hxp.Haxelib;
 import hxp.HXML;
 import hxp.Log;
 import hxp.Path;
 import hxp.NDLL;
 import hxp.System;
+
 import lime.tools.Architecture;
 import lime.tools.Asset;
 import lime.tools.AssetHelper;
@@ -23,6 +25,7 @@ import lime.tools.Orientation;
 import lime.tools.Platform;
 import lime.tools.PlatformTarget;
 import lime.tools.ProjectHelper;
+
 import sys.io.File;
 import sys.io.Process;
 import sys.FileSystem;
@@ -132,7 +135,11 @@ class WindowsPlatform extends PlatformTarget
 			}
 			else
 			{
-				copyIfNewer(Path.combine(dependency.path, "Windows" + (is64 ? "64" : "") + "/" + dependency.name + ".dll"), applicationDirectory + "/" + dependency.name + ".dll");
+				copyIfNewer(Path.combine(dependency.path, "Windows" + (is64 ? "64" : "") + "/" + dependency.name + ".dll"),
+					applicationDirectory
+					+ "/"
+					+ dependency.name
+					+ ".dll");
 			}
 		}
 
@@ -140,10 +147,8 @@ class WindowsPlatform extends PlatformTarget
 		{
 			if (targetType == "hl")
 			{
-				ProjectHelper.copyLibrary(project, ndll, "Windows" + (is64 ? "64" : ""), "", ".hdll", applicationDirectory, project.debug,
-					".hdll");
-				ProjectHelper.copyLibrary(project, ndll, "Windows" + (is64 ? "64" : ""), "", ".lib", applicationDirectory, project.debug,
-					".lib");
+				ProjectHelper.copyLibrary(project, ndll, "Windows" + (is64 ? "64" : ""), "", ".hdll", applicationDirectory, project.debug, ".hdll");
+				ProjectHelper.copyLibrary(project, ndll, "Windows" + (is64 ? "64" : ""), "", ".lib", applicationDirectory, project.debug, ".lib");
 			}
 			else
 			{
@@ -155,7 +160,8 @@ class WindowsPlatform extends PlatformTarget
 		{
 			System.runCommand("", "haxe", [hxml]);
 
-			if (noOutput) return;
+			if (noOutput)
+				return;
 
 			HashlinkHelper.copyHashlink(project, targetDirectory, applicationDirectory, executablePath, is64);
 
@@ -164,7 +170,18 @@ class WindowsPlatform extends PlatformTarget
 				var command:Array<String> = null;
 				if (project.targetFlags.exists("gcc"))
 				{
-					command = ["gcc", "-O3", "-o", executablePath, "-std=c11", "-Wl,-subsystem,windows", "-I", Path.combine(targetDirectory, "obj"), Path.combine(targetDirectory, "obj/ApplicationMain.c"), "C:/Windows/System32/dbghelp.dll"];
+					command = [
+						"gcc",
+						"-O3",
+						"-o",
+						executablePath,
+						"-std=c11",
+						"-Wl,-subsystem,windows",
+						"-I",
+						Path.combine(targetDirectory, "obj"),
+						Path.combine(targetDirectory, "obj/ApplicationMain.c"),
+						"C:/Windows/System32/dbghelp.dll"
+					];
 					for (file in System.readDirectory(applicationDirectory))
 					{
 						switch Path.extension(file)
@@ -181,13 +198,31 @@ class WindowsPlatform extends PlatformTarget
 					// start by finding visual studio
 					var programFilesX86 = Sys.getEnv("ProgramFiles(x86)");
 					var vswhereCommand = programFilesX86 + "\\Microsoft Visual Studio\\Installer\\vswhere.exe";
-					var vswhereOutput = System.runProcess("", vswhereCommand, ["-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"]);
+					var vswhereOutput = System.runProcess("", vswhereCommand, [
+						"-latest",
+						"-products",
+						"*",
+						"-requires",
+						"Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+						"-property",
+						"installationPath"
+					]);
 					var visualStudioPath = StringTools.trim(vswhereOutput);
 					var vcvarsallPath = visualStudioPath + "\\VC\\Auxiliary\\Build\\vcvarsall.bat";
 					// this command sets up the environment variables and things that visual studio requires
-					var vcvarsallCommand = [vcvarsallPath, "x64"].map(function(arg:String):String { return ~/([&|\(\)<>\^ ])/g.replace(arg, "^$1"); });
+					var vcvarsallCommand = [vcvarsallPath, "x64"].map(function(arg:String):String
+					{
+						return ~/([&|\(\)<>\^ ])/g.replace(arg, "^$1");
+					});
 					// this command runs the cl.exe c compiler from visual studio
-					var clCommand = ["cl.exe", "/Ox", "/Fe:" + executablePath, "-I", Path.combine(targetDirectory, "obj"), Path.combine(targetDirectory, "obj/ApplicationMain.c")];
+					var clCommand = [
+						"cl.exe",
+						"/Ox",
+						"/Fe:" + executablePath,
+						"-I",
+						Path.combine(targetDirectory, "obj"),
+						Path.combine(targetDirectory, "obj/ApplicationMain.c")
+					];
 					for (file in System.readDirectory(applicationDirectory))
 					{
 						switch Path.extension(file)
@@ -200,7 +235,10 @@ class WindowsPlatform extends PlatformTarget
 					}
 					clCommand.push("/link");
 					clCommand.push("/subsystem:windows");
-					clCommand = clCommand.map(function(arg:String):String { return ~/([&|\(\)<>\^ ])/g.replace(arg, "^$1"); });
+					clCommand = clCommand.map(function(arg:String):String
+					{
+						return ~/([&|\(\)<>\^ ])/g.replace(arg, "^$1");
+					});
 					// combine both commands into one
 					command = ["cmd.exe", "/s", "/c", vcvarsallCommand.join(" ") + " && " + clCommand.join(" ")];
 				}
@@ -265,7 +303,8 @@ class WindowsPlatform extends PlatformTarget
 
 			System.runCommand("", "haxe", haxeArgs);
 
-			if (noOutput) return;
+			if (noOutput)
+				return;
 
 			IconHelper.createWindowsIcon(icons, Path.combine(targetDirectory + "/obj", "ApplicationMain.ico"));
 
@@ -335,7 +374,8 @@ class WindowsPlatform extends PlatformTarget
 		// modified more recently than the .hxml, then the .hxml cannot be
 		// considered valid anymore. it may cause errors in editors like vscode.
 		if (FileSystem.exists(path)
-			&& (project.projectFilePath == null || !FileSystem.exists(project.projectFilePath)
+			&& (project.projectFilePath == null
+				|| !FileSystem.exists(project.projectFilePath)
 				|| (FileSystem.stat(path).mtime.getTime() > FileSystem.stat(project.projectFilePath).mtime.getTime())))
 		{
 			return File.getContent(path);

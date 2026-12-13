@@ -1,12 +1,14 @@
 package;
 
 import lime.tools.HashlinkHelper;
+
 import hxp.Haxelib;
 import hxp.HXML;
 import hxp.Path;
 import hxp.Log;
 import hxp.NDLL;
 import hxp.System;
+
 import lime.tools.Architecture;
 import lime.tools.AssetHelper;
 import lime.tools.AssetType;
@@ -17,6 +19,7 @@ import lime.tools.Orientation;
 import lime.tools.Platform;
 import lime.tools.PlatformTarget;
 import lime.tools.ProjectHelper;
+
 import sys.io.File;
 import sys.io.Process;
 import sys.FileSystem;
@@ -61,7 +64,9 @@ class LinuxPlatform extends PlatformTarget
 
 		for (architecture in project.architectures)
 		{
-			if (!targetFlags.exists("32") && !targetFlags.exists("x86_32") && (architecture == Architecture.X64 || architecture == Architecture.ARM64))
+			if (!targetFlags.exists("32")
+				&& !targetFlags.exists("x86_32")
+				&& (architecture == Architecture.X64 || architecture == Architecture.ARM64))
 			{
 				is64 = true;
 			}
@@ -120,7 +125,17 @@ class LinuxPlatform extends PlatformTarget
 			}
 			else
 			{
-				copyIfNewer(Path.combine(dependency.path, "Linux" + (( System.hostArchitecture == ARMV7 || System.hostArchitecture == ARM64)?"Arm":"") + (is64 ? "64" : "") + "/" + dependency.name + ".so"), applicationDirectory + "/" + dependency.name + ".so");
+				copyIfNewer(Path.combine(dependency.path,
+					"Linux"
+					+ ((System.hostArchitecture == ARMV7 || System.hostArchitecture == ARM64) ? "Arm" : "")
+					+ (is64 ? "64" : "")
+					+ "/"
+					+ dependency.name
+					+ ".so"),
+					applicationDirectory
+					+ "/"
+					+ dependency.name
+					+ ".so");
 			}
 		}
 
@@ -132,7 +147,9 @@ class LinuxPlatform extends PlatformTarget
 			}
 			else
 			{
-				ProjectHelper.copyLibrary(project, ndll, "Linux" + (( System.hostArchitecture == ARMV7 || System.hostArchitecture == ARM64)?"Arm":"") + (is64 ? "64" : ""), "", ".ndll", applicationDirectory, project.debug);
+				ProjectHelper.copyLibrary(project, ndll,
+					"Linux" + ((System.hostArchitecture == ARMV7 || System.hostArchitecture == ARM64) ? "Arm" : "") + (is64 ? "64" : ""), "", ".ndll",
+					applicationDirectory, project.debug);
 			}
 		}
 
@@ -140,14 +157,27 @@ class LinuxPlatform extends PlatformTarget
 		{
 			System.runCommand("", "haxe", [hxml]);
 
-			if (noOutput) return;
+			if (noOutput)
+				return;
 
 			HashlinkHelper.copyHashlink(project, targetDirectory, applicationDirectory, executablePath, is64);
 
 			if (project.targetFlags.exists("hlc"))
 			{
 				var compiler = project.targetFlags.exists("clang") ? "clang" : "gcc";
-				var command = [compiler, "-O3", "-o", executablePath, "-std=c11", "-Wl,-rpath,$ORIGIN", "-I", Path.combine(targetDirectory, "obj"), Path.combine(targetDirectory, "obj/ApplicationMain.c"), "-L", applicationDirectory];
+				var command = [
+					compiler,
+					"-O3",
+					"-o",
+					executablePath,
+					"-std=c11",
+					"-Wl,-rpath,$ORIGIN",
+					"-I",
+					Path.combine(targetDirectory, "obj"),
+					Path.combine(targetDirectory, "obj/ApplicationMain.c"),
+					"-L",
+					applicationDirectory
+				];
 				for (file in System.readDirectory(applicationDirectory))
 				{
 					switch Path.extension(file)
@@ -244,7 +274,8 @@ class LinuxPlatform extends PlatformTarget
 
 			System.runCommand("", "haxe", haxeArgs);
 
-			if (noOutput) return;
+			if (noOutput)
+				return;
 
 			CPPHelper.compile(project, targetDirectory + "/obj", flags);
 
@@ -316,7 +347,8 @@ class LinuxPlatform extends PlatformTarget
 
 				var output:String = Path.combine(waylandOutputPath, '${haxe.io.Path.withoutExtension(xml)}-client-protocol');
 
-				if (FileSystem.exists(haxe.io.Path.withExtension(output, "h")) && FileSystem.exists(haxe.io.Path.withExtension(output, "c")))
+				if (FileSystem.exists(haxe.io.Path.withExtension(output, "h"))
+					&& FileSystem.exists(haxe.io.Path.withExtension(output, "c")))
 				{
 					return false;
 				}
@@ -332,7 +364,8 @@ class LinuxPlatform extends PlatformTarget
 				{
 					var output:String = Path.combine(waylandOutputPath, '${haxe.io.Path.withoutExtension(xml)}-client-protocol');
 
-					if (FileSystem.exists(haxe.io.Path.withExtension(output, "h")) && FileSystem.exists(haxe.io.Path.withExtension(output, "c")))
+					if (FileSystem.exists(haxe.io.Path.withExtension(output, "h"))
+						&& FileSystem.exists(haxe.io.Path.withExtension(output, "c")))
 					{
 						continue;
 					}
@@ -341,9 +374,17 @@ class LinuxPlatform extends PlatformTarget
 
 					Log.println(' - \x1b[1;33m$file\x1b[0m');
 
-					System.runCommand("", "wayland-scanner", ["client-header", Path.combine(waylandProtocolsPath, xml), haxe.io.Path.withExtension(output, "h")]);
+					System.runCommand("", "wayland-scanner", [
+						"client-header",
+						Path.combine(waylandProtocolsPath, xml),
+						haxe.io.Path.withExtension(output, "h")
+					]);
 
-					System.runCommand("", "wayland-scanner", ["private-code", Path.combine(waylandProtocolsPath, xml), haxe.io.Path.withExtension(output, "c")]);
+					System.runCommand("", "wayland-scanner", [
+						"private-code",
+						Path.combine(waylandProtocolsPath, xml),
+						haxe.io.Path.withExtension(output, "c")
+					]);
 				}
 			}
 		}
@@ -357,7 +398,8 @@ class LinuxPlatform extends PlatformTarget
 		// modified more recently than the .hxml, then the .hxml cannot be
 		// considered valid anymore. it may cause errors in editors like vscode.
 		if (FileSystem.exists(path)
-			&& (project.projectFilePath == null || !FileSystem.exists(project.projectFilePath)
+			&& (project.projectFilePath == null
+				|| !FileSystem.exists(project.projectFilePath)
 				|| (FileSystem.stat(path).mtime.getTime() > FileSystem.stat(project.projectFilePath).mtime.getTime())))
 		{
 			return File.getContent(path);
