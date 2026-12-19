@@ -450,99 +450,122 @@ class PlatformSetup
 		}
 	}
 
-	public static function setupLinux():Void
-	{
-		var whichAptGet = System.runProcess("", "which", ["apt-get"], true, true, true);
-		var hasApt = whichAptGet != null && whichAptGet != "";
+	private static function hasCommand(name:String):Bool {
+		var pathEnv = Sys.getEnv("PATH");
+		if (pathEnv == null || pathEnv == "") return false;
 
-		if (hasApt)
-		{
-			// check if this is ubuntu saucy 64bit, which uses different packages.
-			var lsbId = System.runProcess("", "lsb_release", ["-si"], true, true, true);
-			var lsbRelease = System.runProcess("", "lsb_release", ["-sr"], true, true, true);
-			var arch = System.runProcess("", "uname", ["-m"], true, true, true);
-			var isSaucy = lsbId == "Ubuntu\n" && lsbRelease >= "13.10\n" && arch == "x86_64\n";
+		for (dir in pathEnv.split(":")) {
+			if (dir == "") dir = ".";
+			try {
+				var fullPath = Path.combine(dir, name);
+				if (FileSystem.exists(fullPath) && !FileSystem.isDirectory(fullPath)) return true;
+			} catch (e:Dynamic) {}
+		}
+		return false;
+	}
 
-			var packages = isSaucy ? linuxUbuntuSaucyPackages : linuxAptPackages;
+	private static function isRoot():Bool {
+		try {
+			if (FileSystem.exists("/proc/self/status")) for (raw in File.getContent("/proc/self/status").split("\n")) if (StringTools.startsWith(raw, "Uid:")) {
+				var parts = ~/\s+/.split(StringTools.trim(raw.substr(4)));
+				return parts.length >= 2 && parts[1] == "0";
+			}
+		} catch (e:Dynamic) {}
+		return false;
+	}
 
-			var parameters = ["apt-get", "install"].concat(packages.split(" "));
-			System.runCommand("", "sudo", parameters, false);
+	private static function runAsRoot(command:String, args:Array<String>):Void {
+		if (isRoot()) System.runCommand("", command, args, false);
+		else if (hasCommand("sudo")) System.runCommand("", "sudo", [command].concat(args), false);
+		else Log.error("Root privileges or \"sudo\" are required to run: " + command + " " + args.join(" "));
+	}
+
+	private static function getArch():String {
+		if (!hasCommand("uname")) return "";
+
+		var out = System.runProcess("", "uname", ["-m"], true, true, true);
+		return out != null ? StringTools.trim(out) : "";
+	}
+
+	public static function setupLinux():Void {
+		if (hasCommand("apt-get")) {
+			// check if this is ubuntu saucy 64bit (or newer), which uses different packages.
+			var osId = "";
+			var osVersion:Float = Math.NaN;
+			try {
+				var path = FileSystem.exists("/etc/os-release") ? "/etc/os-release" : "/usr/lib/os-release";
+				if (FileSystem.exists(path)) for (raw in File.getContent(path).split("\n")) {
+					var line = StringTools.trim(raw);
+					if (line == "" || StringTools.startsWith(line, "#")) continue;
+
+					var eq = line.indexOf("=");
+					if (eq <= 0) continue;
+
+					var val = StringTools.trim(line.substr(eq + 1));
+					if (val.length >= 2) {
+						var first = val.charAt(0);
+						if (first == val.charAt(val.length - 1) && (first == '"' || first == "'")) val = val.substr(1, val.length - 2);
+					}
+
+					var key = StringTools.trim(line.substr(0, eq));
+					if (key == "ID") osId = val.toLowerCase();
+					else if (key == "VERSION_ID") osVersion = Std.parseFloat(val);
+				}
+			} catch (e:Dynamic) {}
+
+			var arch = getArch();
+			var isX86_64 = arch == "x86_64" || (arch == "" && System.hostArchitecture == X64);
+			var isUbuntuModern = osId == "ubuntu" && !Math.isNaN(osVersion) && osVersion >= 13.10;
+
+			var packages:String = "gcc g++";
+			if (isX86_64 && isUbuntuModern) packages = linuxUbuntuSaucyPackages;
+			else if (isX86_64 || arch == "i386" || arch == "i686") packages = linuxAptPackages;  // x86
+			else if (isUbuntuModern) packages = "gcc g++ libxext-dev";
+			runAsRoot("apt-get", ["install"].concat(packages.split(" ")));
 
 			Log.println("");
 			Log.println("Setup complete.");
 			return;
 		}
 
-		var whichYum = System.runProcess("", "which", ["yum"], true, true, true);
-		var hasYum = whichYum != null && whichYum != "";
-
-		if (hasYum)
-		{
-			var parameters = ["yum", "install"].concat(linuxYumPackages.split(" "));
-			System.runCommand("", "sudo", parameters, false);
-
+		if (hasCommand("yum")) {
+			runAsRoot("yum", ["install"].concat(linuxYumPackages.split(" ")));
 			Log.println("");
 			Log.println("Setup complete.");
 			return;
 		}
 
-		var whichDnf = System.runProcess("", "which", ["dnf"], true, true, true);
-		var hasDnf = whichDnf != null && whichDnf != "";
-
-		if (hasDnf)
-		{
-			var parameters = ["dnf", "install"].concat(linuxDnfPackages.split(" "));
-			System.runCommand("", "sudo", parameters, false);
-
+		if (hasCommand("dnf")) {
+			runAsRoot("dnf", ["install"].concat(linuxDnfPackages.split(" ")));
 			Log.println("");
 			Log.println("Setup complete.");
 			return;
 		}
 
-		var whichEquo = System.runProcess("", "which", ["equo"], true, true, true);
-		var hasEquo = whichEquo != null && whichEquo != "";
-
-		if (hasEquo)
-		{
+		if (hasCommand("equo")) {
 			// Sabayon docs recommend not using sudo with equo, and instead using a root login shell
-			var parameters = ["-l", "-c", "equo", "i", "-av"].concat(linuxEquoPackages.split(" "));
-			System.runCommand("", "su", parameters, false);
+			if (isRoot()) System.runCommand("", "equo", ["i", "-av"].concat(linuxEquoPackages.split(" ")), false);
+			else if (hasCommand("su")) System.runCommand("", "su", ["-l", "-c", "equo i -av " + linuxEquoPackages], false);
+			else Log.error("Root privileges or \"su\" are required to run: equo i -av " + linuxEquoPackages);
 
 			Log.println("");
 			Log.println("Setup complete.");
 			return;
 		}
 
-		var whichEmerge = System.runProcess("", "which", ["emerge"], true, true, true);
-		var hasEmerge = whichEmerge != null && whichEmerge != "";
-
-		if (hasEmerge)
-		{
-			var parameters = ["emerge", "-av"].concat(linuxEmergePackages.split(" "));
-			System.runCommand("", "sudo", parameters, false);
-
+		if (hasCommand("emerge")) {
+			runAsRoot("emerge", ["-av"].concat(linuxEmergePackages.split(" ")));
 			Log.println("");
 			Log.println("Setup complete.");
 			return;
 		}
 
-		var whichPacman = System.runProcess("", "which", ["pacman"], true, true, true);
-		var hasPacman = whichPacman != null && whichPacman != "";
-
-		if (hasPacman)
-		{
-			var parameters = ["pacman", "-S", "--needed"];
-
-			if (System.hostArchitecture == X64)
-			{
-				parameters = parameters.concat(linuxPacman64Packages.split(" "));
-			}
-			else
-			{
-				parameters = parameters.concat(linuxPacman32Packages.split(" "));
-			}
-
-			System.runCommand("", "sudo", parameters, false);
+		if (hasCommand("pacman")) {
+			var arch = getArch();
+			var packages:String = "gcc mesa glu";
+			if (arch == "x86_64" || (arch == "" && System.hostArchitecture == X64)) packages = linuxPacman64Packages;
+			else if (arch == "i386" || arch == "i686") packages = linuxPacman32Packages;
+			runAsRoot("pacman", ["-S", "--needed"].concat(packages.split(" ")));
 
 			Log.println("");
 			Log.println("Setup complete.");

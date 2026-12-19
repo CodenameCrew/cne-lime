@@ -1,23 +1,23 @@
 package lime.system;
 
-import haxe.io.Path;
 import haxe.Constraints;
-
 import lime._internal.backend.native.NativeCFFI;
 import lime.app.Application;
-import lime.graphics.RenderContextAttributes;
 import lime.math.Rectangle;
-import lime.ui.WindowAttributes;
 import lime.utils.ArrayBuffer;
-import lime.utils.UInt8Array;
 import lime.utils.UInt16Array;
+import lime.utils.UInt8Array;
 
 #if ((js && html5) || electron)
-import js.html.Element;
 import js.Browser;
+import js.html.Element;
 #end
 
 #if sys
+#if linux
+import sys.FileSystem;
+import sys.io.File;
+#end
 import sys.io.Process;
 #end
 
@@ -115,6 +115,10 @@ class System
 	@:noCompletion private static var __platformName:String;
 	@:noCompletion private static var __platformVersion:String;
 	@:noCompletion private static var __userDirectory:String;
+
+	#if (sys && linux)
+	@:noCompletion private static var __osRelease:Map<String, String>;
+	#end
 
 	#if (js && html5)
 	@:keep @:expose("lime.embed")
@@ -509,20 +513,63 @@ class System
 		__applicationEntryPoint[projectName] = entryPoint;
 	}
 
+	#if (sys && linux)
+	@:noCompletion private static function __readFileTrimmed(path:String):String {
+		try {
+			if (FileSystem.exists(path)) {
+				var value = StringTools.trim(File.getContent(path));
+				if (value != "") return value;
+			}
+		} catch (e:Dynamic) {}
+		return null;
+	}
+
+	@:noCompletion private static function __readOsRelease(keys:Array<String>, fallback:String):String {
+		if (__osRelease == null) {
+			__osRelease = new Map<String, String>();
+			try {
+				var path = FileSystem.exists("/etc/os-release") ? "/etc/os-release" : "/usr/lib/os-release";
+				if (FileSystem.exists(path)) for (raw in File.getContent(path).split("\n")) {
+					var line = StringTools.trim(raw);
+					if (line == "" || StringTools.startsWith(line, "#")) continue;
+
+					var eq = line.indexOf("=");
+					if (eq <= 0) continue;
+
+					var val = StringTools.trim(line.substr(eq + 1));
+					if (val.length >= 2) {
+						var first = val.charAt(0);
+						if (first == val.charAt(val.length - 1) && (first == '"' || first == "'")) val = val.substr(1, val.length - 2);
+					}
+					__osRelease.set(StringTools.trim(line.substr(0, eq)), val);
+				}
+			} catch (e:Dynamic) {}
+		}
+
+		for (key in keys) {
+			var value = __osRelease.get(key);
+			if (value != null && value != "") return value;
+		}
+
+		return fallback;
+	}
+	#end
+
 	@:noCompletion private static function __runProcess(command:String, args:Array<String> = null):String
 	{
 		#if sys
-		try
-		{
-			if (args == null)
-				args = [];
+		var process:Process = null;
+		try {
+			if (args == null) args = [];
 
-			var process = new Process(command, args);
+			process = new Process(command, args);
 			var value = StringTools.trim(process.stdout.readLine().toString());
 			process.close();
 			return value;
+		} catch (e:Dynamic) {
+			if (process != null) try process.close()
+			catch (e2:Dynamic) {}
 		}
-		catch (e:Dynamic) {}
 		#end
 		return null;
 	}
@@ -589,8 +636,8 @@ class System
 			}
 			#elseif macos
 			__deviceModel = __runProcess("sysctl", ["-n", "hw.model"]);
-			#elseif linux
-			__deviceModel = __runProcess("cat", ["/sys/devices/virtual/dmi/id/sys_vendor"]);
+			#elseif (sys && linux)
+			__deviceModel = __readFileTrimmed("/sys/devices/virtual/dmi/id/product_name");
 			#end
 		}
 
@@ -611,8 +658,8 @@ class System
 			}
 			#elseif (ios || macos)
 			__deviceVendor = "Apple";
-			#elseif linux
-			__deviceVendor = __runProcess("cat", ["/sys/devices/virtual/dmi/id/product_name"]);
+			#elseif (sys && linux)
+			__deviceVendor = __readFileTrimmed("/sys/devices/virtual/dmi/id/sys_vendor");
 			#end
 		}
 
@@ -698,8 +745,8 @@ class System
 			var label:String = CFFI.stringValue(NativeCFFI.lime_system_get_platform_label());
 			if (label != null)
 				__platformLabel = StringTools.trim(label);
-			#elseif linux
-			__platformLabel = __runProcess("lsb_release", ["-ds"]);
+			#elseif (sys && linux)
+			__platformLabel = __readOsRelease(["PRETTY_NAME", "NAME"], "Linux");
 			#else
 			var name = System.platformName;
 			var version = System.platformVersion;
@@ -721,8 +768,8 @@ class System
 			__platformName = "Windows";
 			#elseif macos
 			__platformName = "macOS";
-			#elseif linux
-			__platformName = __runProcess("lsb_release", ["-is"]);
+			#elseif (sys && linux)
+			__platformName = __readOsRelease(["NAME", "ID"], "Linux");
 			#elseif ios
 			__platformName = "iOS";
 			#elseif android
@@ -750,8 +797,8 @@ class System
 			__platformVersion = NativeCFFI.lime_system_get_platform_version();
 			#elseif macos
 			__platformVersion = __runProcess("sw_vers", ["-productVersion"]);
-			#elseif linux
-			__platformVersion = __runProcess("lsb_release", ["-rs"]);
+			#elseif (sys && linux)
+			__platformVersion = __readOsRelease(["VERSION_ID", "BUILD_ID"], "");
 			#end
 		}
 
