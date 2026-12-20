@@ -1,5 +1,6 @@
 package lime.system;
 
+import haxe.io.Path;
 import haxe.Constraints;
 import lime._internal.backend.native.NativeCFFI;
 import lime.app.Application;
