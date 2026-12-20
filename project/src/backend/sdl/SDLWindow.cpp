@@ -107,6 +107,9 @@ namespace lime
 #ifdef HX_WINDOWS
 		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
 #endif
+
+		// TEMPORARY? for AMD desaturated fullscreen https://github.com/CodenameCrew/CodenameEngine/issues/1252
+		SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 0);
 	}
 
 	SDLWindow::SDLWindow(Application *application, int width, int height, int flags, const char *title)
