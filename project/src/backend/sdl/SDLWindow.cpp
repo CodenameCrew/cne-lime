@@ -268,6 +268,9 @@ namespace lime
 			OpenGLBindings::defaultRenderbuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER, 0);
 #endif
 
+			// TEMPORARY? for AMD desaturated fullscreen https://github.com/CodenameCrew/CodenameEngine/issues/1252
+			glDisable(GL_FRAMEBUFFER_SRGB);
+
 			if (!isContextShared)
 			{
 				GLuint vao = 0;
