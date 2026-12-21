@@ -3975,6 +3975,7 @@ namespace lime
 	DEFINE_PRIME1(lime_system_get_hint);
 	DEFINE_PRIME2v(lime_system_set_hint);
 	DEFINE_PRIME2(lime_system_set_windows_console_mode);
+	DEFINE_PRIME0(lime_system_get_preferred_locales);
 	DEFINE_PRIME2v(lime_text_event_manager_register);
 	DEFINE_PRIME2v(lime_touch_event_manager_register);
 	DEFINE_PRIME5(lime_window_alert);
