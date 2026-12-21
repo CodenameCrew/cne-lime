@@ -48,6 +48,7 @@ import android.webkit.MimeTypeMap;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
@@ -1702,7 +1703,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         // SOURCE_JOYSTICK, while its key events arrive from the keyboard source
         // So, retrieve the device itself and check all of its sources
         if (SDL.isControllerManagerReady() && SDLControllerManager.isDeviceSDLJoystick(device)) {
-            // Note that we process events with specific key codes here
             if (SDLControllerManager.handleJoystickKeyEvent(event)) {
                 return true;
             }
@@ -1886,11 +1886,27 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         // create text
 
         TextView message = new TextView(this);
-        message.setGravity(Gravity.CENTER);
+        message.setGravity(Gravity.START);
         message.setText(args.getString("message"));
         if (textColor != Color.TRANSPARENT) {
             message.setTextColor(textColor);
         }
+
+        // get density, compute max height & padding for scrollable message
+
+        Display display = ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+        DisplayMetrics realMetrics = new DisplayMetrics();
+        display.getRealMetrics(realMetrics);
+
+        // create vertical scroll for message
+
+        int pad = (int)(8 * (realMetrics.densityDpi / 160.0f));
+
+        ScrollView messageScroll = new ScrollView(this);
+        messageScroll.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        messageScroll.setPadding(pad, pad, pad, pad);
+        messageScroll.setVerticalScrollBarEnabled(true);
+        messageScroll.addView(message);
 
         // create buttons
 
@@ -1949,7 +1965,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.addView(message);
+        content.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        content.addView(messageScroll);
         content.addView(buttons);
         if (backgroundColor != Color.TRANSPARENT) {
             content.setBackgroundColor(backgroundColor);
