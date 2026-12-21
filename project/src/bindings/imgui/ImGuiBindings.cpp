@@ -7,6 +7,7 @@
 #include <system/CFFI.h>
 #include <system/CFFIPointer.h>
 #include <system/ValuePointer.h>
+#include <string>
 
 #ifdef LIME_IMGUI
 struct InputTextCallback_UserData
@@ -21,9 +22,27 @@ static int InputTextCallback(ImGuiInputTextCallbackData *data)
 	if (data->EventFlag == ImGuiInputTextFlags_CallbackResize)
 	{
 		HxString *str = user_data->Str;
-		str->__s = alloc_string_data(str->__s, data->BufTextLen); // hopefully won't cause any issues
-		str->length = data->BufTextLen;
-		data->Buf = (char *)str->__s;
+		const char *oldData = str->__s;
+		int oldLen = str->length;
+
+		int newLen = data->BufTextLen;
+		if (newLen < 0)
+			newLen = 0;
+
+		std::string oldCopy;
+		if (oldData && oldLen > 0)
+			oldCopy.assign(oldData, (size_t)oldLen);
+
+		char *newData = alloc_string_data(nullptr, newLen);
+		int copyLen = (int)oldCopy.size() < newLen ? (int)oldCopy.size() : newLen;
+		if (copyLen > 0)
+			memcpy(newData, oldCopy.data(), (size_t)copyLen);
+		memset(newData + copyLen, 0, (size_t)(newLen - copyLen + 1));
+
+		str->__s = newData;
+		str->length = newLen;
+		data->Buf = newData;
+		data->BufSize = newLen + 1;
 	}
 
 	if (user_data->Callback)
@@ -1216,7 +1235,9 @@ namespace lime
 		{
 			cb_user_data.Callback = (value *)val_data(callback);
 		}
-		return ImGui::InputText(hxs_utf8(label, nullptr), (char *)str->__s, str->length + 1, flags, InputTextCallback, &cb_user_data);
+		char *buf = (char *)(str->__s ? str->__s : "");
+		int bufSize = str->__s ? str->length + 1 : 1;
+		return ImGui::InputText(hxs_utf8(label, nullptr), buf, bufSize, flags, InputTextCallback, &cb_user_data);
 #endif
 		return false;
 	}
@@ -1233,7 +1254,9 @@ namespace lime
 		{
 			cb_user_data.Callback = (value *)val_data(callback);
 		}
-		return ImGui::InputTextMultiline(hxs_utf8(label, nullptr), (char *)str->__s, str->length + 1, ImVec2(width, height), flags, InputTextCallback, &cb_user_data);
+		char *buf = (char *)(str->__s ? str->__s : "");
+		int bufSize = str->__s ? str->length + 1 : 1;
+		return ImGui::InputTextMultiline(hxs_utf8(label, nullptr), buf, bufSize, ImVec2(width, height), flags, InputTextCallback, &cb_user_data);
 #endif
 		return false;
 	}
@@ -1250,7 +1273,9 @@ namespace lime
 		{
 			cb_user_data.Callback = (value *)val_data(callback);
 		}
-		return ImGui::InputTextWithHint(hxs_utf8(label, nullptr), hxs_utf8(hint, nullptr), (char *)str->__s, str->length + 1, flags, InputTextCallback, &cb_user_data);
+		char *buf = (char *)(str->__s ? str->__s : "");
+		int bufSize = str->__s ? str->length + 1 : 1;
+		return ImGui::InputTextWithHint(hxs_utf8(label, nullptr), hxs_utf8(hint, nullptr), buf, bufSize, flags, InputTextCallback, &cb_user_data);
 #endif
 		return false;
 	}
