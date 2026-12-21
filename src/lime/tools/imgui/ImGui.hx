@@ -1311,7 +1311,9 @@ class ImGui
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		if (str == null)
 			return false;
-		return NativeCFFI.lime_imgui_input_text(label, str.ptr, flags, callback != null ? callback.ptr : null);
+		var result = NativeCFFI.lime_imgui_input_text(label, str.ptr, flags, callback != null ? callback.ptr : null);
+		str.value = str.value;
+		return result;
 		#end
 		return false;
 	}
@@ -1322,7 +1324,9 @@ class ImGui
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		if (str == null)
 			return false;
-		return NativeCFFI.lime_imgui_input_multiline(label, str.ptr, width, height, flags, callback != null ? callback.ptr : null);
+		var result = NativeCFFI.lime_imgui_input_multiline(label, str.ptr, width, height, flags, callback != null ? callback.ptr : null);
+		str.value = str.value;
+		return result;
 		#end
 		return false;
 	}
@@ -1333,7 +1337,9 @@ class ImGui
 		#if (lime_cffi && lime_imgui && !macro && cpp && !cppia && !disable_cffi)
 		if (str == null)
 			return false;
-		return NativeCFFI.lime_imgui_input_text_with_hint(label, hint, str.ptr, flags, callback != null ? callback.ptr : null);
+		var result = NativeCFFI.lime_imgui_input_text_with_hint(label, hint, str.ptr, flags, callback != null ? callback.ptr : null);
+		str.value = str.value;
+		return result;
 		#end
 		return false;
 	}
