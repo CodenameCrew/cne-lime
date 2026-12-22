@@ -6,14 +6,21 @@ import ::APP_MAIN::;
 @:access(lime.app.Application)
 @:access(lime.system.System)
 #if (static_link || ios)
-@:cppFileCode("\nextern \"C\" int lime_register_prims ();\n::foreach ndlls::::if (registerStatics)::extern \"C\" int ::nameSafe::_register_prims ();::end::::end::")
+@:cppFileCode("\n::foreach ndlls::::if (registerStatics)::extern \"C\" int ::nameSafe::_register_prims ();::end::::end::")
+#end
+#if debug
+@:buildXml('
+<target id="haxe">
+	<flag value="/STACK:8388608"/>
+	<flag value="-Wl,--stack,8388608"/>
+</target>
+')
 #end
 class ApplicationMain
 {
 	public static function main():Void
 	{
 		#if (static_link || ios)
-		untyped __cpp__("lime_register_prims ()");
 		::foreach ndlls::::if (registerStatics)::untyped __cpp__("::nameSafe::_register_prims ()");::end::::end::
 		#end
 
