@@ -2,6 +2,7 @@ package lime._internal.backend.native;
 
 import haxe.Int64;
 
+import sys.thread.Lock;
 import sys.thread.Thread;
 import sys.thread.Mutex;
 
@@ -185,6 +186,8 @@ class NativeAudioSource
 	private static var playingAudios:Array<NativeAudioSource> = [];
 	private static var threadRunning:Bool = false;
 	private static var streamThread:Thread;
+	private static var streamThreadExit:Lock;
+	private static var exiting:Bool = false;
 	private static var streamMutex:Mutex = new Mutex();
 	private static var queueMutex:Mutex = new Mutex();
 
@@ -1189,7 +1192,7 @@ class NativeAudioSource
 		var processTicks:Int = 0;
 		var canProcess:Bool;
 
-		while (true)
+		while (!exiting)
 		{
 			queueMutex.acquire();
 
@@ -1198,6 +1201,7 @@ class NativeAudioSource
 			{
 				threadRunning = false;
 				queueMutex.release();
+				if (streamThreadExit != null) streamThreadExit.release();
 				break;
 			}
 
@@ -1356,11 +1360,20 @@ class NativeAudioSource
 			}
 		}
 
-		if (resumeThread && (!threadRunning || streamThread == null))
+		if (resumeThread && !exiting && (!threadRunning || streamThread == null))
 		{
+			if (!Application.current.onExit.has(shutdownStreamThread)) Application.current.onExit.add(shutdownStreamThread, false, -1000);
+
 			threadRunning = true;
+			streamThreadExit = new Lock();
 			streamThread = Thread.create(streamThreadRun);
 		}
+	}
+
+	static function shutdownStreamThread(_):Void
+	{
+		exiting = true;
+		if (streamThreadExit != null) streamThreadExit.wait(1.0);
 	}
 
 	// Waveform related functions
