@@ -396,14 +396,18 @@ class NativeAudioSource
 
 	public function unload():Void
 	{
+		stopTimer();
+
 		if (loaded)
 		{
 			if (streamed)
 			{
 				streamMutex.acquire();
 
+				queueMutex.acquire();
 				queuedStreamAudios.remove(this);
 				removeStream();
+				queueMutex.release();
 
 				AL.sourceStop(source);
 				AL.sourceUnqueueBuffers(source, AL.getSourcei(source, AL.BUFFERS_QUEUED));
@@ -1190,9 +1194,9 @@ class NativeAudioSource
 			queueMutex.acquire();
 
 			i = queuedStreamAudios.length;
-			a = streamAudios.length;
-			if (i == 0 && a == 0)
+			if (i == 0 && streamAudios.length == 0)
 			{
+				threadRunning = false;
 				queueMutex.release();
 				break;
 			}
@@ -1204,7 +1208,6 @@ class NativeAudioSource
 				{
 					backend.pending = false;
 					streamAudios.push(backend);
-					a++;
 				}
 			}
 
@@ -1212,13 +1215,18 @@ class NativeAudioSource
 			queueMutex.release();
 
 			streamMutex.acquire();
-			i = a;
+			i = streamAudios.length;
 
 			if (canProcess = (++processTicks == STREAM_PROCESS_TICKS)) processTicks = 0;
 			while (i-- > 0)
 			{
 				backend = streamAudios[i];
-				if (backend.pending || backend.mutex == null)
+				if (backend == null)
+				{
+					streamAudios.splice(i, 1);
+					continue;
+				}
+				else if (backend.pending || backend.mutex == null)
 				{
 					backend.removeStream();
 					continue;
@@ -1282,8 +1290,6 @@ class NativeAudioSource
 			streamMutex.release();
 			Sys.sleep(STREAM_UPDATE_DELAY);
 		}
-
-		threadRunning = false;
 	}
 
 	inline function removeStream():Void
