@@ -203,8 +203,7 @@ namespace lime
 				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #endif
-				{0, 3, 1, 0},
-				{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 2, 1, 0},
+				{0/*SDL_GL_CONTEXT_PROFILE_COMPATIBILITY*/, 2, 1, 0},
 #elif LIME_OPENGL_GLES2
 				{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
 				{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
@@ -223,7 +222,7 @@ namespace lime
 
 				applyContextFlags(contextFlags);
 
-				sdlWindow = SDL_CreateWindow(title, width, height, sdlWindowFlags);
+				sdlWindow = SDL_CreateWindow(title, width, height, sdlWindowFlags | SDL_WINDOW_HIDDEN);
 				if (!sdlWindow)
 					continue;
 
@@ -240,6 +239,11 @@ namespace lime
 				SDL_DestroyWindow(sdlWindow);
 				SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
 				sdlWindow = 0;
+			}
+
+			if (context && !(flags & WINDOW_FLAG_HIDDEN))
+			{
+				SDL_ShowWindow(sdlWindow);
 			}
 		}
 
