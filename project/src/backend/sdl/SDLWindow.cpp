@@ -103,13 +103,6 @@ namespace lime
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
 		SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
-
-#ifdef HX_WINDOWS
-		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
-#endif
-
-		// TEMPORARY? for AMD desaturated fullscreen https://github.com/CodenameCrew/CodenameEngine/issues/1252
-		SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 0);
 	}
 
 	SDLWindow::SDLWindow(Application *application, int width, int height, int flags, const char *title)
@@ -162,6 +155,8 @@ namespace lime
 
 		if (lastGLContextReq.major > 0)
 		{
+			SDL_GL_ResetAttributes();
+
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, lastGLContextReq.profile);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContextReq.major);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, lastGLContextReq.minor);
@@ -208,6 +203,7 @@ namespace lime
 				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #endif
+				{0, 3, 1, 0},
 				{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 2, 1, 0},
 #elif LIME_OPENGL_GLES2
 				{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
@@ -218,6 +214,8 @@ namespace lime
 
 			for (const GLContextRequest &contextRequest : contextRequests)
 			{
+				SDL_GL_ResetAttributes();
+
 				SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
 				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
 				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
@@ -229,8 +227,9 @@ namespace lime
 				if (!sdlWindow)
 					continue;
 
+				// this is a horrible fix
 				context = SDL_GL_CreateContext(sdlWindow);
-				if (context)
+				if (context && SDL_GL_GetProcAddress("glGenBuffers"))
 				{
 					lastGLContextReq = contextRequest;
 					// sharedContexts.push_back ({context, contextFlags, 1});
@@ -240,8 +239,7 @@ namespace lime
 
 				SDL_DestroyWindow(sdlWindow);
 				SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
-
-				SDL_GL_DestroyContext(context);
+				sdlWindow = 0;
 			}
 		}
 
@@ -268,14 +266,11 @@ namespace lime
 			OpenGLBindings::defaultRenderbuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER, 0);
 #endif
 
-			// TEMPORARY? for AMD desaturated fullscreen https://github.com/CodenameCrew/CodenameEngine/issues/1252
-			glDisable(GL_FRAMEBUFFER_SRGB);
-
-			if (!isContextShared)
+			if (!isContextShared && glGenVertexArrays && glBindVertexArray)
 			{
 				GLuint vao = 0;
 				glGenVertexArrays(1, &vao);
-				glBindVertexArray(vao);
+				if (vao != 0) glBindVertexArray(vao);
 			}
 
 #ifdef LIME_IMGUI
@@ -293,7 +288,8 @@ namespace lime
 
 				// Setup Platform/Renderer backends
 				ImGui_ImplSDL3_InitForOpenGL(sdlWindow, context);
-				ImGui_ImplOpenGL3_Init("#version 150");
+				bool hasGLSL150 = lastGLContextReq.major > 3 || (lastGLContextReq.major == 3 && lastGLContextReq.minor >= 2);
+				ImGui_ImplOpenGL3_Init(hasGLSL150 ? "#version 150" : "#version 130");
 			}
 #endif
 
