@@ -105,6 +105,33 @@ namespace lime
 		SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
 	}
 
+	SDL_WindowFlags sanitizeWindowFlags(SDL_WindowFlags flags, const GLContextRequest contextRequest)
+	{
+#ifdef LIME_OPENGL_GL
+		// Assuming that computers that only can support up to OpenGL 3.1 can't create transparent window
+		// But it's probably not true so i'll probably have to check later but for now hopefully this works
+		if (contextRequest.major < 3 || (contextRequest.major == 3 && contextRequest.minor <= 1))
+		{
+			if (flags & SDL_WINDOW_TRANSPARENT) flags &= ~SDL_WINDOW_TRANSPARENT;
+		}
+#endif
+
+		return flags;
+	}
+
+	int sanitizeContextFlags(int flags, const GLContextRequest contextRequest)
+	{
+#ifdef LIME_OPENGL_GL
+		// This too (related to comments on sanitizeWindowFlags about transparent window)
+		if (contextRequest.major < 3 || (contextRequest.major == 3 && contextRequest.minor <= 1))
+		{
+			if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) flags &= ~WINDOW_FLAG_COLOR_DEPTH_32_BIT;
+		}
+#endif
+
+		return flags;
+	}
+
 	SDLWindow::SDLWindow(Application *application, int width, int height, int flags, const char *title)
 	{
 		context = 0;
@@ -117,133 +144,116 @@ namespace lime
 
 		this->flags = flags;
 
-		int sdlWindowFlags = SDL_WINDOW_OPENGL;
+		SDL_WindowFlags sdlWindowFlags = SDL_WINDOW_OPENGL;
 
-		if (flags & WINDOW_FLAG_FULLSCREEN)
-			sdlWindowFlags |= SDL_WINDOW_FULLSCREEN;
-		if (flags & WINDOW_FLAG_RESIZABLE)
-			sdlWindowFlags |= SDL_WINDOW_RESIZABLE;
-		if (flags & WINDOW_FLAG_TRANSPARENT)
-			sdlWindowFlags |= SDL_WINDOW_TRANSPARENT;
-		if (flags & WINDOW_FLAG_BORDERLESS)
-			sdlWindowFlags |= SDL_WINDOW_BORDERLESS;
-		if (flags & WINDOW_FLAG_ALLOW_HIGHDPI)
-			sdlWindowFlags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-		if (flags & WINDOW_FLAG_HIDDEN)
-			sdlWindowFlags |= SDL_WINDOW_HIDDEN;
-		if (flags & WINDOW_FLAG_MINIMIZED)
-			sdlWindowFlags |= SDL_WINDOW_MINIMIZED;
-		if (flags & WINDOW_FLAG_MAXIMIZED)
-			sdlWindowFlags |= SDL_WINDOW_MAXIMIZED;
-		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP)
-			sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
+#ifdef LIME_OPENGL_GL
+		// So users can just run the app with set LIME_NO_WINDOW_TRANSPARENT=true to run without per-pixel transparency
+		bool transparentAllowed = !SDL_GetHintBoolean("LIME_NO_WINDOW_TRANSPARENT", false);
+#endif
 
-		// oh my go bruh
+		if (flags & WINDOW_FLAG_FULLSCREEN) sdlWindowFlags |= SDL_WINDOW_FULLSCREEN;
+		if (flags & WINDOW_FLAG_RESIZABLE) sdlWindowFlags |= SDL_WINDOW_RESIZABLE;
+		if (flags & WINDOW_FLAG_BORDERLESS) sdlWindowFlags |= SDL_WINDOW_BORDERLESS;
+		if (flags & WINDOW_FLAG_ALLOW_HIGHDPI) sdlWindowFlags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+		if (flags & WINDOW_FLAG_HIDDEN) sdlWindowFlags |= SDL_WINDOW_HIDDEN;
+		if (flags & WINDOW_FLAG_MINIMIZED) sdlWindowFlags |= SDL_WINDOW_MINIMIZED;
+		if (flags & WINDOW_FLAG_MAXIMIZED) sdlWindowFlags |= SDL_WINDOW_MAXIMIZED;
+		if (flags & WINDOW_FLAG_ALWAYS_ON_TOP) sdlWindowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
+#ifdef LIME_OPENGL_GL
+		if (flags & WINDOW_FLAG_TRANSPARENT && transparentAllowed) sdlWindowFlags |= SDL_WINDOW_TRANSPARENT;
+#endif
+
 		int contextFlags = 0;
-		if (flags & WINDOW_FLAG_DEPTH_BUFFER)
-			contextFlags |= WINDOW_FLAG_DEPTH_BUFFER;
-		if (flags & WINDOW_FLAG_STENCIL_BUFFER)
-			contextFlags |= WINDOW_FLAG_STENCIL_BUFFER;
-		if (flags & WINDOW_FLAG_HW_AA_HIRES)
-			contextFlags |= WINDOW_FLAG_HW_AA_HIRES;
-		if (flags & WINDOW_FLAG_HW_AA)
-			contextFlags |= WINDOW_FLAG_HW_AA;
-		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT)
-			contextFlags |= WINDOW_FLAG_COLOR_DEPTH_32_BIT;
+		if (flags & WINDOW_FLAG_DEPTH_BUFFER) contextFlags |= WINDOW_FLAG_DEPTH_BUFFER;
+		if (flags & WINDOW_FLAG_STENCIL_BUFFER) contextFlags |= WINDOW_FLAG_STENCIL_BUFFER;
+		if (flags & WINDOW_FLAG_HW_AA_HIRES) contextFlags |= WINDOW_FLAG_HW_AA_HIRES;
+		if (flags & WINDOW_FLAG_HW_AA) contextFlags |= WINDOW_FLAG_HW_AA;
+#ifdef LIME_OPENGL_GL
+		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT && transparentAllowed) contextFlags |= WINDOW_FLAG_COLOR_DEPTH_32_BIT;
+#endif
 
 		bool isContextShared = false;
 
-		if (lastGLContextReq.major > 0)
+		auto createGLContext = [&](const SDL_WindowFlags sdlWindowFlags, const int contextFlags, const GLContextRequest &contextRequest) -> bool
 		{
 			SDL_GL_ResetAttributes();
 
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, lastGLContextReq.profile);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, lastGLContextReq.major);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, lastGLContextReq.minor);
-			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, lastGLContextReq.flags);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
+			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
 
-			/*for (auto &sharedContext : sharedContexts) {
+			applyContextFlags(sanitizeContextFlags(contextFlags, contextRequest));
 
-				if (contextFlags == sharedContext.flags) {
+			sdlWindow = SDL_CreateWindow(title, width, height, sanitizeWindowFlags(sdlWindowFlags, contextRequest) | SDL_WINDOW_HIDDEN);
+			if (!sdlWindow) return false;
 
-					isContextShared = true;
-					sharedContext.uses++;
-					context = sharedContext.context;
-					applyContextFlags (contextFlags);
-					sdlWindow = SDL_CreateWindow (title, width, height, sdlWindowFlags);
-
-					break;
-
-				}
-
-			}*/
-
-			if (!context)
+			context = SDL_GL_CreateContext(sdlWindow);
+			if (context)
 			{
-				applyContextFlags(contextFlags);
-				sdlWindow = SDL_CreateWindow(title, width, height, sdlWindowFlags);
-
-				if (sdlWindow)
+				// this is a horrible fix
+				if (SDL_GL_GetProcAddress("glGenBuffers"))
 				{
-					context = SDL_GL_CreateContext(sdlWindow);
-					// if (context) sharedContexts.push_back ({context, contextFlags, 1});
+					lastGLContextReq = contextRequest;
+
+					if (!(sdlWindowFlags & SDL_WINDOW_HIDDEN))
+						SDL_ShowWindow(sdlWindow);
+
+					return true;
 				}
+
+				SDL_GL_DestroyContext(context);
+				context = 0;
 			}
+
+			SDL_DestroyWindow(sdlWindow);
+			SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
+			sdlWindow = 0;
+
+			return false;
+		};
+
+		if (lastGLContextReq.major > 0)
+		{
+			createGLContext(sdlWindowFlags, contextFlags, lastGLContextReq);
 		}
 		else
 		{
-			static const GLContextRequest contextRequests[] = {
+			const char *forcedGLVersion = SDL_GetHint("LIME_GL_VERSION");
+			int major, minor;
+
+			if (forcedGLVersion && SDL_sscanf(forcedGLVersion, "%d.%d", &major, &minor) == 2)
+			{
+				bool useCore = (major > 3 || (major == 3 && minor >= 2));
+				createGLContext(sdlWindowFlags, contextFlags,
+					{useCore ? SDL_GL_CONTEXT_PROFILE_CORE : 0, major, minor, useCore ? SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG : 0});
+			}
+			else
+			{
+				static const GLContextRequest contextRequests[] = {
 
 #ifdef LIME_OPENGL_GL
 #ifdef HX_MACOS
-				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 2, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+					{SDL_GL_CONTEXT_PROFILE_CORE, 3, 2, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #else
-				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-				{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
-				{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+					{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #endif
-				{0/*SDL_GL_CONTEXT_PROFILE_COMPATIBILITY*/, 2, 1, 0},
+					{0/*SDL_GL_CONTEXT_PROFILE_COMPATIBILITY*/, 2, 1, 0},
 #elif LIME_OPENGL_GLES2
-				{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
-				{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
+					{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
+					{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
 #endif
 
-			};
+				};
 
-			for (const GLContextRequest &contextRequest : contextRequests)
-			{
-				SDL_GL_ResetAttributes();
-
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
-				SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
-
-				applyContextFlags(contextFlags);
-
-				sdlWindow = SDL_CreateWindow(title, width, height, sdlWindowFlags | SDL_WINDOW_HIDDEN);
-				if (!sdlWindow)
-					continue;
-
-				// this is a horrible fix
-				context = SDL_GL_CreateContext(sdlWindow);
-				if (context && SDL_GL_GetProcAddress("glGenBuffers"))
+				for (const GLContextRequest &contextRequest : contextRequests)
 				{
-					lastGLContextReq = contextRequest;
-					// sharedContexts.push_back ({context, contextFlags, 1});
-
-					break;
+					if (createGLContext(sdlWindowFlags, contextFlags, contextRequest))
+						break;
 				}
-
-				SDL_DestroyWindow(sdlWindow);
-				SDL_FlushEvents(SDL_EVENT_WINDOW_FIRST, SDL_EVENT_WINDOW_LAST);
-				sdlWindow = 0;
-			}
-
-			if (context && !(flags & WINDOW_FLAG_HIDDEN))
-			{
-				SDL_ShowWindow(sdlWindow);
 			}
 		}
 
