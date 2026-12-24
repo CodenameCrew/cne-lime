@@ -525,7 +525,7 @@ class AudioManager
 	}
 
 	#if lime_openal
-	@:noCompletion private static function get___disconnectExtSupported():Bool
+	@:noCompletion private static function get___disconnectExtSupported():Null<Bool>
 	{
 		#if !lime_doc_gen
 		if (__disconnectExtSupported == null)
@@ -542,7 +542,7 @@ class AudioManager
 		return __disconnectExtSupported;
 	}
 
-	@:noCompletion private static function get___deviceClockSupported():Bool
+	@:noCompletion private static function get___deviceClockSupported():Null<Bool>
 	{
 		#if !lime_doc_gen
 		if (__deviceClockSupported == null)
