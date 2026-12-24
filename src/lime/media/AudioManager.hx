@@ -79,10 +79,11 @@ class AudioManager
 	@:noCompletion private static var __muted:Bool = false;
 	@:noCompletion private static var __gain:Float = 1;
 	#if lime_openal
+	@:noCompletion private static var __disconnectExtSupported(get, null):Null<Bool>;
+	@:noCompletion private static var __deviceClockSupported(get, null):Null<Bool>;
+
 	@:noCompletion private static var __effectExtSupported:Bool;
 	@:noCompletion private static var __captureExtSupported:Bool;
-	@:noCompletion private static var __disconnectExtSupported:Bool;
-	@:noCompletion private static var __deviceClockSupported:Bool;
 	@:noCompletion private static var __reopenDeviceSupported:Bool;
 	@:noCompletion private static var __systemEventsSupported:Bool;
 	@:noCompletion private static var __enumerateAllSupported:Bool;
@@ -523,6 +524,42 @@ class AudioManager
 		return value;
 	}
 
+	#if lime_openal
+	@:noCompletion private static function get___disconnectExtSupported():Bool
+	{
+		#if !lime_doc_gen
+		if (__disconnectExtSupported == null)
+		{
+			var currentContext = ALC.getCurrentContext();
+			if (currentContext == null) return false;
+
+			var device = ALC.getContextsDevice(currentContext);
+			if (device == null) return false;
+
+			__disconnectExtSupported = ALC.isExtensionPresent(device, 'ALC_EXT_disconnect');
+		}
+		#end
+		return __disconnectExtSupported;
+	}
+
+	@:noCompletion private static function get___deviceClockSupported():Bool
+	{
+		#if !lime_doc_gen
+		if (__deviceClockSupported == null)
+		{
+			var currentContext = ALC.getCurrentContext();
+			if (currentContext == null) return false;
+
+			var device = ALC.getContextsDevice(currentContext);
+			if (device == null) return false;
+
+			__deviceClockSupported = ALC.isExtensionPresent(device, 'ALC_SOFT_device_clock');
+		}
+		#end
+		return __deviceClockSupported;
+	}
+	#end
+
 	#if (lime_openal && !lime_doc_gen)
 	// device is null... and its actually intended cuz its tied to the device its being used rn.
 	// why
@@ -581,10 +618,11 @@ class AudioManager
 		if (device == null)
 			return;
 
+		__disconnectExtSupported = null;
+		__deviceClockSupported = null;
+
 		__effectExtSupported = ALC.isExtensionPresent(null, "ALC_EXT_EFX");
 		__captureExtSupported = ALC.isExtensionPresent(null, 'ALC_EXT_CAPTURE');
-		__disconnectExtSupported = ALC.isExtensionPresent(null, 'ALC_EXT_disconnect');
-		__deviceClockSupported = ALC.isExtensionPresent(null, 'ALC_SOFT_device_clock');
 		__reopenDeviceSupported = ALC.isExtensionPresent(null, 'ALC_SOFT_reopen_device');
 		__systemEventsSupported = ALC.isExtensionPresent(null, 'ALC_SOFT_system_events');
 		__enumerateAllSupported = ALC.isExtensionPresent(null, 'ALC_ENUMERATE_ALL_EXT');
