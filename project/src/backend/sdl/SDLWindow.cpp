@@ -86,19 +86,10 @@ namespace lime
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0);
 		}
 
-		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT)
-		{
-			SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
-			SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
-			SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
-			SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
-		}
-		else
-		{
-			SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 5);
-			SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 6);
-			SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 5);
-		}
+		SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
+		SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
+		SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
+		SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) ? 8 : 0);
 
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
@@ -627,13 +618,13 @@ namespace lime
 
 		switch (mode->format)
 		{
-			case SDL_PIXELFORMAT_ARGB32:
+			case SDL_PIXELFORMAT_ARGB8888:
 
 				displayMode->pixelFormat = ARGB32;
 				break;
 
-			case SDL_PIXELFORMAT_BGRA32:
-			case SDL_PIXELFORMAT_BGRX32:
+			case SDL_PIXELFORMAT_BGRA8888:
+			case SDL_PIXELFORMAT_BGRX8888:
 
 				displayMode->pixelFormat = BGRA32;
 				break;
