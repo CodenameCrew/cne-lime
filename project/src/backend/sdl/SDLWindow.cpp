@@ -80,18 +80,11 @@ namespace lime
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, true);
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 2);
 		}
-		else
-		{
-			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0);
-			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0);
-		}
 
 		SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) ? 8 : 0);
-
-		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
 		SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
 	}
@@ -169,12 +162,12 @@ namespace lime
 		{
 			SDL_GL_ResetAttributes();
 
+			applyContextFlags(sanitizeContextFlags(contextFlags, contextRequest));
+
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
-
-			applyContextFlags(sanitizeContextFlags(contextFlags, contextRequest));
 
 			sdlWindow = SDL_CreateWindow(title, width, height, sanitizeWindowFlags(sdlWindowFlags, contextRequest) | SDL_WINDOW_HIDDEN);
 			if (!sdlWindow) return false;
@@ -228,7 +221,7 @@ namespace lime
 					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 					{SDL_GL_CONTEXT_PROFILE_CORE, 3, 2, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #else
-					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
+					//{SDL_GL_CONTEXT_PROFILE_CORE, 4, 6, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 					{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #endif
