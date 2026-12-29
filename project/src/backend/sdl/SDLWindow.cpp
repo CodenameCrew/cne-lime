@@ -46,15 +46,15 @@ namespace lime
 		{
 			case ARGB32:
 
-				return SDL_PIXELFORMAT_ARGB32;
+				return SDL_PIXELFORMAT_ARGB8888;
 
 			case BGRA32:
 
-				return SDL_PIXELFORMAT_BGRA32;
+				return SDL_PIXELFORMAT_BGRA8888;
 
 			default:
 
-				return SDL_PIXELFORMAT_RGBA32;
+				return SDL_PIXELFORMAT_RGBA8888;
 		}
 	}
 
