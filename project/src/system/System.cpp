@@ -207,6 +207,14 @@ namespace lime
 				break;
 			}
 
+			case APPLICATION_EXTERNAL_STORAGE:
+			{
+#ifdef ANDROID
+				result = SDL_GetAndroidExternalStoragePath();
+				break;
+#endif
+			}
+
 			case DESKTOP:
 			{
 				result = SDL_strdup(SDL_GetUserFolder(SDL_FOLDER_DESKTOP));
@@ -222,6 +230,12 @@ namespace lime
 			case USER:
 			{
 				result = SDL_strdup(SDL_GetUserFolder(SDL_FOLDER_HOME));
+				break;
+			}
+
+			case CACHE:
+			{
+				result = SDL_GetCachePath(company, title);
 				break;
 			}
 		}
