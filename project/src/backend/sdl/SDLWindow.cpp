@@ -40,21 +40,21 @@ namespace lime
 	// static std::vector<SharedGLContext> sharedContexts;
 	static bool firstWindow = true;
 
-	SDL_PixelFormat getSDLPixelFormat(PixelFormat pixelFormat)
+	SDL_PixelFormat getSDLPixelFormat(PixelFormat pixelFormat, bool bigEndian)
 	{
 		switch (pixelFormat)
 		{
 			case ARGB32:
 
-				return SDL_PIXELFORMAT_ARGB8888;
+				return bigEndian ? SDL_PIXELFORMAT_ARGB8888 : SDL_PIXELFORMAT_BGRA8888;
 
 			case BGRA32:
 
-				return SDL_PIXELFORMAT_BGRA8888;
+				return bigEndian ? SDL_PIXELFORMAT_BGRA8888 : SDL_PIXELFORMAT_ARGB8888;
 
 			default:
 
-				return SDL_PIXELFORMAT_RGBA8888;
+				return bigEndian ? SDL_PIXELFORMAT_RGBA8888 : SDL_PIXELFORMAT_ABGR8888;
 		}
 	}
 
@@ -769,7 +769,7 @@ namespace lime
 
 	void SDLWindow::SetDisplayMode(DisplayMode *displayMode)
 	{
-		SDL_PixelFormat pixelFormat = getSDLPixelFormat(displayMode->pixelFormat);
+		SDL_PixelFormat pixelFormat = getSDLPixelFormat(displayMode->pixelFormat, true);
 
 		SDL_DisplayMode mode = {static_cast<SDL_DisplayID>(GetDisplay()), pixelFormat, displayMode->width, displayMode->height, (float)(SDL_GetDesktopDisplayMode(1)->pixel_density), (float)(displayMode->refreshRate), 0, 0};
 
@@ -804,7 +804,7 @@ namespace lime
 		{
 			ImageBuffer *imageBuffer = imageBuffers[i];
 
-			SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, getSDLPixelFormat(imageBuffer->format),
+			SDL_Surface *surface = SDL_CreateSurfaceFrom(imageBuffer->width, imageBuffer->height, getSDLPixelFormat(imageBuffer->format, false),
 				imageBuffer->data->buffer->b, imageBuffer->Stride());
 
 			if (surface)
