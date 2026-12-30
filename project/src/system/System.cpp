@@ -154,7 +154,7 @@ namespace lime
 
 	char *System::GetPlatformName()
 	{
-		return NULL;
+		return (char *)SDL_GetPlatform();
 	}
 
 	char *System::GetPlatformVersion()
