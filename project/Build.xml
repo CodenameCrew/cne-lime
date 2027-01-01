@@ -468,6 +468,7 @@
 				<lib name="-lpthread" />
 				<lib name="-lrt" />
 				<lib name='-ludev' />
+				<lib name="-lGL" unless="rpi" />
 
 				<section if="LIME_HASHLINK">
 
