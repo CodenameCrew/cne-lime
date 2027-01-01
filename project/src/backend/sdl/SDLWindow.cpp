@@ -870,6 +870,12 @@ namespace lime
 
 	void SDLWindow::SetDisplayMode(DisplayMode *displayMode)
 	{
+		if (!displayMode)
+		{
+			SDL_SetWindowFullscreenMode(sdlWindow, NULL);
+			return;
+		}
+
 		SDL_PixelFormat pixelFormat = getSDLPixelFormat(displayMode->pixelFormat, true);
 
 		SDL_DisplayMode mode = {static_cast<SDL_DisplayID>(GetDisplay()), pixelFormat, displayMode->width, displayMode->height, (float)(SDL_GetDesktopDisplayMode(1)->pixel_density), (float)(displayMode->refreshRate), 0, 0};
