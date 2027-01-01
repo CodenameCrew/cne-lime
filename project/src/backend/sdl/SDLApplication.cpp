@@ -12,6 +12,7 @@
 
 #ifdef LIME_IMGUI
 #include "imgui.h"
+#include "imgui_impl_opengl2.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
 #endif
@@ -28,9 +29,15 @@ namespace lime
 	}
 
 #if LIME_IMGUI
+	extern bool imguiUseOpenGL2;
+
 	inline void imguiNewFrame()
 	{
-		ImGui_ImplOpenGL3_NewFrame();
+		if (!ImGui::GetCurrentContext()) return;
+
+		if (imguiUseOpenGL2) ImGui_ImplOpenGL2_NewFrame();
+		else ImGui_ImplOpenGL3_NewFrame();
+
 		ImGuiIO &io = ImGui::GetIO();
 		(void)io;
 		if (SDLWindow::currentCursor == HIDDEN && !io.WantCaptureMouse)
@@ -40,8 +47,11 @@ namespace lime
 		ImGui_ImplSDL3_NewFrame();
 		ImGui::NewFrame();
 	}
+
 	inline void imguiRender()
 	{
+		if (!ImGui::GetCurrentContext()) return;
+
 		ImGui::Render();
 		{
 			ImGuiIO &io = ImGui::GetIO();
@@ -517,11 +527,14 @@ namespace lime
 	void SDLApplication::ProcessKeyEvent(SDL_Event *event)
 	{
 #ifdef LIME_IMGUI
-		ImGuiIO &io = ImGui::GetIO();
-		(void)io;
-		if (io.WantCaptureKeyboard)
+		if (ImGui::GetCurrentContext())
 		{
-			return;
+			ImGuiIO &io = ImGui::GetIO();
+			(void)io;
+			if (io.WantCaptureKeyboard)
+			{
+				return;
+			}
 		}
 #endif
 
@@ -575,11 +588,14 @@ namespace lime
 	void SDLApplication::ProcessMouseEvent(SDL_Event *event)
 	{
 #ifdef LIME_IMGUI
-		ImGuiIO &io = ImGui::GetIO();
-		(void)io;
-		if (io.WantCaptureMouse)
+		if (ImGui::GetCurrentContext())
 		{
-			return;
+			ImGuiIO &io = ImGui::GetIO();
+			(void)io;
+			if (io.WantCaptureMouse)
+			{
+				return;
+			}
 		}
 #endif
 
@@ -860,7 +876,7 @@ namespace lime
 		while (SDL_PollEvent(&event))
 		{
 #ifdef LIME_IMGUI
-			ImGui_ImplSDL3_ProcessEvent(&event);
+			if (ImGui::GetCurrentContext()) ImGui_ImplSDL3_ProcessEvent(&event);
 #endif
 
 			HandleEvent(&event);

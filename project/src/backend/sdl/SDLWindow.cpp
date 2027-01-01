@@ -10,6 +10,7 @@
 
 #ifdef LIME_IMGUI
 #include "imgui.h"
+#include "imgui_impl_opengl2.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_internal.h"
@@ -39,6 +40,52 @@ namespace lime
 	static GLContextRequest lastGLContextReq;
 	// static std::vector<SharedGLContext> sharedContexts;
 	static bool firstWindow = true;
+
+#ifdef LIME_IMGUI
+	bool imguiUseOpenGL2 = false;
+
+	static void imguiRenderDrawData()
+	{
+		if (imguiUseOpenGL2)
+		{
+			// The OpenGL2 backend does not unbind shaders or buffers itself
+			GLint program = 0, vao = 0, arrayBuffer = 0, elementBuffer = 0, activeTexture = 0;
+
+			if (glBindVertexArray)
+			{
+				glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+				glBindVertexArray(0);
+			}
+			if (glBindBuffer)
+			{
+				glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &arrayBuffer);
+				glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &elementBuffer);
+				glBindBuffer(GL_ARRAY_BUFFER, 0);
+				glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+			}
+			if (glUseProgram)
+			{
+				glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+				glUseProgram(0);
+			}
+			if (glActiveTexture)
+			{
+				glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
+				glActiveTexture(GL_TEXTURE0);
+			}
+
+			ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+
+			if (glActiveTexture) glActiveTexture(activeTexture);
+			if (glUseProgram) glUseProgram(program);
+			if (glBindBuffer) glBindBuffer(GL_ARRAY_BUFFER, arrayBuffer);
+			if (glBindVertexArray) glBindVertexArray(vao);
+			if (glBindBuffer) glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, elementBuffer);
+		}
+		else
+			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+	}
+#endif
 
 	SDL_PixelFormat getSDLPixelFormat(PixelFormat pixelFormat, bool bigEndian)
 	{
@@ -86,15 +133,17 @@ namespace lime
 		SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
 		SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) ? 8 : 0);
 
-		SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, firstWindow ? 0 : 1);
+		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+
+		if (!firstWindow) SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
 	}
 
 	SDL_WindowFlags sanitizeWindowFlags(SDL_WindowFlags flags, const GLContextRequest contextRequest)
 	{
 #ifdef LIME_OPENGL_GL
-		// Assuming that computers that only can support up to OpenGL 3.1 can't create transparent window
+		// Assuming that computers that only can support up to OpenGL 2.1? can't create transparent window
 		// But it's probably not true so i'll probably have to check later but for now hopefully this works
-		if (contextRequest.major < 3 || (contextRequest.major == 3 && contextRequest.minor <= 1))
+		if (contextRequest.major < 3)
 		{
 			if (flags & SDL_WINDOW_TRANSPARENT) flags &= ~SDL_WINDOW_TRANSPARENT;
 		}
@@ -103,15 +152,21 @@ namespace lime
 		return flags;
 	}
 
-	int sanitizeContextFlags(int flags, const GLContextRequest contextRequest)
+	int sanitizeContextFlags(int flags, const GLContextRequest contextRequest, bool multiSamplesAllowed)
 	{
 #ifdef LIME_OPENGL_GL
 		// This too (related to comments on sanitizeWindowFlags about transparent window)
-		if (contextRequest.major < 3 || (contextRequest.major == 3 && contextRequest.minor <= 1))
+		if (contextRequest.major < 3)
 		{
 			if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT) flags &= ~WINDOW_FLAG_COLOR_DEPTH_32_BIT;
 		}
 #endif
+
+		if (!multiSamplesAllowed)
+		{
+			if (flags & WINDOW_FLAG_HW_AA_HIRES) flags &= ~WINDOW_FLAG_HW_AA_HIRES;
+			if (flags & WINDOW_FLAG_HW_AA) flags &= ~WINDOW_FLAG_HW_AA;
+		}
 
 		return flags;
 	}
@@ -156,29 +211,60 @@ namespace lime
 		if (flags & WINDOW_FLAG_COLOR_DEPTH_32_BIT && transparentAllowed) contextFlags |= WINDOW_FLAG_COLOR_DEPTH_32_BIT;
 #endif
 
+		SDL_PropertiesID props = SDL_CreateProperties();
+		
+		if (title && (*title))
+		{
+			SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, title);
+		}
+
+		SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, width);
+		SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, height);
+
 		bool isContextShared = false;
 
 		auto createGLContext = [&](const SDL_WindowFlags sdlWindowFlags, const int contextFlags, const GLContextRequest &contextRequest) -> bool
 		{
 			SDL_GL_ResetAttributes();
 
-			applyContextFlags(sanitizeContextFlags(contextFlags, contextRequest));
+			applyContextFlags(sanitizeContextFlags(contextFlags, contextRequest, true));
 
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, contextRequest.profile);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, contextRequest.major);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, contextRequest.minor);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, contextRequest.flags);
+			SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, contextRequest.major > 1 || contextRequest.minor > 1); // Assume 1.1 is just requesting GDI Generic Driver
 
-			sdlWindow = SDL_CreateWindow(title, width, height, sanitizeWindowFlags(sdlWindowFlags, contextRequest) | SDL_WINDOW_HIDDEN);
+			SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER, sanitizeWindowFlags(sdlWindowFlags, contextRequest) | SDL_WINDOW_HIDDEN);
+
+			sdlWindow = SDL_CreateWindowWithProperties(props);
 			if (!sdlWindow) return false;
 
 			context = SDL_GL_CreateContext(sdlWindow);
 			if (context)
 			{
-				// this is a horrible fix
-				if (SDL_GL_GetProcAddress("glGenBuffers"))
+				GLContextRequest _contextRequest = contextRequest;
+
+				PFNGLGETSTRINGPROC glGetStringFunc = (PFNGLGETSTRINGPROC)SDL_GL_GetProcAddress("glGetString");
+
+				if (glGetStringFunc)
 				{
-					lastGLContextReq = contextRequest;
+					const char *version = (const char *)glGetStringFunc(GL_VERSION);
+					int major = 0, minor = 0;
+
+					// Apparently some drivers can just have really old gl version be accepted as 4.1, thats just awesome...
+					if (version && SDL_sscanf(version, "%d.%d", &major, &minor) == 2
+						&& (major != _contextRequest.major || minor != _contextRequest.minor))
+					{
+						if (major < 3 || (major == 3 && minor < 2)) _contextRequest.profile = 0;
+						_contextRequest.major = major;
+						_contextRequest.minor = minor;
+					}
+				}
+
+				if (glGetStringFunc || _contextRequest.major < 3)
+				{
+					lastGLContextReq = _contextRequest;
 
 					if (!(sdlWindowFlags & SDL_WINDOW_HIDDEN))
 						SDL_ShowWindow(sdlWindow);
@@ -225,7 +311,8 @@ namespace lime
 					{SDL_GL_CONTEXT_PROFILE_CORE, 4, 1, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 					{SDL_GL_CONTEXT_PROFILE_CORE, 3, 3, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG},
 #endif
-					{0/*SDL_GL_CONTEXT_PROFILE_COMPATIBILITY*/, 2, 1, 0},
+					{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 2, 1, 0},
+					//{SDL_GL_CONTEXT_PROFILE_COMPATIBILITY, 1, 1, 0},
 #elif LIME_OPENGL_GLES2
 					{SDL_GL_CONTEXT_PROFILE_ES, 3, 0, 0},
 					{SDL_GL_CONTEXT_PROFILE_ES, 2, 0, 0},
@@ -241,12 +328,14 @@ namespace lime
 			}
 		}
 
+		SDL_DestroyProperties(props);
+
 		if (!sdlWindow)
 		{
 #if defined(IPHONE)
 			printf("Could not create SDL Window: %s\n", SDL_GetError());
 #else
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Could not create SDL Window", SDL_GetError(), NULL);
+			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Could not create SDL Window, potentially missing OpenGL 2.0+ compatible driver", SDL_GetError(), NULL);
 #endif
 
 			return;
@@ -264,7 +353,9 @@ namespace lime
 			OpenGLBindings::defaultRenderbuffer = (int)SDL_GetNumberProperty(props, SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER, 0);
 #endif
 
-			if (!isContextShared && glGenVertexArrays && glBindVertexArray)
+			if (!isContextShared && lastGLContextReq.profile != SDL_GL_CONTEXT_PROFILE_COMPATIBILITY
+				&& (lastGLContextReq.major > 3 || (lastGLContextReq.major == 3 && lastGLContextReq.minor >= 2))
+				&& glGenVertexArrays && glBindVertexArray)
 			{
 				GLuint vao = 0;
 				glGenVertexArrays(1, &vao);
@@ -284,10 +375,18 @@ namespace lime
 				io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 				io.ConfigErrorRecoveryEnableAssert = false;
 
-				// Setup Platform/Renderer backends
 				ImGui_ImplSDL3_InitForOpenGL(sdlWindow, context);
-				bool hasGLSL150 = lastGLContextReq.major > 3 || (lastGLContextReq.major == 3 && lastGLContextReq.minor >= 2);
-				ImGui_ImplOpenGL3_Init(hasGLSL150 ? "#version 150" : "#version 130");
+
+				if (lastGLContextReq.major <= 2)
+				{
+					imguiUseOpenGL2 = true;
+					ImGui_ImplOpenGL2_Init();
+				}
+				else
+				{
+					bool hasGLSL150 = lastGLContextReq.major > 3 || (lastGLContextReq.major == 3 && lastGLContextReq.minor >= 2);
+					ImGui_ImplOpenGL3_Init(hasGLSL150 ? "#version 150" : "#version 130");
+				}
 			}
 #endif
 
@@ -349,7 +448,9 @@ namespace lime
 #if LIME_IMGUI
 		if (isPrimaryImGuiWindow)
 		{
-			ImGui_ImplOpenGL3_Shutdown();
+			if (imguiUseOpenGL2) ImGui_ImplOpenGL2_Shutdown();
+			else ImGui_ImplOpenGL3_Shutdown();
+
 			ImGui_ImplSDL3_Shutdown();
 			ImGui::DestroyContext();
 		}
@@ -519,7 +620,7 @@ namespace lime
 				if (ImGui::GetCurrentContext()->WithinFrameScope)
 				{
 					ImGui::Render();
-					ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+					imguiRenderDrawData();
 				}
 			}
 #endif

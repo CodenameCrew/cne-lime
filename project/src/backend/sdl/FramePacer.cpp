@@ -74,6 +74,25 @@ namespace lime
 	// fullscreen only: present phase in percent of one refresh (env LIME_PRESENT_PHASE_PCT)
 	static const Uint64 PRESENT_PHASE_PCT_DEFAULT = 5;
 	static const Uint64 STAT_WINDOW_NS = 10000000000ULL;
+	// longest the destructor waits for each worker thread before abandoning it
+	static const DWORD THREAD_EXIT_TIMEOUT_MS = 500;
+
+	// join() with a time limit: a thread stuck in a driver call (or blocked on the
+	// loader lock) must not hang the exit. false means it was detached and still runs
+	static bool StopThread(std::thread *thread, DWORD timeoutMs)
+	{
+		if (!thread || !thread->joinable())
+			return true;
+
+		if (WaitForSingleObject((HANDLE)thread->native_handle(), timeoutMs) == WAIT_OBJECT_0)
+		{
+			thread->join();
+			return true;
+		}
+
+		thread->detach();
+		return false;
+	}
 
 	struct FramePacerImpl
 	{
@@ -171,6 +190,7 @@ namespace lime
 		GLuint gpuQueries[3];
 		bool gpuQueryInit;
 		bool gpuQueryActive;
+		bool gpuTimerSupported;
 		int gpuQueryIndex;
 		int gpuSamples;
 		double gpuBody;
@@ -320,6 +340,7 @@ namespace lime
 			beamEndValid = false;
 			gpuQueryInit = false;
 			gpuQueryActive = false;
+			gpuTimerSupported = false;
 			gpuQueryIndex = 0;
 			gpuSamples = 0;
 			gpuBody = 0.0;
@@ -696,6 +717,9 @@ namespace lime
 
 				NTSTATUS status = waitVBlank(&wait);
 
+				if (!running)
+					break;
+
 				if (status < 0)
 				{
 					if (++failStreak >= 8)
@@ -933,42 +957,44 @@ namespace lime
 			memset(&ctx, 0, sizeof(ctx));
 			ctx.ContextFlags = CONTEXT_CONTROL;
 
-			if (GetThreadContext(mainThread, &ctx))
+			BOOL sampled = GetThreadContext(mainThread, &ctx);
+
+			ResumeThread(mainThread);
+
+			if (!sampled)
+				return;
+
+			MEMORY_BASIC_INFORMATION mbi;
+
+			if (VirtualQuery((LPCVOID)ctx.Rip, &mbi, sizeof(mbi)) && mbi.AllocationBase)
 			{
-				MEMORY_BASIC_INFORMATION mbi;
+				wchar_t path[MAX_PATH];
 
-				if (VirtualQuery((LPCVOID)ctx.Rip, &mbi, sizeof(mbi)) && mbi.AllocationBase)
+				if (GetModuleFileNameW((HMODULE)mbi.AllocationBase, path, MAX_PATH))
 				{
-					wchar_t path[MAX_PATH];
+					const wchar_t *name = path;
+					const wchar_t *slash = nullptr;
 
-					if (GetModuleFileNameW((HMODULE)mbi.AllocationBase, path, MAX_PATH))
+					for (const wchar_t *c = path; *c; c++)
 					{
-						const wchar_t *name = path;
-						const wchar_t *slash = nullptr;
+						if (*c == L'\\')
+							slash = c;
+					}
 
-						for (const wchar_t *c = path; *c; c++)
-						{
-							if (*c == L'\\')
-								slash = c;
-						}
+					if (slash)
+						name = slash + 1;
 
-						if (slash)
-							name = slash + 1;
+					char narrow[128];
 
-						char narrow[128];
+					if (WideCharToMultiByte(CP_UTF8, 0, name, -1, narrow, sizeof(narrow), nullptr, nullptr))
+					{
+						char buf[192];
 
-						if (WideCharToMultiByte(CP_UTF8, 0, name, -1, narrow, sizeof(narrow), nullptr, nullptr))
-						{
-							char buf[192];
-
-							snprintf(buf, sizeof(buf), "[FramePacer] main thread blocked in %s+0x%llx (phase=%d)\n", narrow, (unsigned long long)(ctx.Rip - (DWORD64)mbi.AllocationBase), stallPhase.load());
-							GateLogRaw(buf);
-						}
+						snprintf(buf, sizeof(buf), "[FramePacer] main thread blocked in %s+0x%llx (phase=%d)\n", narrow, (unsigned long long)(ctx.Rip - (DWORD64)mbi.AllocationBase), stallPhase.load());
+						GateLogRaw(buf);
 					}
 				}
 			}
-
-			ResumeThread(mainThread);
 		}
 
 		void LogStall(const char *event, Uint64 value)
@@ -1257,6 +1283,9 @@ namespace lime
 				gpuQueries[0] = 0;
 				gpuQueries[1] = 0;
 				gpuQueries[2] = 0;
+
+				// old drivers lack timer queries, and their entry points can be null
+				gpuTimerSupported = ctx && (SDL_GL_ExtensionSupported("GL_ARB_timer_query") || SDL_GL_ExtensionSupported("GL_EXT_timer_query") || SDL_GL_ExtensionSupported("GL_EXT_disjoint_timer_query")) && glGenQueries && glBeginQuery && glEndQuery && glGetQueryObjectuiv;
 			}
 
 			return ctx != nullptr;
@@ -1336,7 +1365,7 @@ namespace lime
 
 		void BeginGpuQuery()
 		{
-			if (!GLReady())
+			if (!GLReady() || !gpuTimerSupported)
 				return;
 
 			if (!gpuQueryInit)
@@ -1358,9 +1387,9 @@ namespace lime
 
 			if (avail)
 			{
-				GLuint64 ns = 0;
+				GLuint ns = 0;
 
-				glGetQueryObjectui64v(q, GL_QUERY_RESULT, &ns);
+				glGetQueryObjectuiv(q, GL_QUERY_RESULT, &ns);
 				UpdateGpuBody((Uint64)ns);
 			}
 
@@ -1979,18 +2008,20 @@ namespace lime
 
 			pacer->running = false;
 
-			if (pacer->anchorThread && pacer->anchorThread->joinable())
-			{
-				pacer->anchorThread->join();
-			}
+			bool anchorStopped = StopThread(pacer->anchorThread, THREAD_EXIT_TIMEOUT_MS);
+			bool watchdogStopped = StopThread(pacer->watchdogThread, THREAD_EXIT_TIMEOUT_MS);
 
-			if (pacer->watchdogThread && pacer->watchdogThread->joinable())
+			if (anchorStopped && watchdogStopped)
 			{
-				pacer->watchdogThread->join();
+				pacer->CloseCurrentAdapter();
+				delete pacer;
 			}
+			else
+			{
+				HMODULE self = nullptr;
 
-			pacer->CloseCurrentAdapter();
-			delete pacer;
+				GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)&THREAD_EXIT_TIMEOUT_MS, &self);
+			}
 
 			impl = nullptr;
 		}
