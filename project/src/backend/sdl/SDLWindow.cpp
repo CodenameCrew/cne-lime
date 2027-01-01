@@ -174,10 +174,7 @@ namespace lime
 	SDLWindow::SDLWindow(Application *application, int width, int height, int flags, const char *title)
 	{
 		context = 0;
-
-#ifdef LIME_IMGUI
-		isPrimaryImGuiWindow = false;
-#endif
+		isPrimary = firstWindow;
 
 		currentApplication = application;
 
@@ -365,8 +362,7 @@ namespace lime
 			glDisable(GL_FRAMEBUFFER_SRGB);
 
 #ifdef LIME_IMGUI
-			isPrimaryImGuiWindow = firstWindow;
-			if (isPrimaryImGuiWindow)
+			if (isPrimary)
 			{
 				IMGUI_CHECKVERSION();
 				ImGui::CreateContext();
@@ -448,13 +444,15 @@ namespace lime
 	SDLWindow::~SDLWindow()
 	{
 #if LIME_IMGUI
-		if (isPrimaryImGuiWindow)
+		if (isPrimary)
 		{
 			if (imguiUseOpenGL2) ImGui_ImplOpenGL2_Shutdown();
 			else ImGui_ImplOpenGL3_Shutdown();
 
 			ImGui_ImplSDL3_Shutdown();
 			ImGui::DestroyContext();
+
+			firstWindow = true;
 		}
 #endif
 
@@ -617,7 +615,7 @@ namespace lime
 		if (context)
 		{
 #ifdef LIME_IMGUI
-			if (isPrimaryImGuiWindow)
+			if (isPrimary)
 			{
 				if (ImGui::GetCurrentContext()->WithinFrameScope)
 				{

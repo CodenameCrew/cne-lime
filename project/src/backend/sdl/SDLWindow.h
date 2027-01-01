@@ -62,9 +62,7 @@ namespace lime
 	  private:
 		SDL_GLContext context;
 
-#ifdef LIME_IMGUI
-		bool isPrimaryImGuiWindow;
-#endif
+		bool isPrimary;
 	};
 
 } // namespace lime
