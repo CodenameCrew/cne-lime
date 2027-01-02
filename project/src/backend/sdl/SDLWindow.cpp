@@ -359,8 +359,6 @@ namespace lime
 				if (vao != 0) glBindVertexArray(vao);
 			}
 
-			glDisable(GL_FRAMEBUFFER_SRGB);
-
 #ifdef LIME_IMGUI
 			if (isPrimary)
 			{
